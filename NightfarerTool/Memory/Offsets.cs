@@ -1,0 +1,1340 @@
+using System;
+using NightfarerTool.Enums;
+using static NightfarerTool.Enums.GameVersion;
+
+namespace NightfarerTool.Memory
+{
+    public static class Offsets
+    {
+        private static GameVersion? _version;
+
+        public static GameVersion Version => _version
+                                             ?? Version1_3_3;
+
+        public static bool Initialize(string fileVersion, nint moduleBase)
+        {
+            _version = fileVersion switch
+            {
+                var v when v.StartsWith("1.1.0.") => Version1_1_0,
+                var v when v.StartsWith("1.1.1.") => Version1_1_1,
+                var v when v.StartsWith("1.1.2.") => Version1_1_2,
+                var v when v.StartsWith("1.1.3.") => Version1_1_3,
+                var v when v.StartsWith("1.1.4.") => Version1_1_4,
+                var v when v.StartsWith("1.1.5.") => Version1_1_5,
+                var v when v.StartsWith("1.2.0.") => Version1_2_0,
+                var v when v.StartsWith("1.2.1.") => Version1_2_1,
+                var v when v.StartsWith("1.2.2.") => Version1_2_2,
+                var v when v.StartsWith("1.2.3.") => Version1_2_3,
+                var v when v.StartsWith("1.2.3.") => Version1_2_4,
+                var v when v.StartsWith("1.3.0.") => Version1_3_0,
+                var v when v.StartsWith("1.3.1.") => Version1_3_1,
+                var v when v.StartsWith("1.3.2.") => Version1_3_2,
+                var v when v.StartsWith("1.3.3.") => Version1_3_3,
+                _ => null
+            };
+
+            if (!_version.HasValue) return false;
+
+            InitializeBaseAddresses(moduleBase);
+            return true;
+        }
+
+        public static class WorldChrMan
+        {
+            public static nint Base;
+
+            public static int ChrSetPool => Version switch
+            {
+                _ => 0,
+            };
+
+            public enum ChrSetOffsets
+            {
+                ChrSetEntries = 0x18
+            }
+
+            public static int PlayerIns => Version switch
+            {
+                Version1_3_3 => 0x174e8,
+                _ => 0,
+            };
+
+            public static int ChrInsByUpdatePrioBegin => Version switch
+            {
+                _ => 0
+            };
+
+            public static int ChrInsByUpdatePrioEnd => Version switch
+            {
+                _ => 0
+            };
+
+            public static class PlayerInsOffsets
+            {
+                public const int Handle = 0x8;
+
+                public static int CurrentBlockId => Version switch
+                {
+                    _ => 0,
+                };
+
+                public static int CurrentMapCoords => Version switch
+                {
+                    _ => 0,
+                };
+
+                public static int CurrentMapAngle => Version switch
+                {
+                    _ => 0,
+                };
+
+                public static readonly int[] NpcParam = [0x5F0, 0x0];
+            }
+        }
+
+        public static class ChrIns
+        {
+            public const int Handle = 0x8;
+            public const int BlockId = 0x38;
+            public const int ModelIns = 0x58;
+            public const int ChrCtrl = 0x60;
+            public const int NpcParamId = 0x68;
+            public const int ChrId = 0x6C;
+            public const int TeamType = 0x74;
+            public const int CharacterType = 0x70;
+            public const int SpecialEffect = 0x190;
+
+            public static int EntityId => Version switch
+            {
+                _ => 0,
+            };
+
+            public enum SpecialEffectOffsets
+            {
+                Head = 0x8,
+            }
+
+            public enum SpEffectEntry
+            {
+                ParamData = 0x0,
+                Id = 0x8,
+                Next = 0x30,
+                TimeLeft = 0x40,
+                Duration = 0x48,
+            }
+
+            public enum SpEffectParamData
+            {
+                StateInfo = 0x156,
+            }
+
+            public const int Modules = 0x1B8;
+
+            public static int Flags => Version switch
+            {
+                _ => 0,
+            };
+
+            public enum ChrInsFlags
+            {
+                SelectedEntity = 1 << 2,
+                NoHit = 1 << 3,
+                NoAttack = 1 << 4,
+                NoMove = 1 << 5,
+                // 1 << 6 is a red capsule towards the direction the boss is facing
+                //1 << 7 same but white capsule
+            }
+
+            public static int ChrManipulator => Version switch
+            {
+                Version1_3_3 => 0x80,
+                _ => 0,
+            };
+
+            public static class ChrManipulatorOffsets
+            {
+                public const int ChrType = 0x98;
+            };
+
+            public static readonly int[] ChrCtrlFlags = [0xC8, 0x24];
+            public static readonly BitFlag DisableAi = new(0x0, 1 << 0);
+            public static readonly int[] ChrDataModule = [Modules, 0x0];
+            public static readonly int[] ChrTimeActModule = [Modules, 0x18];
+            public static readonly int[] ChrResistModule = [Modules, 0x20];
+            public static readonly int[] ChrBehaviorModule = [Modules, 0x28];
+            public static readonly int[] ChrSuperArmorModule = [Modules, 0x40];
+            public static readonly int[] ChrPhysicsModule = [Modules, 0x68];
+            public static readonly int[] ChrThrowModule = [Modules, 0x88];
+
+            public enum ChrDataOffsets
+            {
+                Health = 0x140,
+                MaxHealth = 0x144,
+                Fp = 0x150,
+                MaxFp = 0x154,
+                Sp = 0x15c,
+                MaxSp = 0x160,
+            }
+
+            public static readonly int[] InstanceId = [0x28, 0x8];
+
+            public static int ChrDataFlags => Version switch
+            {
+                Version1_3_3 => 0x189,
+                _ => 0,
+            };
+
+            [Flags]
+            public enum ChrDataBitFlags
+            {
+                NoDeath = 1 << 2,
+                NoDamage = 1 << 3,
+                NoStam = 1 << 5,
+                NoFp = 1 << 4,
+                NoGoods = 1 << 7,
+                NoMove = 1 << 5,
+                NoAttack = 1 << 4
+            }
+
+            public enum ChrTimeActOffsets
+            {
+                AnimationId = 0x98,
+            }
+
+            public enum ChrResistOffsets
+            {
+                PoisonCurrent = 0x10,
+                RotCurrent = 0x14,
+                BleedCurrent = 0x18,
+
+                DeathBlightCurrent = 0x1C,
+                FrostCurrent = 0x20,
+                SleepCurrent = 0x24,
+
+                MadnessCurrent = 0x28,
+                PoisonMax = 0x2C,
+                RotMax = 0x30,
+                BleedMax = 0x34,
+
+                DeathBlightMax = 0x38,
+                FrostMax = 0x3C,
+                SleepMax = 0x40,
+                MadnessMax = 0x44,
+            }
+
+            public enum ChrBehaviorOffsets
+            {
+                AnimSpeed = 0x1818,
+            }
+
+            public enum ChrSuperArmorOffsets
+            {
+                CurrentPoise = 0x10,
+                MaxPoise = 0x14,
+                PoiseTimer = 0x1C,
+            }
+
+            public enum ChrPhysicsOffsets
+            {
+                Coords = 0x70,
+                NoGravity = 0x1F2,
+                HurtCapsuleRadius = 0x344
+            }
+
+            public static class ChrThrowOffsets
+            {
+                public const int CsThrowNode = 0;
+                public const int Crit = 0;
+                public const int Backstab = 0;
+            }
+
+            public static readonly int[] AiThink = [ChrManipulator, 0xC0];
+
+            public static class AiThinkOffsets
+            {
+                public const int NpcThinkParamId = 0;
+                public const int TopGoal = 0;
+                public const int LuaTimersArray = 0;
+                public const int LuaNumbersArray = 0;
+                public const int AnimationRequest = 0;
+                public const int TargetingSystem = 0;
+
+                public static int SpEffectObserveComp => Version switch
+                {
+                    _ => 0,
+                };
+
+                public static int AiAttackComp => Version switch
+                {
+                    _ => 0,
+                };
+
+                public static int Interrupts => Version switch
+                {
+                    _ => 0,
+                };
+
+                public static int ForceAct => Version switch
+                {
+                    _ => 0,
+                };
+
+                public static int LastAct => Version switch
+                {
+                    _ => 0,
+                };
+
+                public static class Goal
+                {
+                    public const int ChildGoal = 0;
+                    public const int GoalLife = 0;
+                    public const int SubGoalContainer = 0;
+                    public const int SubGoalCount = 0;
+                    public const int InlineParams = 0;
+                    public const int ExtraParamsBegin = 0;
+                    public const int ExtraParamsEnd = 0;
+                    public const int GoalId = 0;
+                    public const int GoalScript = 0;
+                    public const int TurnTime = 0;
+                }
+
+                public static class SubGoalContainerOffsets
+                {
+                    // Pointer chain: *(*(*(SubGoalContainer + 0x08))) -> DequeInternal
+                    public const int DequeHandle = 0;
+                    public const int StartIdx = 0;
+                    public const int Count = 0;
+                }
+
+                // DequeInternal structure (after triple deref)
+                public static class DequeInternalOffsets
+                {
+                    public const int BlockMap = 0;
+                    public const int MapCapacity = 0;
+                    public const int BlockSize = 0;
+                }
+
+                public static class GoalScriptOffsets
+                {
+                    public const int GoalName = 0;
+                    public const int GoalNameCapacity = 0;
+                }
+
+                public static class SpEffectObserve
+                {
+                    public const int Head = 0;
+                }
+
+                public static class SpEffectObserveEntry
+                {
+                    public const int Next = 0;
+                    public const int Prev = 0;
+                    public const int Target = 0;
+                    public const int SpEffectId = 0;
+                }
+
+                public static class AttackComp
+                {
+                    public const int CoolTimeCount = 0;
+                    public const int CoolTimeList = 0;
+                }
+
+                public static class CoolTimeItem
+                {
+                    public const int AnimationId = 0x0;
+                    public const int TimeSinceLastAttack = 0;
+                    public const int Cooldown = 0;
+                }
+            }
+
+            public enum TargetingSystemOffsets
+            {
+                DebugDrawFlags = 0
+            }
+
+            // 1 << 0 Draw current target
+            public static readonly BitFlag BlueTargetView = new(0, 0 << 0);
+            public static readonly BitFlag YellowTargetView = new(0, 0 << 0);
+            public static readonly BitFlag WhiteLineToPlayer = new(0, 0 << 0);
+
+            public static readonly int[] NpcParam = [ChrManipulator, 0xC0, 0x18];
+            public static readonly int[] NpcThinkParam = [ChrManipulator, 0xC0, 0x30];
+
+            public enum NpcParamOffsets
+            {
+                PoisonImmune = 0,
+                RotImmune = 0,
+                DeathBlightImmune = 0,
+                BleedImmune = 0,
+                FrostImmune = 0,
+                SleepImmune = 0,
+                MadnessImmune = 0,
+                StandardAbsorption = 0,
+                SlashAbsorption = 0,
+                StrikeAbsorption = 0,
+                ThrustAbsorption = 0,
+                MagicAbsorption = 0,
+                FireAbsorption = 0,
+                LightningAbsorption = 0,
+                HolyAbsorption = 0,
+            }
+        }
+
+        public static class FieldArea
+        {
+            public static nint Base;
+
+            public const int GameRend = 0;
+            public const int CamMode = 0; // 1 for free cam
+            public const int CSDebugCam = 0;
+            public const int CamCoords = 0;
+
+            public static int DrawTiles1 => Version switch
+            {
+                _ => 0,
+            };
+
+            public static int DrawTiles2 => Version switch
+            {
+                _ => 0,
+            };
+
+            public const int WorldInfoOwner = 0;
+
+            public static class WorldInfoOwnerOffsets
+            {
+                public const int AreaCount = 0;
+                public const int AreaArrayBase = 0;
+
+                public static int ShouldDrawMiniMap => Version switch
+                {
+                    _ => 0,
+                };
+            }
+        }
+
+        public static class FD4PadManager
+        {
+            public static nint Base;
+        }
+
+        public static class DrawPathing
+        {
+            public static nint Base;
+        }
+
+        public static class LuaEventMan
+        {
+            public static nint Base;
+        }
+
+        public static class CSDbgEvent
+        {
+            public static nint Base;
+
+            public const int DrawEvent = 0;
+            public const int DisableEvent = 0;
+        }
+
+        public static class VirtualMemFlag
+        {
+            public static nint Base;
+        }
+
+        public static class CSEmkSystem
+        {
+            public static nint Base;
+        }
+
+        public static class GroupMask
+        {
+            public static nint Base;
+
+            public enum GroupMasks
+            {
+                // MasterFlag = 0x0,
+                ShouldShowGeom = 0x1,
+                Unk02 = 0x2,
+                Unk03 = 0x3,
+                Unk04 = 0x4,
+                Unk05 = 0x5,
+                Unk06 = 0x6,
+                Unk07 = 0x7,
+                Unk08 = 0x8,
+                ShouldShowMap = 0x9,
+                HideSomeAssets = 0xA,
+                ShouldShowMap2 = 0xB,
+                Unk0C = 0xC,
+                ShouldShowChrs = 0xD,
+                Unk0E = 0xE,
+                Unk0F = 0xF,
+                Unk10 = 0x10,
+                ShouldShowGrass = 0x11,
+            }
+        }
+
+        public static class DamageManager
+        {
+            public static nint Base;
+
+            public const int HitboxView = 0xA0;
+            public const int HitboxView2 = 0xA1;
+        }
+
+        public static class WorldHitMan
+        {
+            public static nint Base;
+
+            public static int LowHit => Version switch
+            {
+                _ => 0xC,
+            };
+
+            public static int HighHit => Version switch
+            {
+                _ => 0xD,
+            };
+
+            public static int Ragdoll => Version switch
+            {
+                _ => 0xF,
+            };
+
+            public static int Mode => Version switch
+            {
+                _ => 0x14,
+            };
+        }
+
+        public static class MenuMan
+        {
+            public static nint Base;
+
+            public const int FlagArray = 0x90;
+            public const int IsLoaded = 0x94;
+
+            public static int PopupMenu => Version switch
+            {
+                Version1_2_0 => 0x78,
+                _ => 0x80
+            };
+
+            public static int IsFading => Version switch
+            {
+                _ => 0,
+            };
+
+            public const int IsPaused = 0xD1;
+
+            public enum PopupMenuOffsets
+            {
+                DialogResult = 0x1A0,
+            }
+
+            public enum FadeBitFlags
+            {
+                IsFadeScreen = 1 << 1,
+            }
+        }
+
+        public static class GameDataMan
+        {
+            public static nint Base;
+
+            public const int PlayerGameData = 0x8;
+
+
+            public enum PlayerGameDataOffsets
+            {
+                Vigor = 0x34,
+                Mind = 0x38,
+                Endurance = 0x3c,
+                Strength = 0x40,
+                Dexterity = 0x44,
+                Intelligence = 0x48,
+                Faith = 0x4c,
+                Arcane = 0x50,
+                RuneLevel = 0x68,
+                Runes = 0x6C,
+                RuneMemory = 0x70,
+            }
+
+            public const int Options = 0;
+
+            public enum OptionsOffsets
+            {
+                Music = 0
+            }
+
+            public const int Igt = 0; //Uint
+        }
+
+        public static class TargetView
+        {
+            public static nint Base;
+
+            public const int Blue = 0x0;
+            public const int Yellow = 0x1;
+        }
+
+        public static class GameMan
+        {
+            public static nint Base;
+
+            public const int ShouldQuitout = 0x10;
+        }
+
+        public static class MapItemManImpl
+        {
+            public static nint Base;
+        }
+
+        public static class WorldAreaTimeImpl
+        {
+            public static nint Base;
+        }
+
+        public static class SoloParamRepositoryImp
+        {
+            public static nint Base;
+        }
+
+        public static class MsgRepository
+        {
+            public static nint Base;
+        }
+
+        public static class UserInputManager
+        {
+            public static nint Base;
+
+            public const int SteamInputEnum = 0x88B;
+        }
+
+        public static class CSTrophy
+        {
+            public static nint Base;
+
+            public const int CSTrophyPlatformImp_forSteam = 0;
+            public const int IsAwardAchievementEnabled = 0;
+        }
+
+        public static class CSFlipperImp
+        {
+            public static nint Base;
+
+            public static int GameSpeed => Version switch
+            {
+                _ => 0,
+            };
+        }
+
+        public static class WorldChrManDbg
+        {
+            public static nint Base;
+            public const int PoiseBarsFlag = 0;
+        }
+
+        public static class ChrDbgFlags
+        {
+            public static nint Base;
+            public const int PlayerNoDeath = 0x0;
+            public const int OneShot = 0x2;
+            public const int InfiniteGoods = 0x3;
+            public const int InfiniteStam = 0x4;
+            public const int InfiniteFp = 0x5;
+            public const int InfiniteArrows = 0x6;
+            public const int Hidden = 0x8;
+            public const int Silent = 0x9;
+            public const int AllNoDeath = 0xA;
+            public const int AllNoDamage = 0xB;
+            public const int AllNoHit = 0xC;
+            public const int AllNoAttack = 0xD;
+            public const int AllNoMove = 0xE;
+            public const int AllDisableAi = 0xF;
+        }
+
+        public static class CsDlcImp
+        {
+            public static nint Base;
+
+            public const int ByteFlags = 0x10;
+
+            public enum Flags
+            {
+                DlcCheck = 0x1,
+            }
+        }
+
+        public static class WorldAiManagerImp
+        {
+            public static nint Base;
+
+            public static readonly int[] LuaState = [0x6938, 0xB8, 0x28];
+        }
+
+        public static class CSSound
+        {
+            public static nint Base;
+        }
+
+        public static class Hooks
+        {
+            public static nint UpdateCoords;
+            public static nint InAirTimer;
+            public static nint NoClipKb;
+            public static nint NoClipTriggers;
+            public static nint HasSpEffect;
+            public static nint BlueTargetView;
+            public static nint LockedTargetPtr;
+            public static nint InfinitePoise;
+            public static nint ShouldUpdateAi;
+            public static nint GetForceActIdx;
+            public static nint TargetNoStagger;
+            public static nint AttackInfo;
+            public static nint WarpCoordWrite;
+            public static nint WarpAngleWrite;
+            public static nint NoTimePassOnDeath;
+            public static nint LionCooldownHook;
+            public static nint SetActionRequested;
+            public static nint NoMapAcquiredPopup;
+            public static nint NoGrab;
+            public static nint LoadScreenMsgLookup;
+            public static nint NoHeal;
+            public static nint PlayerLockHp;
+            public static nint DamageApply;
+            public static nint SpeedyBuff;
+        }
+
+        public static class Functions
+        {
+            public static nint GraceWarp;
+            public static nint SetEvent;
+            public static nint SetSpEffect;
+            public static nint GiveRunes;
+            public static nint LookupByFieldInsHandle;
+            public static nint WarpToBlock;
+            public static nint ExternalEventTempCtor;
+            public static nint ExecuteTalkCommand;
+            public static nint GetEvent;
+            public static nint GetPlayerItemQuantityById;
+            public static nint ItemSpawn;
+            public static nint MatrixVectorProduct;
+            public static nint ChrInsByHandle;
+            public static nint FindAndRemoveSpEffect;
+            public static nint EmevdSwitch;
+            public static nint EmkEventInsCtor;
+            public static nint GetMovement;
+            public static nint GetChrInsByEntityId;
+            public static nint NpcEzStateTalkCtor;
+            public static nint EzStateEnvQueryImplCtor;
+            public static nint LocalToMapCoords;
+            public static nint LuaDoString;
+            public static nint RefreshFromStorage;
+            public static nint SetLevel; // 40 53 48 83 EC 40 89 51 68 44 8B C2 48 8D 54 24 20
+        }
+
+        public static class Patches
+        {
+            public static nint NoRunesFromEnemies;
+            public static nint NoRuneLossOnDeath;
+            public static nint EnableFreeCam;
+            public static nint CanDrawEvents1;
+            public static nint CanDrawEvents2;
+            public static nint GetShopEvent;
+            public static nint NoLogo;
+            public static nint DebugFont;
+            public static nint PlayerSound;
+            public static nint IsWorldPaused;
+            public static nint FpsCap;
+            public static nint ToggleRain;
+            public static nint NoQuitMessage;
+        }
+
+        private static void InitializeBaseAddresses(nint moduleBase)
+        {
+            WorldChrMan.Base = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x3c0f0a8,
+                _ => 0
+            };
+
+            FieldArea.Base = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x3C123F8,
+                _ => 0
+            };
+
+            LuaEventMan.Base = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x3c10f60,
+                _ => 0
+            };
+
+            VirtualMemFlag.Base = moduleBase + Version switch // cs event flag man
+            {
+                Version1_3_3 => 0x3c115a8,
+                _ => 0
+            };
+
+            DamageManager.Base = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x3c0f4c0,
+                _ => 0
+            };
+
+            MenuMan.Base = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x3c149d8,
+                _ => 0
+            };
+
+            TargetView.Base = moduleBase + Version switch // CS Targeting System Base
+            {
+                _ => 0
+            };
+
+            GameMan.Base = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x3c13258,
+                _ => 0
+            };
+
+            WorldHitMan.Base = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x3C13B30,
+                _ => 0
+            };
+
+            WorldChrManDbg.Base = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x3C0F338,
+                _ => 0
+            };
+
+            ChrDbgFlags.Base = moduleBase + Version switch // GlobalDebugFlags
+            {
+                Version1_3_3 => 0x17598,
+                _ => 0
+            };
+
+            GameDataMan.Base = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x3C078D0,
+                _ => 0
+            };
+
+            CsDlcImp.Base = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x2CC3D10,
+                _ => 0
+            };
+
+            MapItemManImpl.Base = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x3c10b68,
+                _ => 0
+            };
+
+            FD4PadManager.Base = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x4707d48,
+                _ => 0
+            };
+
+            CSEmkSystem.Base = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x3C10D08,
+                _ => 0
+            };
+
+            WorldAreaTimeImpl.Base = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x3c125d8,
+                _ => 0
+            };
+
+            GroupMask.Base = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            CSFlipperImp.Base = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x442fef8,
+                _ => 0
+            };
+
+            CSDbgEvent.Base = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x3c111d0,
+                _ => 0
+            };
+
+            UserInputManager.Base = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x4707ea8, // might be wrong, check again later
+                _ => 0
+            };
+
+            CSTrophy.Base = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x442f960,
+                _ => 0
+            };
+
+
+            SoloParamRepositoryImp.Base = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x3c28880,
+                _ => 0
+            };
+
+            MsgRepository.Base = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x2ca9688,
+                _ => 0
+            };
+
+            DrawPathing.Base = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            WorldAiManagerImp.Base = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x3c0abd8,
+                _ => 0
+            };
+
+            CSSound.Base = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x3c2a3b0,
+                _ => 0
+            };
+
+
+            // Functions
+
+            Functions.SetEvent = moduleBase + Version switch // CS::CSFD4VirtualMemoryFlag::SetEventFlagBit
+            {
+                Version1_3_3 => 0x60d330,
+                _ => 0
+            };
+
+            Functions.SetSpEffect = moduleBase + Version switch
+            {
+                       Version1_3_3 => 0x3c7fd0, // should be right but crashes the game um, look into this later
+                _ => 0
+            };
+
+            Functions.GiveRunes = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Functions.LookupByFieldInsHandle = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Functions.WarpToBlock = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+
+            Functions.GetEvent = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x60ce40,
+                _ => 0
+            };
+
+            Functions.GetPlayerItemQuantityById = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Functions.ItemSpawn = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Functions.MatrixVectorProduct = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Functions.ChrInsByHandle = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x4f85c0,
+                _ => 0
+            };
+
+            Functions.FindAndRemoveSpEffect = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x3cdd40,
+                _ => 0
+            };
+
+            Functions.EmevdSwitch = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Functions.EmkEventInsCtor = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Functions.GetMovement = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Functions.GetChrInsByEntityId = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Functions.NpcEzStateTalkCtor = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Functions.EzStateEnvQueryImplCtor = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Functions.ExternalEventTempCtor = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Functions.ExecuteTalkCommand = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Functions.LocalToMapCoords = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Functions.LuaDoString = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Functions.RefreshFromStorage = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Functions.SetLevel = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x209E20,
+                _ => 0
+            };
+
+
+            // Hooks
+            Hooks.UpdateCoords = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Hooks.InAirTimer = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Hooks.NoClipKb = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Hooks.NoClipTriggers = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Hooks.HasSpEffect = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x509150,
+                _ => 0
+            };
+
+            Hooks.BlueTargetView = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Hooks.LockedTargetPtr = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x759335,
+                _ => 0
+            };
+
+            Hooks.InfinitePoise = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Hooks.ShouldUpdateAi = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Hooks.GetForceActIdx = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+
+            Hooks.AttackInfo = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Hooks.WarpCoordWrite = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Hooks.WarpAngleWrite = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Hooks.NoTimePassOnDeath = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Hooks.LionCooldownHook = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Hooks.SetActionRequested = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Hooks.NoGrab = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Hooks.LoadScreenMsgLookup = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Hooks.TargetNoStagger = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+
+            Hooks.NoHeal = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Hooks.PlayerLockHp = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Hooks.DamageApply = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+
+            // Patches
+
+            Patches.NoLogo = moduleBase + Version switch // Title Step begin logo (look for JZ)
+            {
+                Version1_3_3 => 0xc497cb,
+                _ => 0
+            };
+
+
+            Patches.NoRunesFromEnemies = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+
+            Patches.NoRuneLossOnDeath = moduleBase + Version switch // CSEventBloodstainCtrl
+            {
+                Version1_3_3 => 0x5C395B,
+                _ => 0
+            };
+
+            Patches.EnableFreeCam = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Patches.CanDrawEvents1 = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Patches.CanDrawEvents2 = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Patches.DebugFont = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+
+            Patches.PlayerSound = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+
+            Patches.IsWorldPaused = moduleBase + Version switch
+            {
+                _ => 0
+            };
+
+            Patches.FpsCap = moduleBase + Version switch
+            {
+                Version1_3_3 => 0xFB2FE1,
+                _ => 0
+            };
+
+            Patches.ToggleRain = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x3C12C00,
+                _ => 0
+            };
+
+            Patches.NoQuitMessage = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x87E29F,
+                _ => 0
+            };
+        }
+
+        private static long _printBaseAddr;
+
+        public static void Print(nint moduleBase)
+        {
+            _printBaseAddr = moduleBase;
+
+            Console.WriteLine("--- Base Pointers ---");
+            PrintOffset("WorldChrMan.Base", WorldChrMan.Base);
+            PrintOffset("FieldArea.Base", FieldArea.Base);
+            PrintOffset("LuaEventMan.Base", LuaEventMan.Base);
+            PrintOffset("VirtualMemFlag.Base", VirtualMemFlag.Base);
+            PrintOffset("DamageManager.Base", DamageManager.Base);
+            PrintOffset("MenuMan.Base", MenuMan.Base);
+            PrintOffset("TargetView.Base", TargetView.Base);
+            PrintOffset("GameMan.Base", GameMan.Base);
+            PrintOffset("WorldHitMan.Base", WorldHitMan.Base);
+            PrintOffset("WorldChrManDbg.Base", WorldChrManDbg.Base);
+            PrintOffset("GameDataMan.Base", GameDataMan.Base);
+            //         PrintOffset("CsDlcImp.Base", CsDlcImp.Base);
+            PrintOffset("MapItemManImpl.Base", MapItemManImpl.Base);
+            PrintOffset("FD4PadManager.Base", FD4PadManager.Base);
+            PrintOffset("CSEmkSystem.Base", CSEmkSystem.Base);
+            PrintOffset("WorldAreaTimeImpl.Base", WorldAreaTimeImpl.Base);
+            PrintOffset("GroupMask.Base", GroupMask.Base);
+            PrintOffset("CSFlipperImp.Base", CSFlipperImp.Base);
+            PrintOffset("CSDbgEvent.Base", CSDbgEvent.Base);
+            PrintOffset("UserInputManager.Base", UserInputManager.Base);
+            PrintOffset("CSTrophy.Base", CSTrophy.Base);
+            PrintOffset("SoloParamRepositoryImp.Base", SoloParamRepositoryImp.Base);
+            PrintOffset("MsgRepository.Base", MsgRepository.Base);
+            PrintOffset("DrawPathing.Base", DrawPathing.Base);
+            PrintOffset("ChrDbgFlags.Base", ChrDbgFlags.Base);
+            PrintOffset("WorldAiManagerImp.Base", WorldAiManagerImp.Base);
+            PrintOffset("CSSound.Base", CSSound.Base);
+
+            Console.WriteLine("\n--- Patches ---");
+            PrintOffset("NoLogo", Patches.NoLogo);
+            PrintOffset("NoRunesFromEnemies", Patches.NoRunesFromEnemies);
+            PrintOffset("NoRuneLossOnDeath", Patches.NoRuneLossOnDeath);
+            PrintOffset("EnableFreeCam", Patches.EnableFreeCam);
+            PrintOffset("CanDrawEvents1", Patches.CanDrawEvents1);
+            PrintOffset("CanDrawEvents2", Patches.CanDrawEvents2);
+            PrintOffset("DebugFont", Patches.DebugFont);
+            PrintOffset("PlayerSound", Patches.PlayerSound);
+            PrintOffset("IsWorldPaused", Patches.IsWorldPaused);
+            PrintOffset("GetShopEvent", Patches.GetShopEvent);
+            PrintOffset("FpsCap", Patches.FpsCap);
+            PrintOffset("ToggleRain", Patches.ToggleRain);
+
+
+            Console.WriteLine("\n--- Hooks ---");
+            PrintOffset("UpdateCoords", Hooks.UpdateCoords);
+            PrintOffset("InAirTimer", Hooks.InAirTimer);
+            PrintOffset("NoClipKb", Hooks.NoClipKb);
+            PrintOffset("NoClipTriggers", Hooks.NoClipTriggers);
+            PrintOffset("HasSpEffect", Hooks.HasSpEffect);
+            PrintOffset("BlueTargetView", Hooks.BlueTargetView);
+            PrintOffset("LockedTargetPtr", Hooks.LockedTargetPtr);
+            PrintOffset("InfinitePoise", Hooks.InfinitePoise);
+            PrintOffset("ShouldUpdateAi", Hooks.ShouldUpdateAi);
+            PrintOffset("GetForceActIdx", Hooks.GetForceActIdx);
+            PrintOffset("AttackInfo", Hooks.AttackInfo);
+            PrintOffset("WarpCoordWrite", Hooks.WarpCoordWrite);
+            PrintOffset("WarpAngleWrite", Hooks.WarpAngleWrite);
+            PrintOffset("NoTimePassOnDeath", Hooks.NoTimePassOnDeath);
+            PrintOffset("LionCooldownHook", Hooks.LionCooldownHook);
+            PrintOffset("SetActionRequested", Hooks.SetActionRequested);
+            PrintOffset("NoGrab", Hooks.NoGrab);
+            PrintOffset("LoadScreenMsgLookup", Hooks.LoadScreenMsgLookup);
+            PrintOffset("TargetNoStagger", Hooks.TargetNoStagger);
+            PrintOffset("NoMapAcquiredPopup", Hooks.NoMapAcquiredPopup);
+            PrintOffset("NoHeal", Hooks.NoHeal);
+            PrintOffset("PlayerLockHp", Hooks.PlayerLockHp);
+            PrintOffset("SpeedyBuff", Hooks.SpeedyBuff);
+            PrintOffset("DamageApply", Hooks.DamageApply);
+
+            Console.WriteLine("\n--- Functions ---");
+            PrintOffset("GraceWarp", Functions.GraceWarp);
+            PrintOffset("SetEvent", Functions.SetEvent);
+            PrintOffset("SetSpEffect", Functions.SetSpEffect);
+            PrintOffset("GiveRunes", Functions.GiveRunes);
+            PrintOffset("LookupByFieldInsHandle", Functions.LookupByFieldInsHandle);
+            PrintOffset("WarpToBlock", Functions.WarpToBlock);
+            PrintOffset("GetEvent", Functions.GetEvent);
+            PrintOffset("GetPlayerItemQuantityById", Functions.GetPlayerItemQuantityById);
+            PrintOffset("ItemSpawn", Functions.ItemSpawn);
+            PrintOffset("MatrixVectorProduct", Functions.MatrixVectorProduct);
+            PrintOffset("ChrInsByHandle", Functions.ChrInsByHandle);
+            PrintOffset("FindAndRemoveSpEffect", Functions.FindAndRemoveSpEffect);
+            PrintOffset("EmevdSwitch", Functions.EmevdSwitch);
+            PrintOffset("EmkEventInsCtor", Functions.EmkEventInsCtor);
+            PrintOffset("GetMovement", Functions.GetMovement);
+            PrintOffset("GetChrInsByEntityId", Functions.GetChrInsByEntityId);
+            PrintOffset("NpcEzStateTalkCtor", Functions.NpcEzStateTalkCtor);
+            PrintOffset("EzStateEnvQueryImplCtor", Functions.EzStateEnvQueryImplCtor);
+            PrintOffset("ExternalEventTempCtor", Functions.ExternalEventTempCtor);
+            PrintOffset("ExecuteTalkCommand", Functions.ExecuteTalkCommand);
+            PrintOffset("LocalToMapCoords", Functions.LocalToMapCoords);
+            PrintOffset("LuaDoString", Functions.LuaDoString);
+            PrintOffset("RefreshFromStorage", Functions.RefreshFromStorage);
+        }
+
+        private static void PrintOffset(string name, nint value)
+        {
+            var rel = value - _printBaseAddr;
+            Console.WriteLine(rel <= 0
+                ? $"  {name,-40} *** NOT SET ***"
+                : $"  {name,-40} 0x{(long)value:X}  (0x{(long)rel:X})");
+        }
+    }
+}

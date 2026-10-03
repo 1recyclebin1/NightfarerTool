@@ -1,0 +1,194 @@
+﻿<windows:TopmostWindow x:Class="NightfarerTool.Views.Windows.ChrInsWindow"
+                       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                       xmlns:controls="clr-namespace:NightfarerTool.Controls"
+                       xmlns:windows="clr-namespace:NightfarerTool.Views.Windows"
+                       mc:Ignorable="d"
+                       Style="{StaticResource DefaultWindowStyle}"
+                       WindowStyle="None"
+                       AllowsTransparency="True"
+                       Title="AiWindow" Height="800" Width="800">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="30" />
+            <RowDefinition Height="30" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <controls:TitleBar Grid.Row="0" Title="Characters" />
+        <Grid Grid.Row="1">
+            
+            <CheckBox
+                x:Name="AlwaysOnTopCheckBox"
+                HorizontalAlignment="Right"
+                Margin="0,0,10,0"
+                Checked="AlwaysOnTopCheckBox_Checked"
+                Unchecked="AlwaysOnTopCheckBox_Unchecked">
+                Always on Top
+            </CheckBox>
+
+        </Grid>
+
+        <StackPanel HorizontalAlignment="Center" Grid.Row="2" Orientation="Horizontal">
+        <TextBox 
+                 Text="{Binding ChrInsSearchText, UpdateSourceTrigger=PropertyChanged}"
+                 Height="25"
+                 MinWidth="150"
+                 Width="250"
+                 MaxWidth="500"
+                 Margin="0,0,5,5">
+            <TextBox.Template>
+                <ControlTemplate TargetType="TextBox">
+                    <Border x:Name="border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="3">
+                        <Grid>
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Focusable="false"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Hidden"
+                                          VerticalAlignment="Center"
+                                          Margin="5,0,0,0" />
+                            <TextBlock Text="Search nearby characters..."
+                                       VerticalAlignment="Center"
+                                       Margin="5,0,0,0"
+                                       Foreground="Gray"
+                                       IsHitTestVisible="False">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition
+                                                        Binding="{Binding Path=Text, RelativeSource={RelativeSource AncestorType=TextBox}}"
+                                                        Value="" />
+                                                    <Condition
+                                                        Binding="{Binding Path=IsKeyboardFocused, RelativeSource={RelativeSource AncestorType=TextBox}}"
+                                                        Value="False" />
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </MultiDataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="border" Property="BorderBrush"
+                                    Value="{StaticResource AccentBrush}" />
+                            <Setter TargetName="border" Property="BorderThickness" Value="1.5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </TextBox.Template>
+        </TextBox>
+        <Button 
+                Content="Clear Selection"
+                Height="25"
+                Margin="0,-5,0,0"
+                Command="{Binding ClearSelectionCommand}"/>
+        </StackPanel>
+
+        <ListBox Grid.Row="3"
+                 ItemsSource="{Binding ChrInsView}"
+                 SelectedItem="{Binding SelectedChrInsEntry}"
+                 VirtualizingPanel.IsVirtualizing="True"
+                 VirtualizingPanel.VirtualizationMode="Recycling"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Expander IsExpanded="{Binding IsExpanded}"
+                              Expanded="Expander_Expanded"
+                              HorizontalAlignment="Stretch"
+                              Margin="0,4,0,4">
+                        <Expander.Header>
+                            <TextBlock Text="{Binding ChrInsHeader}" />
+                        </Expander.Header>
+                        <Grid Width="{Binding RelativeSource={RelativeSource AncestorType=ListBox}, Path=ActualWidth}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="200" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="10,5,0,5">
+                                <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                    <CheckBox Content="Disable AI"
+                                              IsChecked="{Binding IsAiDisabled}" />
+                                    <CheckBox Content="Targeting View"
+                                              IsChecked="{Binding IsTargetViewEnabled}"
+                                              Margin="5,0,0,0" />
+                                    <CheckBox Content="No Attack"
+                                              IsChecked="{Binding IsNoAttackEnabled}"
+                                              Margin="5,0,0,0" />
+                                    <CheckBox Content="No Move"
+                                              IsChecked="{Binding IsNoMoveEnabled}"
+                                              Margin="5,0,0,0" />
+                                    <CheckBox Content="No Damage"
+                                              IsChecked="{Binding IsNoDamageEnabled}"
+                                              Margin="5,0,0,0" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                    <CheckBox Content="Draw Stance Crit"
+                                              IsChecked="{Binding IsDrawCritEnabled}"
+                                              Margin="0,0,0,0"/>
+                                    <CheckBox Content="Draw Backstab"
+                                              IsChecked="{Binding IsDrawBackstabEnabled}"
+                                              Margin="5,0,0,0"/>
+                                    <Button Content="Warp" Command="{Binding WarpCommand}"
+                                            Margin="5,0,0,0"/>
+                                    <Button Content="Open Goals" Command="{Binding OpenAiWindowCommand}"
+                                            Margin="5,0,0,0" />
+                                    <Button Content="Set HP" Command="{Binding SetHpCommand}" Margin="5,0,0,0" />
+                                    <Button Content="Kill" Command="{Binding KillChrCommand}"
+                                            Margin="5,0,0,0" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Vertical" HorizontalAlignment="Center" Margin="10,5,0,0">
+                                <!-- Hp/MaxHp -->
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock FontSize="15" Text="HP:" />
+                                    <TextBlock Text="{Binding CurrentHp, StringFormat={}{0:N0}}" FontSize="15"
+                                               Margin="5,0,0,0" />
+                                    <TextBlock Text="/" FontSize="15" Margin="2,0,2,0" />
+                                    <TextBlock Text="{Binding MaxHp, StringFormat={}{0:N0}}" FontSize="15" />
+                                </StackPanel>
+                                <!-- Dist -->
+                                <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                    <TextBlock FontSize="15" Text="Dist:" />
+                                    <TextBlock Text="{Binding Distance, StringFormat={}{0:F2}}" FontSize="15"
+                                               TextAlignment="Right" Margin="5,0,0,0" />
+                                </StackPanel>
+                            </StackPanel>
+
+
+                            <TextBox Grid.Column="2"
+                                     Margin="0,0,0,0"
+                                     Text="{Binding ChrInsIds, Mode=OneWay}"
+                                     IsReadOnly="True"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     TextWrapping="Wrap"
+                                     IsTabStop="False"
+                                     Focusable="True" />
+
+                        </Grid>
+                    </Expander>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+    </Grid>
+</windows:TopmostWindow>

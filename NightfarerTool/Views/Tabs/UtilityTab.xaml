@@ -1,0 +1,367 @@
+﻿<UserControl x:Class="NightfarerTool.Views.Tabs.UtilityTab"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+             xmlns:converters="clr-namespace:NightfarerTool.Converters"
+             mc:Ignorable="d"
+             d:DesignHeight="720" d:DesignWidth="600">
+
+    <UserControl.Resources>
+        <converters:BooleanAndConverter x:Key="BooleanAndConverter" />
+        <converters:InverseBooleanConverter x:Key="InverseBooleanConverter" />
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        <converters:BooleanOrConverter x:Key="BooleanOrConverter" />
+    </UserControl.Resources>
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                BorderThickness="1"
+                BorderBrush="#333"
+                CornerRadius="3"
+                Margin="0,0,0,5">
+            <StackPanel Margin="10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Text="General" FontWeight="SemiBold"
+                               Grid.Column="0" />
+                </Grid>
+
+                <StackPanel Margin="0,10,0,0">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,3" VerticalAlignment="Center">
+                        <xctk:IntegerUpDown
+                            Margin="0,0,0,0"
+                            Value="{Binding Fps}"
+                            TextAlignment="Center"
+                            Width="80"
+                            Minimum="1"
+                            Maximum="1000"
+                            IsEnabled="{Binding AreOptionsEnabled}"
+                            BorderBrush="#3F3F46">
+                        </xctk:IntegerUpDown>
+                        <TextBlock Margin="10,3,20,0" Text="Set FPS cap"></TextBlock>
+                        <Button Content="Instant Quitout"
+                                IsEnabled="{Binding AreOptionsEnabled}"
+                                Padding="5,3"
+                                Command="{Binding QuitoutCommand}"
+                                Margin="0,0,20,0" />
+                        <Button Content="End Expedition"
+                                IsEnabled="{Binding AreOptionsEnabled}"
+                                Padding="5,3"
+                                Command="{Binding SaveCommand}"
+                                Margin="0,0,20,0" />
+                        <CheckBox
+                            Content="No Upgrade Cost"
+                            IsEnabled="{Binding AreOptionsEnabled}"
+                            IsChecked="{Binding IsNoUpgradeCostEnabled}"
+                            Margin="10,0,0,0" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,3" VerticalAlignment="Center">
+                        <ToggleButton Style="{StaticResource GlowToggleButtonStyle}"
+                                      IsChecked="{Binding IsRainToggleEnabled}"
+                                      Content="{Binding IsRainToggleEnabled,
+                                      Converter={StaticResource BoolToTextConverter}, ConverterParameter='Stop Waves|Waves Stopped'}"
+                                      Width="100"/>
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="2" Height="170" Margin="0,0,0,5">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TabControl Grid.Column="0" Margin="0,0,2,0">
+                <TabItem Header="Game Speed">
+                    <Border BorderThickness="1"
+                            BorderBrush="#333"
+                            CornerRadius="3"
+                            Margin="10"
+                            Padding="10">
+                        <StackPanel>
+                            <StackPanel Orientation="Vertical" Margin="0,0,0,10">
+                                <StackPanel Orientation="Horizontal">
+                                    <xctk:DoubleUpDown
+                                        Value="{Binding GameSpeed}"
+                                        TextAlignment="Center"
+                                        Width="80"
+                                        Minimum="0"
+                                        Increment="0.50"
+                                        FormatString="F2"
+                                        BorderBrush="#3F3F46" />
+                                    <TextBlock Text="Speed" VerticalAlignment="Center" Margin="5,0,0,0" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                    <CheckBox Content="Remember Speed"
+                                              IsChecked="{Binding IsRememberSpeedEnabled}"
+                                              VerticalAlignment="Center"
+                                              Margin="0,0,5,0" />
+                                    <Border Background="#3498db" CornerRadius="10" Width="12" Height="12"
+                                            Margin="3,2.5,0,0" VerticalAlignment="Center"
+                                            ToolTip="Remember toggled speed across app restarts"
+                                            ToolTipService.InitialShowDelay="100">
+                                        <TextBlock Text="i" Foreground="White" HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" FontWeight="Bold" FontSize="10" />
+                                    </Border>
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <CheckBox Content="Freeze World"
+                                          IsChecked="{Binding IsFreezeWorldEnabled}"
+                                          VerticalAlignment="Center"
+                                          Margin="0,0,5,0"
+                                          IsEnabled="{Binding AreOptionsEnabled}" />
+                                <Border Background="#3498db" CornerRadius="10" Width="12" Height="12"
+                                        Margin="3,2.5,0,0" VerticalAlignment="Center"
+                                        ToolTip="Advance by frame by pressing triangle"
+                                        ToolTipService.InitialShowDelay="100">
+                                    <TextBlock Text="i" Foreground="White" HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" FontWeight="Bold" FontSize="10" />
+                                </Border>
+                            </StackPanel>
+
+                        </StackPanel>
+                    </Border>
+                </TabItem>
+            </TabControl>
+            <TabControl Grid.Column="1" Margin="2,0,0,0">
+                <TabItem Header="No Clip / Camera">
+                    <Grid Margin="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0"
+                                BorderThickness="1"
+                                BorderBrush="#333"
+                                CornerRadius="3"
+                                Margin="0,0,10,0"
+                                Padding="10">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <CheckBox Content="No Clip"
+                                              IsChecked="{Binding IsNoClipEnabled}"
+                                              IsEnabled="{Binding AreOptionsEnabled}"
+                                              VerticalAlignment="Center"
+                                              Margin="0,0,5,0" />
+                                    <Border
+                                        Background="#3498db"
+                                        CornerRadius="10"
+                                        Width="12"
+                                        Height="12"
+                                        Margin="3,2.2,0,0"
+                                        VerticalAlignment="Center"
+                                        ToolTip="Vertical movement with Ctrl/Space or L2/R2 on controller"
+                                        ToolTipService.InitialShowDelay="100">
+                                        <TextBlock Text="i"
+                                                   Foreground="White"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   FontWeight="Bold"
+                                                   FontSize="10" />
+                                    </Border>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                    <xctk:DoubleUpDown
+                                        Value="{Binding NoClipSpeed}"
+                                        TextAlignment="Center"
+                                        Width="80"
+                                        Minimum="0"
+                                        Increment="0.50"
+                                        FormatString="F2"
+                                        IsEnabled="{Binding IsNoClipEnabled}"
+                                        BorderBrush="#3F3F46" />
+                                    <TextBlock Text="Speed" VerticalAlignment="Center" Margin="5,0,0,0" />
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                    <CheckBox Content="Disable KB"
+                                              IsChecked="{Binding IsNoClipKeyboardDisableEnabled}"
+                                              IsEnabled="{Binding AreOptionsEnabled}"
+                                              VerticalAlignment="Center"
+                                              Margin="0,0,5,0" />
+                                    <Border
+                                        Background="#3498db"
+                                        CornerRadius="10"
+                                        Width="12"
+                                        Height="12"
+                                        Margin="3,2,0,0"
+                                        VerticalAlignment="Center"
+                                        ToolTip="Option to disable CTRL and space for vertical movement on keyboard"
+                                        ToolTipService.InitialShowDelay="100">
+                                        <TextBlock Text="i"
+                                                   Foreground="White"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   FontWeight="Bold"
+                                                   FontSize="10" />
+                                    </Border>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="1"
+                                BorderThickness="1"
+                                BorderBrush="#333"
+                                CornerRadius="3"
+                                Padding="10">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                                    <CheckBox Content="Free Cam"
+                                              IsChecked="{Binding IsFreeCamEnabled}"
+                                              IsEnabled="{Binding AreOptionsEnabled}"
+                                              VerticalAlignment="Center" />
+                                    <Border
+                                        Background="#3498db"
+                                        CornerRadius="10"
+                                        Width="12"
+                                        Height="12"
+                                        Margin="3,3,10,0"
+                                        VerticalAlignment="Center"
+                                        ToolTip="Only works with controller for now"
+                                        ToolTipService.InitialShowDelay="100">
+                                        <TextBlock Text="i"
+                                                   Foreground="White"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   FontWeight="Bold"
+                                                   FontSize="10" />
+                                    </Border>
+                                </StackPanel>
+
+                                <CheckBox Content="Player Movement"
+                                          IsChecked="{Binding IsPlayerMovementEnabled}"
+                                          Margin="0,0,0,10"
+                                          VerticalAlignment="Center">
+                                    <CheckBox.IsEnabled>
+                                        <MultiBinding Converter="{StaticResource BooleanAndConverter}">
+                                            <Binding Path="AreOptionsEnabled" />
+                                            <Binding Path="IsFreeCamEnabled" />
+                                        </MultiBinding>
+                                    </CheckBox.IsEnabled>
+                                </CheckBox>
+
+                                <Button Content="Move Free Cam to Player"
+                                        Command="{Binding MoveCamToPlayerCommand}"
+                                        IsEnabled="{Binding IsFreeCamEnabled}"
+                                        Padding="5,0"
+                                        Margin="0,0,0,5"
+                                        HorizontalAlignment="Left" />
+                                <Button Content="Move Player to Free Cam"
+                                        Command="{Binding MovePlayerToCamCommand}"
+                                        IsEnabled="{Binding IsFreeCamEnabled}"
+                                        Padding="5,0"
+                                        HorizontalAlignment="Left" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </TabItem>
+            </TabControl>
+        </Grid>
+
+
+        <Border Grid.Row="3"
+                BorderThickness="1"
+                BorderBrush="#333"
+                CornerRadius="3"
+                Margin="0,0,0,5">
+            <StackPanel Margin="10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Text="Rendering" FontWeight="SemiBold"
+                               Grid.Column="0" />
+                </Grid>
+
+                <Grid Margin="10,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <CheckBox Content="Draw hitbox"
+                              IsChecked="{Binding IsDrawHitboxEnabled}"
+                              Grid.Column="0" Grid.Row="0"
+                              Margin="0,0,5,0" />
+
+                    <CheckBox Content="Player Sound"
+                              IsChecked="{Binding IsDrawPlayerSoundEnabled}"
+                              Grid.Column="0" Grid.Row="1"
+                              Margin="0,2,5,2" />
+                    <CheckBox Content="Ragdolls"
+                              IsChecked="{Binding IsDrawRagdollsEnabled}"
+                              Grid.Column="0" Grid.Row="2"
+                              Margin="0,0,5,0" />
+                    <CheckBox Content="Poise Bars"
+                              IsChecked="{Binding IsDrawPoiseBarsEnabled}"
+                              Grid.Column="0" Grid.Row="3"
+                              Margin="0,0,5,0" />
+
+                    <CheckBox Content="Draw Low Hit"
+                              IsChecked="{Binding IsDrawLowHitEnabled}"
+                              Grid.Column="1" Grid.Row="0"
+                              Margin="5,2" />
+
+                    <CheckBox Content="Draw High Hit"
+                              IsChecked="{Binding IsDrawHighHitEnabled}"
+                              Grid.Column="1" Grid.Row="1"
+                              Margin="5,2,5,2" />
+                    <StackPanel Grid.Column="1" Grid.Row="2" Orientation="Horizontal"
+                                Margin="10,2,5,0">
+                        <TextBlock Text="Mode: " Margin="0,0,10,0" VerticalAlignment="Center" />
+                        <xctk:IntegerUpDown Width="50" Height="20"
+                                            Value="{Binding ColDrawMode, UpdateSourceTrigger=PropertyChanged}"
+                                            Minimum="0"
+                                            Maximum="5"
+                                            VerticalAlignment="Center">
+                            <xctk:IntegerUpDown.IsEnabled>
+                                <MultiBinding Converter="{StaticResource BooleanOrConverter}">
+                                    <Binding Path="IsDrawLowHitEnabled" />
+                                    <Binding Path="IsDrawHighHitEnabled" />
+                                </MultiBinding>
+                            </xctk:IntegerUpDown.IsEnabled>
+                        </xctk:IntegerUpDown>
+                    </StackPanel>
+                    <CheckBox Content="Hide Map"
+                              IsChecked="{Binding IsHideMapEnabled}"
+                              Grid.Column="3" Grid.Row="0"
+                              Margin="5, 0, 0,2" />
+
+                    <CheckBox Content="Hide Characters"
+                              IsChecked="{Binding IsHideCharactersEnabled}"
+                              Grid.Column="3" Grid.Row="1"
+                              Margin="5, 0, 0,2" />
+
+                </Grid>
+            </StackPanel>
+        </Border>
+
+    </Grid>
+
+</UserControl>

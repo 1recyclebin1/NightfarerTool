@@ -1,0 +1,51 @@
+﻿// 
+
+using System.Numerics;
+using NightfarerTool.Enums;
+using NightfarerTool.Models;
+
+namespace NightfarerTool.Interfaces;
+
+public interface IPlayerService
+{
+    MapLocation GetMapLocation();
+    Vector3 GetPlayerPos();
+    void SetPlayerPos(Vector3 pos);
+    void SavePos(int index);
+    void RestorePos(int index);
+    void MoveToPosition(Position targetPosition);
+    nint GetPlayerIns();
+    uint GetBlockId();
+    void SetHp(int hp);
+    int GetCurrentHp();
+    int GetMaxHp();
+    void SetFullHp();
+    void SetFullFp();
+    void SetRfbs();
+    void SetFp(int fp);
+    int GetCurrentFp();
+    int GetMaxFp();
+    void SetSp(int sp);
+    int GetCurrentSp();
+    float GetSpeed();
+    void SetSpeed(float speed);
+    void ToggleInfinitePoise(bool isInfinitePoiseEnabled);
+    void ToggleDebugFlag(int offset, bool isEnabled, bool needsReminder = false);
+    void ToggleNoDeath(bool isNoDeathEnabled);
+    void ToggleNoDamage(bool isNoDamageEnabled);
+    void ToggleInfiniteStamina(bool isInfiniteStaminaEnabled);
+    void ToggleInfiniteFp(bool isInfiniteFpEnabled);
+    void ToggleNoHit(bool isNoHitEnabled);
+    void ToggleLockHp(bool isEnabled);
+    void ToggleNoRuneGain(bool isNoRuneGainEnabled);
+    void ToggleNoRuneLoss(bool isNoRuneLossEnabled);
+    void GiveRunes(int runes);
+    int GetRuneLevel();
+    Stats GetStats();
+    void SetStat(int offset, int newValue);
+    long GetHandle();
+    void ToggleNoGravity(bool isEnabled);
+    int GetCurrentAnimation();
+    void ToggleNoRoll(bool isEnabled);
+    void SetRuneLevel(int level);
+}
