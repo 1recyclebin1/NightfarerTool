@@ -433,20 +433,7 @@ namespace NightfarerTool.ViewModels
                 }
             }
         }
-
-        private bool _isInfiniteArrowsEnabled;
-
-        public bool IsInfiniteArrowsEnabled
-        {
-            get => _isInfiniteArrowsEnabled;
-            set
-            {
-                if (SetProperty(ref _isInfiniteArrowsEnabled, value))
-                {
-                    _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.InfiniteArrows, _isInfiniteArrowsEnabled);
-                }
-            }
-        }
+        
 
         private bool _isInfiniteFpEnabled;
 
@@ -789,7 +776,6 @@ namespace NightfarerTool.ViewModels
         private void OnGameFirstLoaded()
         {
             if (IsInfiniteConsumablesEnabled) _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.InfiniteGoods, true);
-            if (IsInfiniteArrowsEnabled) _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.InfiniteArrows, true);
             if (IsOneShotEnabled) _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.OneShot, true);
             if (IsInfinitePoiseEnabled) _playerService.ToggleInfinitePoise(true);
             if (IsSilentEnabled) _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.Silent, true);
@@ -825,8 +811,6 @@ namespace NightfarerTool.ViewModels
                 () => { IsInfiniteStaminaEnabled = !IsInfiniteStaminaEnabled; });
             _hotkeyManager.RegisterAction(HotkeyActions.InfiniteConsumables,
                 () => { IsInfiniteConsumablesEnabled = !IsInfiniteConsumablesEnabled; });
-            _hotkeyManager.RegisterAction(HotkeyActions.InfiniteArrows,
-                () => { IsInfiniteArrowsEnabled = !IsInfiniteArrowsEnabled; });
             _hotkeyManager.RegisterAction(HotkeyActions.InfiniteFp,
                 () => { IsInfiniteFpEnabled = !IsInfiniteFpEnabled; });
             _hotkeyManager.RegisterAction(HotkeyActions.OneShot, () => { IsOneShotEnabled = !IsOneShotEnabled; });

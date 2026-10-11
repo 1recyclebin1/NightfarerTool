@@ -639,19 +639,18 @@ namespace NightfarerTool.Memory
         {
             public static nint Base;
             public const int PlayerNoDeath = 0x0;
-            public const int OneShot = 0x2;
-            public const int InfiniteGoods = 0x3;
-            public const int InfiniteStam = 0x4;
-            public const int InfiniteFp = 0x5;
-            public const int InfiniteArrows = 0x6;
-            public const int Hidden = 0x8;
-            public const int Silent = 0x9;
-            public const int AllNoDeath = 0xA;
-            public const int AllNoDamage = 0xB;
-            public const int AllNoHit = 0xC;
-            public const int AllNoAttack = 0xD;
-            public const int AllNoMove = 0xE;
-            public const int AllDisableAi = 0xF;
+            public const int OneShot = 0x1;
+            public const int InfiniteGoods = 0x2;
+            public const int InfiniteStam = 0x3;
+            public const int InfiniteFp = 0x4;
+            public const int Hidden = 0x5;
+            public const int Silent = 0x6;
+            public const int AllNoDeath = 0x7;
+            public const int AllNoDamage = 0x8;
+            public const int AllNoHit = 0x9;
+            public const int AllNoAttack = 0xA;
+            public const int AllNoMove = 0xB;
+            public const int AllDisableAi = 0xC;
         }
 
         public static class CsDlcImp
@@ -814,7 +813,7 @@ namespace NightfarerTool.Memory
 
             ChrDbgFlags.Base = moduleBase + Version switch // GlobalDebugFlags
             {
-                Version1_3_3 => 0x17598,
+                Version1_3_3 => 0x3C0F2F4,
                 _ => 0
             };
 

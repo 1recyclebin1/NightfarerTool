@@ -50,7 +50,6 @@ public class ActivateOnLaunchViewModel : BaseViewModel
         if (IsNoHitChecked) _playerViewModel.IsNoHitEnabled = true;
         if (IsInfiniteStaminaChecked) _playerViewModel.IsInfiniteStaminaEnabled = true;
         if (IsInfiniteConsumablesChecked) _playerViewModel.IsInfiniteConsumablesEnabled = true;
-        if (IsInfiniteArrowsChecked) _playerViewModel.IsInfiniteArrowsEnabled = true;
         if (IsInfiniteFpChecked) _playerViewModel.IsInfiniteFpEnabled = true;
         if (IsOneShotChecked) _playerViewModel.IsOneShotEnabled = true;
         if (IsInfinitePoiseChecked) _playerViewModel.IsInfinitePoiseEnabled = true;
@@ -147,7 +146,6 @@ public class ActivateOnLaunchViewModel : BaseViewModel
         _isNoHitChecked = Get(nameof(IsNoHitChecked));
         _isInfiniteStaminaChecked = Get(nameof(IsInfiniteStaminaChecked));
         _isInfiniteConsumablesChecked = Get(nameof(IsInfiniteConsumablesChecked));
-        _isInfiniteArrowsChecked = Get(nameof(IsInfiniteArrowsChecked));
         _isInfiniteFpChecked = Get(nameof(IsInfiniteFpChecked));
         _isOneShotChecked = Get(nameof(IsOneShotChecked));
         _isInfinitePoiseChecked = Get(nameof(IsInfinitePoiseChecked));
@@ -269,17 +267,7 @@ public class ActivateOnLaunchViewModel : BaseViewModel
             if (SetProperty(ref _isInfiniteConsumablesChecked, value)) Set(nameof(IsInfiniteConsumablesChecked), value);
         }
     }
-
-    private bool _isInfiniteArrowsChecked;
-
-    public bool IsInfiniteArrowsChecked
-    {
-        get => _isInfiniteArrowsChecked;
-        set
-        {
-            if (SetProperty(ref _isInfiniteArrowsChecked, value)) Set(nameof(IsInfiniteArrowsChecked), value);
-        }
-    }
+    
 
     private bool _isInfiniteFpChecked;
 
