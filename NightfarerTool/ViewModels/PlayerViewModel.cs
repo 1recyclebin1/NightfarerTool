@@ -1115,6 +1115,10 @@ namespace NightfarerTool.ViewModels
 
             PlayerInsText = "0x" + playerIns.ToString("X");
             PlayerInsColour = FoundColour;
+
+#if DEBUG
+            Console.WriteLine(PlayerInsText);
+#endif
         }
 
         #endregion
