@@ -424,7 +424,9 @@ namespace NightfarerTool.Services
             AsmHelper.WriteAbsoluteAddresses(bytes, new[]
             {
                 (GetGameDataPtr(), 6), // PlayerGameData
-                (Offsets.Functions.SetLevel, 26) // function ptr
+                (Offsets.Functions.SetLevel, 26), // function ptr
+                (GetGameDataPtr(), 38),
+                (Offsets.Functions.RecalcStats, 48)
             });
 
             AsmHelper.WriteImmediateQword(bytes, level, 16); // level

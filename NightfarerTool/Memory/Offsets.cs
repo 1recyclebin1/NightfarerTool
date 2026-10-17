@@ -169,11 +169,14 @@ namespace NightfarerTool.Memory
             public enum ChrDataOffsets
             {
                 Health = 0x140,
-                MaxHealth = 0x144,
+                MaxHealth = 0x144, // Read Only
+                WritableMaxHealth = 0x14C, // Doesn't show Executor's ult, writeable
                 Fp = 0x150,
-                MaxFp = 0x154,
+                MaxFp = 0x154, // Read Only
+                WriteableMaxFp = 0x158,
                 Sp = 0x15c,
-                MaxSp = 0x160,
+                MaxSp = 0x160, // Ready Only
+                WriteableMaxSp = 0x164,
             }
 
             public static readonly int[] InstanceId = [0x28, 0x8];
@@ -731,6 +734,7 @@ namespace NightfarerTool.Memory
             public static nint LuaDoString;
             public static nint RefreshFromStorage;
             public static nint SetLevel; // 40 53 48 83 EC 40 89 51 68 44 8B C2 48 8D 54 24 20
+            public static nint RecalcStats; 
         }
 
         public static class Patches
@@ -1034,6 +1038,12 @@ namespace NightfarerTool.Memory
             Functions.SetLevel = moduleBase + Version switch
             {
                 Version1_3_3 => 0x209E20,
+                _ => 0
+            };
+            
+            Functions.RecalcStats = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x20DCD0,
                 _ => 0
             };
 

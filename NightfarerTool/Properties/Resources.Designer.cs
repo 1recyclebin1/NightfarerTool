@@ -1923,11 +1923,12 @@ namespace NightfarerTool.Properties {
         
         /// <summary>
         ///   Looks up a localized string similar to ID,Name
-        ///0,Impact
-        ///1,
-        ///2,Blood Loss - Bullet
-        ///4,
-        ///5,
+        ///0,Default
+        ///1,No Target
+        ///2,Enemy and Self Target
+        ///4,Enemy Target
+        ///5,Enemy Target
+        ///6,Friendly Target
         ///10,
         ///11,
         ///12,
@@ -1984,15 +1985,7 @@ namespace NightfarerTool.Properties {
         ///3050,
         ///3051,
         ///3052,
-        ///3053,
-        ///3060,
-        ///3061,
-        ///3062,
-        ///3070,
-        ///3071,
-        ///3072,
-        ///3073,
-        ///30 [rest of string was truncated]&quot;;.
+        ///305 [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ParamEntries_AtkParam_Npc {
             get {
@@ -2002,24 +1995,23 @@ namespace NightfarerTool.Properties {
         
         /// <summary>
         ///   Looks up a localized string similar to ID,Name
-        ///0,Impact: Oppose
-        ///1,Impact: No Target
-        ///2,Impact: Oppose and Self
-        ///3,Impact: Oppose and Friendly
-        ///5,
-        ///6,Flask of Crimson Tears Bullet
-        ///7,Phantom Great Rune Bullet
-        ///8,
-        ///9,
+        ///0,Default
+        ///1,No Target
+        ///2,Enemy and Self Target
+        ///3,Enemy and Friendly Target
+        ///5,Enemy Target
+        ///6,Friendly Target
+        ///7,Self Target
+        ///8,Friendly Target (Through I-Frames)
         ///10,
         ///11,
         ///20,[AOW] Chilling Mist Bullet
         ///21,[AOW] Hoarfrost Stomp Bullet
-        ///40,
-        ///41,
-        ///42,
-        ///43,
-        ///44,
+        ///40,[Basic] Ladder Punch Right
+        ///41,[Basic] Ladder Kick Left
+        ///42,[Basic] Ladder Punch Left
+        ///43,[Basic] Ladder Kick Right
+        ///44,[Basic] Ladder Sliding Down
         ///101,
         ///200,
         ///201,
@@ -2035,25 +2027,8 @@ namespace NightfarerTool.Properties {
         ///220,
         ///221,
         ///222,
-        ///300,
-        ///301,
-        ///302,
-        ///303,
-        ///304,
-        ///305,
-        ///306,
-        ///307,
-        ///310,
-        ///311,
-        ///312,
-        ///313,
-        ///320,
-        ///321,
-        ///322,
-        ///550,Base Behavior - Jump Attack Attack
-        ///560,
-        ///561,
-        ///8 [rest of string was truncated]&quot;;.
+        ///300,[Basic] Falling
+        /// [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ParamEntries_AtkParam_PC {
             get {
@@ -2104,6 +2079,9 @@ namespace NightfarerTool.Properties {
         ///1011,
         ///1020,
         ///1040,
+        ///1042,
+        ///1043,
+        ///1044,
         ///1045,
         ///1050,
         ///1051,
@@ -2120,28 +2098,20 @@ namespace NightfarerTool.Properties {
         ///1132,
         ///1140,
         ///1150,
+        ///1151,
         ///1160,
-        ///1170,
-        ///1180,
-        ///1181,
-        ///1182,
-        ///1190,
+        ///1200,
+        ///1201,
+        ///1202,
+        ///1203,
+        ///1250,
+        ///1280,
+        ///1281,
+        ///1282,
+        ///1400,
         ///1990,
         ///2000,
-        ///2100,
-        ///2105,
-        ///2150,
-        ///2160,
-        ///3000,
-        ///3001,
-        ///3002,
-        ///3003,
-        ///3004,
-        ///3010,
-        ///3011,
-        ///3012,
-        ///3013,
-        ///3020 [rest of string was truncated]&quot;;.
+        ///2100,Blood Loss - Trigger Proximity Bul [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ParamEntries_BehaviorParam {
             get {
@@ -2151,10 +2121,8 @@ namespace NightfarerTool.Properties {
         
         /// <summary>
         ///   Looks up a localized string similar to ID,Name
-        ///0,
         ///10,
         ///11,
-        ///30,
         ///100,
         ///400,
         ///401,
@@ -2191,7 +2159,8 @@ namespace NightfarerTool.Properties {
         ///540,
         ///541,
         ///542,
-        ///550,Base Behavior - Jump Attack
+        ///550,
+        ///551,
         ///560,
         ///561,
         ///600,
@@ -2200,12 +2169,22 @@ namespace NightfarerTool.Properties {
         ///900,
         ///1000,
         ///1010,
-        ///1500,Flask of Crimson Tears
-        ///1501,Flask of Crimson Tears +1
-        ///1502,Flask of Crimson Tears +2
-        ///1503,Flask of Crimson Tears +3
-        ///1504,Flask of Crimson Tears +4
-        ///1505,Flask of Crimson Tears  [rest of string was truncated]&quot;;.
+        ///1500,
+        ///1501,
+        ///1502,
+        ///1503,
+        ///1504,
+        ///1505,
+        ///1506,
+        ///1507,
+        ///1508,
+        ///1509,
+        ///1510,
+        ///1511,
+        ///1512,
+        ///2100,Blood Loss - Trigger Proximity Bullet
+        ///2101,Frostbite - Trigger Proximity Bullet
+        ///2105,Poison / Rot - Trigger Proximity [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ParamEntries_BehaviorParam_PC {
             get {
@@ -2215,28 +2194,10 @@ namespace NightfarerTool.Properties {
         
         /// <summary>
         ///   Looks up a localized string similar to ID,Name
-        ///0,
-        ///20000000,Black Knife Tiche
-        ///20100000,Banished Knight Oleg
-        ///20200000,Banished Knight Engvall
-        ///20228000,
-        ///20229000,
-        ///20230000,
-        ///20300000,Fanged Imps
-        ///20300001,Fanged Imps
-        ///20400000,Latenna the Albinauric
-        ///20500000,Nomad
-        ///20600000,Nightmaiden &amp; Swordstress
-        ///20600001,Nightmaiden &amp; Swordstress
-        ///20700000,Mimic Tear
-        ///20700001,Mimic Tear
-        ///20800000,Crystalian
-        ///20900000,Ancestral Follower
-        ///21000000,Winged Misbegotten
-        ///21100000,Albinauric Ashes
-        ///21100001,Albinauric Ashes
-        ///21200000,Skeletal Militiaman
-        ///212 [rest of string was truncated]&quot;;.
+        ///27000000,[Revenant] Helen (Page)
+        ///27100000,[Revenant] Frederick (Pumpkin Head)
+        ///27200000,[Revenant] Sebastian (Giant Skeleton Torso)
+        ///.
         /// </summary>
         internal static string ParamEntries_BuddyParam {
             get {
@@ -2246,7 +2207,7 @@ namespace NightfarerTool.Properties {
         
         /// <summary>
         ///   Looks up a localized string similar to ID,Name
-        ///0,Smithscript Spear - Bullet 
+        ///0,
         ///1,
         ///2,
         ///3,
@@ -2258,47 +2219,21 @@ namespace NightfarerTool.Properties {
         ///68,
         ///69,
         ///70,
-        ///110,Impact
-        ///111,Impact
-        ///126,
-        ///127,
-        ///128,
-        ///129,
-        ///130,Rainbow Stone
-        ///131,Rainbow Stone [Hit]
-        ///132,Rainbow Stone [Hit]
-        ///148,
-        ///150,
-        ///151,
-        ///155,
-        ///156,
-        ///157,
-        ///158,
-        ///250,
-        ///251,
-        ///252,
-        ///253,
-        ///254,
-        ///255,
-        ///256,
-        ///260,
-        ///261,
-        ///300,
-        ///304,
-        ///370,
-        ///380,
-        ///385,
-        ///430,
-        ///431,
-        ///900,Deathbed Dress - Ally HP Restore
-        ///950,
-        ///1000,Blood Loss - Bullet
-        ///1005,Poison/Scarlet Rot - Bullet
-        ///1010,
-        ///1020,Madness - Bullet
-        ///1100,[Torrent] Bullet
+        ///900,
+        ///1000,Blood Loss - Proximity Bullet
+        ///1005,Poison / Rot - Proximity Bullet
+        ///1010,Frostbite - Proximity Bullet
+        ///1015,Sleep - Proximity Bullet
+        ///1020,Madness - Proximity Bullet
+        ///1025,Scarlet Rot - Proximity Bullet
+        ///1100,
         ///1101,
-        ///15 [rest of string was truncated]&quot;;.
+        ///1500,[Flask] Flask of Crimson Tears
+        ///1501,[Flask] Flask of Crimson Tears +1
+        ///1502,[Flask] Flask of Crimson Tears +2
+        ///1503,[Flask] Flask of Crimson Tears +3
+        ///1504,[Flask] Flask of Crimson Tears +4
+        ///1505,[Flask] Flask of [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ParamEntries_Bullet {
             get {
@@ -2313,30 +2248,31 @@ namespace NightfarerTool.Properties {
         ///2,Keen
         ///3,
         ///4,Magic / Fire / Lightning / Holy
-        ///5,
-        ///6,
-        ///7,Occult
+        ///5,Serpent Bow: Poison - Arcane
+        ///6,Status Effects Buildup - Arcane
+        ///7,Magic / Fire / Lightning / Holy
         ///8,Quality
         ///9,
         ///10,
         ///11,
-        ///12,Catalyst -
-        ///13,
-        ///14,Catalyst - Demi-Human Queen&apos;s Staff
-        ///15,Catalyst -
-        ///16,Catalyst -
+        ///12,Catalyst
+        ///13,Catalyst
+        ///14,Catalyst
+        ///15,Catalyst
+        ///16,Catalyst
         ///50,
         ///51,
+        ///60,Demon&apos;s Plating: Attack Power - Runes
+        ///70,
+        ///80,
+        ///81,
         ///100,HP Scaling - Vigor
         ///101,FP Scaling - Mind
         ///102,Soul Level - Defence
         ///103,
         ///104,Stamina - Endurance
         ///110,Resistance: Poison - Soul Level
-        ///111,Resistance: Scarlet Rot - Soul Level
-        ///112,Resistance: Blood Loss - Soul Level
-        ///113,Resistance: Frostbite - Soul Level
-        ///114,Resistance: Sleep - Soul  [rest of string was truncated]&quot;;.
+        ///111,Resistance: Scarlet Rot - Soul L [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ParamEntries_CalcCorrectGraph {
             get {
@@ -2354,25 +2290,75 @@ namespace NightfarerTool.Properties {
         ///21,
         ///22,
         ///23,
-        ///2400,Gift - None
-        ///2401,Gift - Crimson Amber Medallion
-        ///2402,Gift - Lands Between Rune
-        ///2403,Gift - Golden Seed
-        ///2404,Gift - Fanged Imp Ashes
-        ///2405,Gift - Cracked Pot
-        ///2406,Gift - Stonesword Key
-        ///2407,Gift - Bewitching Branch
-        ///2408,Gift - Boiled Prawn
-        ///2409,Gift - Shabriri&apos;s Woe
-        ///3000,Class - Vagabond
-        ///3001,Class - Warrior
-        ///3002,Class - Hero
-        ///3003,Class - Bandit
-        ///3004,Class - Astrologer
-        ///3005,Class - Prophet
-        ///3006,Class - Confessor
-        ///3007,Class - Samurai
-        ///3008, [rest of string was truncated]&quot;;.
+        ///50,
+        ///51,
+        ///60,
+        ///61,
+        ///62,
+        ///100,
+        ///110,
+        ///200,
+        ///4100,
+        ///4101,
+        ///4102,
+        ///4103,
+        ///4104,
+        ///4105,
+        ///4106,
+        ///4107,
+        ///4108,
+        ///4109,
+        ///4110,
+        ///4111,
+        ///4113,
+        ///4114,
+        ///4115,
+        ///4116,
+        ///4150,
+        ///4151,
+        ///4152,
+        ///4153,
+        ///4154,
+        ///4155,
+        ///4156,
+        ///4157,
+        ///4158,
+        ///4159,
+        ///4161,
+        ///4164,
+        ///4165,
+        ///4168,
+        ///4169,
+        ///4170,
+        ///4171,
+        ///4172,
+        ///4173,
+        ///4174,
+        ///4175,
+        ///4176,
+        ///4200,
+        ///4201,
+        ///4202,
+        ///4203,
+        ///4204,
+        ///4205,
+        ///4206,
+        ///4207,
+        ///4208,
+        ///4209,
+        ///4210,
+        ///4213,
+        ///4214,
+        ///4215,
+        ///4216,
+        ///4217,
+        ///4218,
+        ///4219,
+        ///4220,
+        ///4221,
+        ///4250,
+        ///4251,
+        /// [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ParamEntries_CharaInitParam {
             get {
@@ -2382,24 +2368,21 @@ namespace NightfarerTool.Properties {
         
         /// <summary>
         ///   Looks up a localized string similar to ID,Name
-        ///1000,Crimson Amber Medallion
-        ///1001,Crimson Amber Medallion +1
-        ///1002,Crimson Amber Medallion +2
-        ///1010,Cerulean Amber Medallion
-        ///1011,Cerulean Amber Medallion +1
-        ///1012,Cerulean Amber Medallion +2
-        ///1020,Viridian Amber Medallion
-        ///1021,Viridian Amber Medallion +1
-        ///1022,Viridian Amber Medallion +2
-        ///1030,Arsenal Charm
-        ///1031,Arsenal Charm +1
-        ///1032,Great-Jar&apos;s Arsenal
-        ///1040,Erdtree&apos;s Favor
-        ///1041,Erdtree&apos;s Favor +1
-        ///1042,Erdtree&apos;s Favor +2
-        ///1050,Radagon&apos;s Scarseal
-        ///1051,Radagon&apos;s Soreseal
-        ///1060,Starscourge H [rest of string was truncated]&quot;;.
+        ///100,
+        ///1000,[Uncommon] Crimson Amber Medallion
+        ///1010,[Uncommon] Cerulean Amber Medallion
+        ///1020,[Uncommon] Viridian Amber Medallion
+        ///1040,[Uncommon] Erdtree&apos;s Favor
+        ///1100,[Uncommon] Silver Scarab
+        ///1110,[Uncommon] Gold Scarab
+        ///1150,[Uncommon] Green Turtle Talisman
+        ///1160,[Uncommon] Stalwart Horn Charm
+        ///1170,[Uncommon] Immunizing Horn Charm
+        ///1180,[Uncommon] Clarifying Horn Charm
+        ///1190,[Uncommon] Prince of Death&apos;s Pustule
+        ///1200,[Uncommon] Mottled Necklace
+        ///1210,[Uncommon] Bull-Goat&apos;s Talisman
+        ///1230,[Unco [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ParamEntries_EquipParamAccessory {
             get {
@@ -2409,61 +2392,45 @@ namespace NightfarerTool.Properties {
         
         /// <summary>
         ///   Looks up a localized string similar to ID,Name
-        ///10,test gem 1
-        ///20,test gem 2
-        ///30,test gem 3
-        ///40,Ash of War: Lion&apos;s Claw
-        ///41,Ash of War: Lion&apos;s Claw
-        ///80,Ash of War: Lion&apos;s Claw
-        ///81,Ash of War: Lion&apos;s Claw
-        ///82,Ash of War: Lion&apos;s Claw
-        ///83,Ash of War: Lion&apos;s Claw
-        ///84,Ash of War: Lion&apos;s Claw
-        ///85,Ash of War: Lion&apos;s Claw
-        ///86,Ash of War: Lion&apos;s Claw
-        ///87,Ash of War: Lion&apos;s Claw
-        ///88,Ash of War: Lion&apos;s Claw
-        ///89,Ash of War: Lion&apos;s Claw
-        ///90,Ash of War: Lion&apos;s Claw
-        ///100,Ash of War: Lion&apos;s Claw
-        ///101,Ash of War: Impaling Thrust
-        ///102,Ash of War: Piercing Fang
-        ///1 [rest of string was truncated]&quot;;.
+        ///1,Antique
+        ///2,Antique
+        ///3,Antique
+        ///4,Antique
+        ///5,Antique
+        ///6,Antique
+        ///10,Murk
+        ///11,Sovereign Sigil
+        ///20,Scenic Flatstone
+        ///100,Delicate Burning Scene
+        ///101,Polished Burning Scene
+        ///102,Grand Burning Scene
+        ///103,Delicate Burning Scene
+        ///104,Polished Burning Scene
+        ///105,Grand Burning Scene
+        ///106,Delicate Burning Scene
+        ///107,Polished Burning Scene
+        ///108,Grand Burning Scene
+        ///109,Delicate Drizzly Scene
+        ///110,Polished Drizzly Scene
+        ///111,Grand Drizzly Scene
+        ///112,Delicate Drizzly Scene
+        ///113,Polished Drizzly Scene
+        ///114,Gra [rest of string was truncated]&quot;;.
         /// </summary>
-        internal static string ParamEntries_EquipParamGem {
+        internal static string ParamEntries_EquipParamAntique {
             get {
-                return ResourceManager.GetString("ParamEntries_EquipParamGem", resourceCulture);
+                return ResourceManager.GetString("ParamEntries_EquipParamAntique", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Looks up a localized string similar to ID,Name
         ///0,
-        ///10,
-        ///11,
-        ///12,
-        ///13,
-        ///14,
-        ///15,
-        ///16,
-        ///20,
-        ///21,
-        ///22,
-        ///23,
-        ///24,
-        ///25,
-        ///26,
-        ///27,
-        ///28,
-        ///29,
-        ///30,
-        ///31,
-        ///35,
-        ///40,
-        ///41,
-        ///42,
-        ///43,
-        ///44,
+        ///2,[Shrouded City (L)] Favor of Noklateo- the Shrouded City
+        ///11,[Mountaintop (U)] Improved Frost Resistance
+        ///12,[Mountaintop (U)] Attack Boost [Dragons]
+        ///51,
+        ///52,
         ///60,
         ///61,
         ///62,
@@ -2474,33 +2441,17 @@ namespace NightfarerTool.Properties {
         ///67,
         ///68,
         ///69,
-        ///70,
-        ///71,
-        ///72,
-        ///73,
-        ///74,
-        ///75,
-        ///76,
-        ///77,
-        ///78,
-        ///79,
-        ///90,
-        ///91,
-        ///92,
-        ///93,
-        ///94,
-        ///98,
-        ///99,
-        ///100,Tarnished&apos;s Furled Finger
-        ///101,Duelist&apos;s Furled Finger
-        ///102,Bloody Finger
-        ///103,Finger Severer
-        ///104,White Cipher Ring
-        ///105,Blue Cipher Ring
-        ///106,Tarnished&apos;s Wizened Finger
-        ///107,Phantom Bloody Finger
-        ///108,Taunter&apos;s Tongue
-        ///109,Small Gold [rest of string was truncated]&quot;;.
+        ///300,[Common] Fire Pot
+        ///320,[Common] Lightning Pot
+        ///330,[Uncommon] Fetid Pot
+        ///340,[Uncommon] Swarm Pot
+        ///350,[Common] Holy Water Pot
+        ///360,[Uncommon] Freezing Pot
+        ///370,[Uncommon] Poison Pot
+        ///390,[Common] Alluring Pot
+        ///391,[Common] Beastlure Pot
+        ///600,[Uncommon] Volcano Pot
+        ///640,[Uncommon]  [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ParamEntries_EquipParamGoods {
             get {
@@ -2510,44 +2461,63 @@ namespace NightfarerTool.Properties {
         
         /// <summary>
         ///   Looks up a localized string similar to ID,Name
-        ///1000,Type 1
-        ///1100,Type 2
-        ///1200,Type 3
-        ///1300,Type 4
-        ///1400,Type 5
-        ///1500,Type 6
-        ///1600,Type 7
-        ///1700,Type 8
-        ///1800,Type 9
-        ///1900,Type 10
-        ///2000,Type 11
-        ///2100,Type 12
-        ///2200,Type 13
-        ///2300,Type 14
-        ///2400,Type 15
-        ///2500,Type 16
-        ///2600,Type 17
-        ///2700,Type 18
-        ///2800,Type 19
-        ///2900,Type 20
-        ///3000,Type 1
-        ///3100,Type 2
-        ///3200,Type 3
-        ///3300,Type 4
-        ///3400,Type 5
-        ///3500,Type 6
-        ///3600,Type 7
-        ///3700,Type 8
-        ///3800,Type 9
-        ///3900,Type 10
-        ///4000,Type 11
-        ///4100,Type 12
-        ///4200,Type 13
-        ///4300,Type 14
-        ///4400,Type 15
-        ///4500,Type 16
-        ///4600,Type 17
-        ///470 [rest of string was truncated]&quot;;.
+        ///100,
+        ///1000,
+        ///1100,
+        ///1200,
+        ///1300,
+        ///1400,
+        ///1500,
+        ///1600,
+        ///1700,
+        ///1800,
+        ///1900,
+        ///2000,
+        ///2100,
+        ///2200,
+        ///2300,
+        ///2400,
+        ///2500,
+        ///2600,
+        ///2700,
+        ///2800,
+        ///2900,
+        ///3000,
+        ///3100,
+        ///3200,
+        ///3300,
+        ///3400,
+        ///3500,
+        ///3600,
+        ///3700,
+        ///3800,
+        ///3900,
+        ///4000,
+        ///4100,
+        ///4200,
+        ///4300,
+        ///4400,
+        ///4500,
+        ///4600,
+        ///4700,
+        ///4800,
+        ///4900,
+        ///5000,
+        ///10000,
+        ///10100,
+        ///10200,
+        ///10300,
+        ///30000,[Effect] Gnoster Parasite (Egg)
+        ///31000,[Effect] Gnoster Parasite (Hatched)
+        ///40000,
+        ///40100,
+        ///40200,
+        ///40300,
+        ///50000,
+        ///50100,
+        ///50200,
+        ///50300,
+        ///1000000,[NPC] Dead Maiden (Head) [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ParamEntries_EquipParamProtector {
             get {
@@ -2581,6 +2551,8 @@ namespace NightfarerTool.Properties {
         ///11000,
         ///12000,
         ///13000,
+        ///50000,
+        ///50010,
         ///100000,
         ///100100,
         ///100200,
@@ -2592,17 +2564,18 @@ namespace NightfarerTool.Properties {
         ///100800,
         ///100900,
         ///101000,
-        ///110000,Unarmed
-        ///170000,Throwing Dagger
-        ///171000,Bone Dart
-        ///172000,Poisonbone Dart
-        ///173000,Kukri
-        ///174000,Crystal Dart
-        ///175000,Fan Daggers
-        ///176000,Ruin Fragment
-        ///183000,Explosive Stone
-        ///183100,Explosive Stone Clump
-        ///184000,Poisoned Ston [rest of string was truncated]&quot;;.
+        ///110000,[Unarmed] Unarmed
+        ///170000,[Item] Throwing Dagger
+        ///171000,
+        ///172000,[Item] Poisonbone Dart
+        ///173000,[Item] Kukri
+        ///174000,[Item] Crystal Dart
+        ///175000,[Item] Fan Daggers
+        ///176000,
+        ///183000,
+        ///183100,
+        ///184000,
+        ///184100,        /// [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ParamEntries_EquipParamWeapon {
             get {
@@ -2613,28 +2586,6 @@ namespace NightfarerTool.Properties {
         /// <summary>
         ///   Looks up a localized string similar to ID,Name
         ///0,
-        ///1,
-        ///9999991,
-        ///9999992,
-        ///10000800,[Stormveil Castle] Godrick the Grafted
-        ///10000850,[Stormveil Castle] Margit the Fell Omen
-        ///10010800,[Chapel of Anticipation] Grafted Scion
-        ///11000800,[Leyndell- Royal Capital] Morgott- the Omen King
-        ///11000850,[Leyndell- Royal Capital] Godfrey- First Elden Lord
-        ///11050800,[Leyndell Ashen Capital] Hoarah Loux
-        ///11050850,[Leyndell Ashen Capital] Sir Gideon Ofnir
-        ///12010800,[Ainsel River] Dragonkin Soldier of Nokstella
-        ///12010850,[Ainsel River] Dragonkin Soldier (Lake of  [rest of string was truncated]&quot;;.
-        /// </summary>
-        internal static string ParamEntries_GameAreaParam {
-            get {
-                return ResourceManager.GetString("ParamEntries_GameAreaParam", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to ID,Name
-        ///0,Head
         ///1,Neutralizing Boluses
         ///2,Flask of Crimson Tears +5- Flask of Crimson Tears +5- Flask of Crimson Tears +6- Flask of Crimson Tears +6- Flask of Crimson Tears +11- Flask of Crimson Tears- Flask of Crimson Tears
         ///10,Neutralizing Boluses
@@ -2648,9 +2599,11 @@ namespace NightfarerTool.Properties {
         ///90,Neutralizing Boluses
         ///100,Neutralizing Boluses
         ///110,Neutralizing Boluses
-        ///22200000,
-        ///30100000,
-        ///30 [rest of string was truncated]&quot;;.
+        ///200,
+        ///250,
+        ///300,
+        ///301,
+        ///302, [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ParamEntries_ItemLotParam_enemy {
             get {
@@ -2660,40 +2613,27 @@ namespace NightfarerTool.Properties {
         
         /// <summary>
         ///   Looks up a localized string similar to ID,Name
-        ///0,
-        ///1,
-        ///2,Flask of Crimson Tears
-        ///100,
-        ///200,
-        ///300,
-        ///310,
-        ///2000,Flask of Crimson Tears
-        ///2001,Flask of Cerulean Tears
-        ///2010,Roped Fire Pot
-        ///2020,
-        ///2230,Small Golden Effigy
-        ///2520,
-        ///2700,Flask of Wondrous Physick
-        ///2900,
-        ///2910,
-        ///3000,
-        ///3010,
-        ///3020,
-        ///3030,
-        ///3040,
-        ///4820,Baldachin&apos;s Blessing
-        ///4900,Mending Rune of Perfect Order
-        ///4910,Mending Rune of the Death-Prince
-        ///4920,Mending Rune of the Fell Curse
-        ///5000,Oil Pot
-        ///5010,Small Golden Effigy
-        ///5020,
-        ///5030,
-        ///5040,Immunizing Cured Meat
-        ///5200,
-        ///5210,
-        ///5220,
-        ///52 [rest of string was truncated]&quot;;.
+        ///0,[Lot] 
+        ///1,[Lot] Neutralizing Boluses
+        ///2,[Lot] &lt;Table&gt; 
+        ///10,[Lot] Neutralizing Boluses
+        ///20,[Lot] 
+        ///30,[Lot] 
+        ///40,[Lot] 
+        ///50,[Lot] 
+        ///60,[Lot] Neutralizing Boluses
+        ///70,[Lot] Neutralizing Boluses
+        ///80,[Lot] Neutralizing Boluses
+        ///90,[Lot] Neutralizing Boluses
+        ///100,[Lot] Neutralizing Boluses
+        ///110,[Lot] Neutralizing Boluses
+        ///120,[Lot] &lt;Table&gt; Dagger
+        ///130,[Lot] &lt;Table&gt; Reduvia
+        ///140,[Lot] &lt;Table&gt; Bloodstained Dagger
+        ///150,[Lot] &lt;Table&gt; Bloodstained Dagger
+        ///200,[Lot] &lt;Table&gt; Longsword
+        ///210,[Lot] &lt;Table&gt; 
+        ///22 [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ParamEntries_ItemLotParam_map {
             get {
@@ -2703,6 +2643,7 @@ namespace NightfarerTool.Properties {
         
         /// <summary>
         ///   Looks up a localized string similar to ID,Name
+        ///90,
         ///4000,[Sorcery] Glintstone Pebble
         ///4001,[Sorcery] Great Glintstone Shard
         ///4010,[Sorcery] Swift Glintstone Shard
@@ -2718,7 +2659,7 @@ namespace NightfarerTool.Properties {
         ///4100,[Sorcery] Shatter Earth
         ///4110,[Sorcery] Rock Blaster
         ///4120,[Sorcery] Gavel of Haima
-        ///4130,[Sorcery] Terra Magic [rest of string was truncated]&quot;;.
+        ///4130,[Sorcery] Terra  [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ParamEntries_Magic {
             get {
@@ -2729,35 +2670,38 @@ namespace NightfarerTool.Properties {
         /// <summary>
         ///   Looks up a localized string similar to ID,Name
         ///0,
-        ///1,Human
+        ///1,
         ///100,
+        ///110,[Caligo Raid] Helper
         ///540,
         ///541,
         ///542,
         ///1000,
         ///9999,
-        ///1000000,BuddyStone
-        ///1002000,Patrol Dummy
-        ///1100000,Caravan Dummy
-        ///1200000,Bullet Dummy
-        ///1200020,Bullet Dummy
-        ///1200030,Bullet Dummy
-        ///1200041,Bullet Dummy
-        ///1200090,
-        ///1200100,Bullet Dummy
-        ///1300000,Balloon Dummy
-        ///10000000,Bonfire
-        ///10000100,Talk Dummy
-        ///10001000,BuddyStone
-        ///10003000,Talk Dummy
-        ///10003100,Talk Dummy
+        ///100000,[Ultimate - Executor] Aspect of the Crucible: Beast
+        ///1000000,Condemned Invader Standin
+        ///1002000,
+        ///1100000,
+        ///1200000,
+        ///1200010,
+        ///1200100,
+        ///1300000,
+        ///10000000,[Interactable Object] Generic
+        ///10000010,
+        ///10000020,
+        ///10000100,
+        ///10000200,
+        ///10000210,
+        ///10000300,
+        ///10000400,Flame of Frenzy (Random Encounter)
+        ///10000410,Flame of Frenzy (Random Encounter)
+        ///10000500,Coffin
+        ///10000600,
+        ///10001000,
+        ///10003000,
+        ///10003100,
         ///10004000,
-        ///10005000,Talk Dummy
-        ///10006000,
-        ///10006050,Talk Dummy
-        ///10100000,Talk Dummy
-        ///20100000,Blaidd the Half-Wolf
-        ///20101000,Blaidd the Half-W [rest of string was truncated]&quot;;.
+        ///10005000 [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ParamEntries_NpcParam {
             get {
@@ -2780,8 +2724,24 @@ namespace NightfarerTool.Properties {
         ///542,
         ///9998,
         ///9999,
+        ///23000,
+        ///25000,
+        ///26000,Revenant (Duchess Remembrance)
+        ///26010,
+        ///28000,
+        ///30000,
+        ///30010,
+        ///30020,
+        ///30030,
+        ///30040,
+        ///30050,
+        ///30060,
+        ///30070,
+        ///30080,
+        ///30090,
+        ///100000,
         ///1000000,
-        ///1000100,Horned Bairn
+        ///1000100,
         ///1000101,
         ///1000102,
         ///1001000,
@@ -2791,20 +2751,16 @@ namespace NightfarerTool.Properties {
         ///1004001,
         ///1005000,
         ///1006000,
-        ///1007000,
+        ///1006010,
         ///1200000,
         ///1200100,
         ///1200199,
         ///1300000,
         ///10005000,
-        ///20100000,Blaidd the Half-Wolf
-        ///20108000,Blaidd the Half-Wolf
-        ///20108500,Baleful Shadow
-        ///20109000,Blaidd the Half-Wolf
-        ///20109500,Blaidd the Half-Wolf
-        ///20300000,Rennala Queen of the Full Moon
-        ///20300100,Rennala Queen of the Full Moon
-        ///20310000,Rennala Qu [rest of string was truncated]&quot;;.
+        ///20410000,Larva of Rot
+        ///21000000,Black Knife Assassin
+        ///21000010,Black Knife Assassin
+        ///21000020,Black Kni [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ParamEntries_NpcThinkParam {
             get {
@@ -2814,58 +2770,22 @@ namespace NightfarerTool.Properties {
         
         /// <summary>
         ///   Looks up a localized string similar to ID,Name
-        ///0,
-        ///100,
-        ///1000,
-        ///1001,
-        ///1002,
-        ///1003,
-        ///1004,
-        ///1005,
-        ///1010,
-        ///2000,
-        ///2001,
-        ///2002,
-        ///2003,
-        ///2004,
-        ///2005,
-        ///2010,
-        ///3000,
-        ///3001,
-        ///3002,
-        ///3003,
-        ///3004,
-        ///3005,
-        ///3010,
-        ///4000,
-        ///4001,
-        ///4002,
-        ///4003,
-        ///4004,
-        ///4005,
-        ///4010,
-        ///5000,
-        ///5001,
-        ///5002,
-        ///5003,
-        ///5004,
-        ///5005,
-        ///5010,
-        ///6000,
-        ///6001,
-        ///6002,
-        ///6003,
-        ///6004,
-        ///6005,
-        ///6010,
-        ///7000,
-        ///7001,
-        ///7002,
-        ///7003,
-        ///7004,
-        ///7005,
-        ///7010,
-        ///.
+        ///0,Default
+        ///100,[NPC] All Statuses
+        ///1000,[Poison] Tier 1 (63 base)
+        ///1001,[Poison] Tier 2 (84 base)
+        ///1002,[Poison] Tier 3 (112 base)
+        ///1003,[Poison] Tier 4 (154 base)
+        ///1004,[Poison] Tier 5 (252 base)
+        ///1005,[Poison] Tier 6 (542 base)
+        ///1010,[Poison] Tier 0 (20 Base)
+        ///2000,[Scarlet Rot] Tier 1 (63 base)
+        ///2001,[Scarlet Rot] Tier 2 (84 base)
+        ///2002,[Scarlet Rot] Tier 3 (112 base)
+        ///2003,[Scarlet Rot] Tier 4 (154 base)
+        ///2004,[Scarlet Rot] Tier 5 (252 base)
+        ///2005,[Scarlet Rot] Tier 6 (542 base)
+        ///2010,[Scarlet  [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ParamEntries_ResistCorrectParam {
             get {
@@ -2879,32 +2799,42 @@ namespace NightfarerTool.Properties {
         ///1,
         ///2,
         ///3,
-        ///4,[Item] Tarnished&apos;s Furled Finger - Create Summon Sign
+        ///4,
         ///5,
         ///6,
-        ///7,[Item] Finger Severer - Return to World
+        ///7,
         ///8,
         ///9,
-        ///10,[Item] Duelist&apos;s Furled Finger - Create Invasion Sign
-        ///11,[Item] Festering/Bloody Finger - Attempt Invasion
+        ///10,
+        ///11,
         ///12,
         ///13,
         ///14,
         ///15,
-        ///16,[Item] Recusant Finger - Attempt Invasion
+        ///16,
         ///17,
         ///18,
-        ///20,Message appraise HP restoration
+        ///20,
         ///21,
         ///22,
-        ///23,Animation Offset +10k - Unknown
+        ///23,
         ///24,
         ///25,
-        ///26,Stake of Marika
+        ///26,
         ///27,
-        ///28,[Item] Taunter&apos;s Tongue - Icon
+        ///28,
         ///29,
-        ///30,HKS - Unk Throw Def Inv [rest of string was truncated]&quot;;.
+        ///30,[Crit] Open to Crit (Parried/Guard Break)
+        ///31,[Counter] Counter Frames (10%)
+        ///32,[Crit] Allow during Jump
+        ///33,[Crit] Open to Crit (Sleep)
+        ///35,[Crit] Prevent Throws
+        ///36,[Crit] Open to Crit (Stance Break)
+        ///37,[Crit] Open to Crit (&apos;Coffin&apos;)
+        ///38,[Crit] Open to Crit (Dismount)
+        ///39,[Crit] Prevent Throws (for a bit)
+        ///40,[Vulnerable] Increase Stagger
+        ///41,[Vulnerable] Pre [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ParamEntries_SpEffectParam {
             get {
@@ -2915,34 +2845,25 @@ namespace NightfarerTool.Properties {
         /// <summary>
         ///   Looks up a localized string similar to ID,Name
         ///0,
-        ///1,
-        ///10,No Skill
-        ///100,Lion&apos;s Claw
-        ///101,Impaling Thrust
-        ///102,Piercing Fang
-        ///103,Spinning Slash
-        ///104,%null%
-        ///105,Charge Forth
-        ///106,Stamp (Upward Cut)
-        ///107,Stamp (Sweep)
-        ///108,Blood Tax
-        ///109,Repeating Thrust
-        ///110,Wild Strikes
-        ///111,Spinning Strikes
-        ///112,Double Slash
-        ///113,Prelate&apos;s Charge
-        ///114,Unsheathe
-        ///115,Square Off
-        ///116,Giant Hunt
-        ///117,Torch Attack
-        ///118,Loretta&apos;s Slash
-        ///119,Poison Moth Flight
-        ///120,Spinning Weapon
-        ///121,%null%
-        ///122,Storm Assault
-        ///123,Stormcaller
-        ///124,Sword Dance
-        ///125,Spinning Chain        /// [rest of string was truncated]&quot;;.
+        ///1,[Standard] No Skill
+        ///2,
+        ///10,[Standard] No Skill
+        ///100,[Standard] Lion&apos;s Claw
+        ///101,[Standard] Impaling Thrust
+        ///102,[Standard] Piercing Fang
+        ///103,[Standard] Spinning Slash
+        ///104,
+        ///105,[Standard] Charge Forth
+        ///106,[Standard] Stamp (Upward Cut)
+        ///107,[Standard] Stamp (Sweep)
+        ///108,[Blood] Blood Tax
+        ///109,[Standard] Repeating Thrust
+        ///110,[Standard] Wild Strikes
+        ///111,[Standard] Spinning Strikes
+        ///112,[Standard] Double Slash
+        ///113,[Fire] Prelate&apos;s Charge
+        ///114,[Standard] Unsheathe
+        ///115,[Standard] Square Off [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ParamEntries_SwordArtsParam {
             get {
@@ -3117,12 +3038,12 @@ namespace NightfarerTool.Properties {
         
         /// <summary>
         ///   Looks up a localized string similar to 48 83 EC 28                      sub    rsp,0x28
-        ///48 B9 00 00 00 00 00 00 00 00    mov    rcx,0x0              ; PlayerGameData ptr
-        ///48 BA 00 00 00 00 00 00 00 00    mov    rdx,0x0              ; level
-        ///48 B8 00 00 00 00 00 00 00 00    mov    rax,0x0              ; FUN_140209e20 (SetLevel)
-        ///FF D0                             call   rax
-        ///48 83 C4 28                      add    rsp,0x28
-        ///C3                                ret.
+        ///48 B9 00 00 00 00 00 00 00 00    mov    rcx,0x0              ; PlayerGameData ptr (offset 6)
+        ///48 BA 00 00 00 00 00 00 00 00    mov    rdx,0x0              ; level (offset 16)
+        ///48 B8 00 00 00 00 00 00 00 00    mov    rax,0x0              ; FUN_140209e20 (SetLevel) (offset 26)
+        ///FF D0                            call   rax
+        ///48 B9 00 00 00 00 00 00 00 00    mov    rcx,0x0              ; PlayerGameData ptr again (offset 38)
+        ///48 B8 00 00 00 00 00 00 00 00    mov    [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string SetLevel {
             get {
