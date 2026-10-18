@@ -118,9 +118,9 @@ namespace NightfarerTool.Memory
             {
                 ParamData = 0x0,
                 Id = 0x8,
-                Next = 0x30,
-                TimeLeft = 0x40,
-                Duration = 0x48,
+                Next = 0x38,
+                TimeLeft = 0x4C,
+                Duration = 0x50,
             }
 
             public enum SpEffectParamData

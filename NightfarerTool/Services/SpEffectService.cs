@@ -13,7 +13,7 @@ namespace NightfarerTool.Services;
 
 public class SpEffectService(IMemoryService memoryService) : ISpEffectService
 {
-    private const int SpEffectEntrySize = 0x50;
+    private const int SpEffectEntrySize = 0x58;
     
     public void ApplySpEffect(nint chrIns, uint spEffectId)
     {
@@ -29,7 +29,6 @@ public class SpEffectService(IMemoryService memoryService) : ISpEffectService
 
     public void RemoveSpEffect(nint chrIns, uint spEffectId)
     {
-//        var specialEffect = memoryService.Read<nint>(chrIns + Offsets.ChrIns.SpecialEffect);
         var bytes = AsmLoader.GetAsmBytes(AsmScript.RemoveSpEffect);
         AsmHelper.WriteAbsoluteAddresses(bytes, new[]
         {
