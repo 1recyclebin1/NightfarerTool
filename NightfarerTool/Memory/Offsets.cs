@@ -387,10 +387,11 @@ namespace NightfarerTool.Memory
         {
             public static nint Base;
 
-            public const int GameRend = 0;
-            public const int CamMode = 0; // 1 for free cam
-            public const int CSDebugCam = 0;
-            public const int CamCoords = 0;
+            public const int GameRend = 0x20;
+            public const int CamMode = 0xA4; // 1 for free cam
+            public const int CSDebugCam = 0xB0;
+            public const int CamCoords = 0x40;
+            
 
             public static int DrawTiles1 => Version switch
             {
@@ -1192,6 +1193,7 @@ namespace NightfarerTool.Memory
 
             Patches.EnableFreeCam = moduleBase + Version switch
             {
+                Version1_3_3 => 0xf86320,
                 _ => 0
             };
 

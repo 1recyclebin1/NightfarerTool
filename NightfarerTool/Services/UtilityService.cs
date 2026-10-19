@@ -192,7 +192,7 @@ namespace NightfarerTool.Services
             }
             else
             {
-                memoryService.WriteBytes(patchLoc, [0xEB, 0x80, 0xCC]);
+                memoryService.WriteBytes(patchLoc, [0xEB, 0x88, 0xCC]);
                 memoryService.Write(camMode, (byte)0);
             }
         }
