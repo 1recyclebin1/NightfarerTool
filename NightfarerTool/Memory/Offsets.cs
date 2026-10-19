@@ -435,8 +435,8 @@ namespace NightfarerTool.Memory
         {
             public static nint Base;
 
-            public const int DrawEvent = 0;
-            public const int DisableEvent = 0;
+            public const int DrawEvent = 0x4;
+            public const int DisableEvent = 0x28;
         }
 
         public static class VirtualMemFlag
@@ -655,6 +655,7 @@ namespace NightfarerTool.Memory
             public const int AllNoAttack = 0xA;
             public const int AllNoMove = 0xB;
             public const int AllDisableAi = 0xC;
+            public const int AllDeload = 0x14; // funny
         }
 
         public static class CsDlcImp
@@ -1196,11 +1197,13 @@ namespace NightfarerTool.Memory
 
             Patches.CanDrawEvents1 = moduleBase + Version switch
             {
+                Version1_3_3 => 0xf8b630,
                 _ => 0
             };
 
             Patches.CanDrawEvents2 = moduleBase + Version switch
             {
+                Version1_3_3 => 0xf8b610,
                 _ => 0
             };
 

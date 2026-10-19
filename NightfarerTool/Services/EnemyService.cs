@@ -165,4 +165,9 @@ public class EnemyService(IMemoryService memoryService, HookManager hookManager)
 
     public void ToggleDrawNavigationRoute(bool isDrawNavigationRouteEnabled) => 
         memoryService.Write(Offsets.DrawPathing.Base, isDrawNavigationRouteEnabled);
+    
+    public void ToggleDeloadAll(bool isEnabled)
+    {
+        memoryService.Write(Offsets.ChrDbgFlags.Base + Offsets.ChrDbgFlags.AllDeload, isEnabled);
+    }
 }

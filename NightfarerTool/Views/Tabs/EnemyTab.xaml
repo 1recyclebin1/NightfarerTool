@@ -129,6 +129,10 @@
                                       IsChecked="{Binding IsDrawNavigationRouteEnabled}"
                                       Grid.Column="2" Grid.Row="0"
                                       Margin="0,2" />
+                            <CheckBox Content="Deload All"
+                                      IsChecked="{Binding IsDeloadAllEnabled}"
+                                      Grid.Column="2" Grid.Row="1"
+                                      Margin="0,2" />
                         </Grid>
                     </StackPanel>
                 </Border>

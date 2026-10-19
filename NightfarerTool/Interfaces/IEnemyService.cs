@@ -18,4 +18,5 @@ public interface IEnemyService
     void UnhookForceAct();
     void ToggleLionCooldownHook(bool isEnabled, int lionMainBossNpcParamId);
     void ToggleDrawNavigationRoute(bool isDrawNavigationRouteEnabled);
+    void ToggleDeloadAll(bool isEnabled);
 }

@@ -1230,7 +1230,7 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 48 8b 8f 88 00 00 00    mov    rcx,QWORD PTR [rdi+0x88]
+        ///   Looks up a localized string similar to 48 8b 8f 90 00 00 00    mov    rcx,QWORD PTR [rdi+0x90]
         ///48 89 05 00 00 00 00    mov    QWORD PTR [rip+0x0],rax        # e &lt;_main+0xe&gt;
         ///e9 00 00 00 00          jmp    13 &lt;_main+0x13&gt;.
         /// </summary>

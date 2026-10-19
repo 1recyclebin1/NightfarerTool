@@ -310,6 +310,18 @@ public class EnemyViewModel : BaseViewModel
             _enemyService.ToggleDrawNavigationRoute(_isDrawNavigationRouteEnabled);
         }
     }
+    
+    private bool _isDeloadAllEnabled;
+
+    public bool IsDeloadAllEnabled
+    {
+        get => _isDeloadAllEnabled;
+        set
+        {
+            SetProperty(ref _isDeloadAllEnabled, value);
+            _enemyService.ToggleDeloadAll(_isDeloadAllEnabled);
+        }
+    }
 
     private bool _isRykardNoMegaEnabled;
 

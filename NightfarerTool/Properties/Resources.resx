@@ -806,10 +806,10 @@ e9 00 00 00 00          jmp    c9 &lt;skip_render&gt;
 e9 00 00 00 00          jmp    cf &lt;skip_render+0x6&gt;</value>
   </data>
     <data name="LockedTarget" xml:space="preserve">
-    <value>48 8b 8f 88 00 00 00    mov    rcx,QWORD PTR [rdi+0x88]
+        <value>48 8b 8f 90 00 00 00    mov    rcx,QWORD PTR [rdi+0x90]
 48 89 05 00 00 00 00    mov    QWORD PTR [rip+0x0],rax        # e &lt;_main+0xe&gt;
 e9 00 00 00 00          jmp    13 &lt;_main+0x13&gt;</value>
-  </data>
+    </data>
     <data name="InfinitePoise" xml:space="preserve">
         <value>4c 8b c7                mov    r8,rdi
 41 0f b6 d7             movzx  edx,r15b
