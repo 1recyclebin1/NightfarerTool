@@ -680,8 +680,8 @@ namespace NightfarerTool.ViewModels
             set
             {
                 SetProperty(ref _isFreezeHealthEnabled, value);
-                _targetService.ToggleTargetNoDamage(_isFreezeHealthEnabled);
-                _targetService.ToggleNoHeal(_isFreezeHealthEnabled);
+                //        _targetService.ToggleTargetNoDamage(_isFreezeHealthEnabled);
+                //        _targetService.ToggleNoHeal(_isFreezeHealthEnabled);
             }
         }
 
@@ -1118,6 +1118,11 @@ namespace NightfarerTool.ViewModels
 
              //   IsFreezeHealthEnabled = _targetService.IsNoDamageEnabled();
             //    _targetService.ToggleNoHeal(IsFreezeHealthEnabled);
+            if (IsFreezeHealthEnabled)
+            {
+                var hp = _targetService.GetCurrentHp();
+                SetHp(hp);
+            }
 
            //     if (IsShowAiInfoEnabled) UpdateAiWindow(_currentTargetChrIns, chrIns);
           //      IsDrawCritViewEnabled = _targetService.IsDrawCritViewEnabled();
@@ -1153,13 +1158,13 @@ namespace NightfarerTool.ViewModels
                     _attackInfoViewModel.AddAttacks(attackInfo);
                 }
             }
-
+            */
             if (IsShowSpEffectEnabled)
             {
                 var spEffects = _spEffectService.GetActiveSpEffectList(_targetService.GetTargetChrIns());
                 _spEffectViewModel.RefreshEffects(spEffects);
             }
-            */
+            
         }
         
 

@@ -313,7 +313,7 @@ namespace NightfarerTool
             {
                 if (selectedTab.Header.ToString() == "Event")
                 {
-          //          _stateService.Publish(State.EventTabActivated);
+                    _stateService.Publish(State.EventTabActivated);
                 }
             }
         }

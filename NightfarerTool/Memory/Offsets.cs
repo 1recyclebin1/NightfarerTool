@@ -628,6 +628,7 @@ namespace NightfarerTool.Memory
 
             public static int GameSpeed => Version switch
             {
+                Version1_3_3 => 0x2D4,
                 _ => 0,
             };
         }
@@ -997,6 +998,7 @@ namespace NightfarerTool.Memory
 
             Functions.GetChrInsByEntityId = moduleBase + Version switch
             {
+                Version1_3_3 => 0x5190c0,
                 _ => 0
             };
 
@@ -1088,6 +1090,7 @@ namespace NightfarerTool.Memory
 
             Hooks.InfinitePoise = moduleBase + Version switch
             {
+                Version1_3_3 => 0x43827A,
                 _ => 0
             };
 
@@ -1134,6 +1137,7 @@ namespace NightfarerTool.Memory
 
             Hooks.NoGrab = moduleBase + Version switch
             {
+                Version1_3_3 => 0x43D3CF,
                 _ => 0
             };
 

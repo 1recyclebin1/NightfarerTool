@@ -686,7 +686,7 @@ namespace NightfarerTool.ViewModels
         private void OnGameLoaded()
         {
             AreOptionsEnabled = true;
-            //        GameSpeed = _utilityService.GetSpeed();
+                    GameSpeed = _utilityService.GetSpeed();
             Fps = _utilityService.GetFps();
             //      {
             //          var playerIns = _playerService.GetPlayerIns();
@@ -699,12 +699,12 @@ namespace NightfarerTool.ViewModels
             if (IsDrawHitboxEnabled) _utilityService.ToggleDrawHitbox(true);
             if (IsDrawPoiseBarsEnabled)
             {
-                //         _utilityService.PatchDebugFont();
+                         _utilityService.PatchDebugFont();
                 _utilityService.ToggleDrawPoiseBars(true);
             }
 
             {
-                //        _utilityService.PatchDebugFont();
+                        _utilityService.PatchDebugFont();
             }
 
             if (IsHideCharactersEnabled) _utilityService.ToggleHideChr(true);
@@ -722,14 +722,14 @@ namespace NightfarerTool.ViewModels
  //           IsFreeCamEnabled = false;
             if (IsDrawLowHitEnabled)
             {
- //               _utilityService.ToggleDrawLowHit(false);
-  //              _utilityService.SetColDrawMode(0);
+                _utilityService.ToggleDrawLowHit(false);
+                _utilityService.SetColDrawMode(0);
             }
 
             if (IsDrawHighHitEnabled)
             {
-    //            _utilityService.ToggleDrawHighHit(false);
-   //             _utilityService.SetColDrawMode(0);
+                _utilityService.ToggleDrawHighHit(false);
+                _utilityService.SetColDrawMode(0);
             }
         }
 

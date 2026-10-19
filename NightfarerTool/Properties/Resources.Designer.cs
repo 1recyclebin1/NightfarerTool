@@ -1107,16 +1107,18 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 49 89 f8                mov    r8,rdi
-        ///40 0f b6 d5             movzx  edx,bpl
+        ///   Looks up a localized string similar to 4c 8b c7                mov    r8,rdi
+        ///41 0f b6 d7             movzx  edx,r15b
         ///50                      push   rax
         ///48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # f &lt;_main+0xf&gt;
-        ///48 3b 88 08 e5 01 00    cmp    rcx,QWORD PTR [rax+0x1e508]
-        ///74 4f                   je     67 &lt;invalidatePoise&gt;
-        ///48 8b 80 08 e5 01 00    mov    rax,QWORD PTR [rax+0x1e508]
-        ///48 8b 80 90 01 00 00    mov    rax,QWORD PTR [rax+0x190]
-        ///48 8b 80 e8 00 00 00    mov    rax,QWORD PTR [rax+0xe8]
-        ///48 8b 40 10             mov    [rest of string was truncated]&quot;;.
+        ///48 85 c0                test   rax,rax
+        ///74 0b                   je     1f &lt;exit&gt;
+        ///48 3b 88 e8 74 01 00    cmp    rcx,QWORD PTR [rax+0x174e8]
+        ///75 02                   jne    1f &lt;exit&gt;
+        ///31 d2                   xor    edx,edx
+        ///00000000001f &lt;exit&gt;:
+        ///58                      pop    rax
+        ///e9 00 00 00 00          jmp    25 &lt; [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string InfinitePoise {
             get {
@@ -1358,13 +1360,13 @@ namespace NightfarerTool.Properties {
         /// <summary>
         ///   Looks up a localized string similar to 50                      push   rax
         ///48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # 8 &lt;_main+0x8&gt;
-        ///48 8b 80 08 e5 01 00    mov    rax,QWORD PTR [rax+0x1e508]
-        ///48 3b 45 08             cmp    rax,QWORD PTR [rbp+0x8]
+        ///48 8b 80 e8 74 01 00    mov    rax,QWORD PTR [rax+0x174e8]
+        ///49 3b 46 08             cmp    rax,QWORD PTR [r14+0x8]
         ///58                      pop    rax
         ///0f 84 00 00 00 00       je     1a &lt;_main+0x1a&gt;
-        ///41 8b 56 44             mov    edx,DWORD PTR [r14+0x44]
-        ///48 8d 4c 24 40          lea    rcx,[rsp+0x40]
-        ///e9 00 00 00 00          jmp    28 &lt;_main+0x28&gt;.
+        ///8b 56 44                mov    edx,DWORD PTR [rsi+0x44]
+        ///c7 45 bf ff ff ff ff    mov    DWORD PTR [rbp-0x41],0xffffffff
+        ///e9 00 00 00 00          jmp    29 &lt;_main+0x29&gt;.
         /// </summary>
         internal static string NoGrab {
             get {

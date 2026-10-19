@@ -282,37 +282,31 @@ namespace NightfarerTool.Services
 
         private void HookPoiseDamage(nint code)
         {
-            var hook = Offsets.Hooks.InfinitePoise;
+            var hook = Hooks.InfinitePoise;
             var bytes = AsmLoader.GetAsmBytes(AsmScript.InfinitePoise);
 
             var originalBytes = OriginalBytesByPatch.InfinitePoise.GetOriginal();
             Array.Copy(originalBytes, 0, bytes, 0, originalBytes.Length);
 
-
-            var patchSpecificPlayerIns = Offsets.WorldChrMan.PlayerIns;
             AsmHelper.WriteImmediateDwords(bytes, new[]
             {
-                (patchSpecificPlayerIns, 0xF + 3),
-                (patchSpecificPlayerIns, 0x18 + 3)
+                (WorldChrMan.PlayerIns, 0x14 + 3)
             });
 
             AsmHelper.WriteRelativeOffsets(bytes, new[]
             {
-                (code + 0x8, Offsets.WorldChrMan.Base, 7, 0x8 + 3),
-                (code + 0x3D, Offsets.WorldChrMan.Base, 7, 0x3D + 3),
-                (code + 0x53, Offsets.Functions.GetChrInsByEntityId, 5, 0x53 + 1),
-                (code + 0x6A, hook + 0x7, 5, 0x6A + 1)
+                (code + 0x8, WorldChrMan.Base, 7, 0x8 + 3),
+                (code + 0x20, hook + 0x7, 5, 0x20 + 1)
             });
 
             memoryService.WriteBytes(code, bytes);
-
             hookManager.InstallHook(code, hook, originalBytes);
         }
 
         private void HookGrab(nint noGrabCode)
         {
             var hook = Offsets.Hooks.NoGrab;
-            var skipGrabJmpLoc = hook + 0x95;
+            var skipGrabJmpLoc = hook + 0x8A;
             var codeBytes = AsmLoader.GetAsmBytes(AsmScript.NoGrab);
 
             AsmHelper.WriteImmediateDwords(codeBytes, new[] { (Offsets.WorldChrMan.PlayerIns, 0x8 + 3) });
@@ -321,11 +315,11 @@ namespace NightfarerTool.Services
             {
                 (noGrabCode + 0x1, Offsets.WorldChrMan.Base, 7, 0x1 + 3),
                 (noGrabCode + 0x14, skipGrabJmpLoc, 6, 0x14 + 2),
-                (noGrabCode + 0x23, hook + 0x9, 5, 0x23 + 1)
+                (noGrabCode + 0x24, hook + 0xA, 5, 0x24 + 1)
             });
             memoryService.WriteBytes(noGrabCode, codeBytes);
             hookManager.InstallHook(noGrabCode, hook, new byte[]
-                { 0x41, 0x8B, 0x56, 0x44, 0x48, 0x8D, 0x4C, 0x24, 0x40 });
+                { 0x8B, 0x56, 0x44, 0xC7, 0x45, 0xBF, 0xFF, 0xFF, 0xFF, 0xFF });
         }
 
         public void ToggleDebugFlag(int offset, bool isEnabled, bool needsReminder = false)
