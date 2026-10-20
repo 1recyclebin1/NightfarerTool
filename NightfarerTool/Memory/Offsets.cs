@@ -75,16 +75,19 @@ namespace NightfarerTool.Memory
 
                 public static int CurrentBlockId => Version switch
                 {
+                    Version1_3_3 => 0x6D0,
                     _ => 0,
                 };
 
                 public static int CurrentMapCoords => Version switch
                 {
+                    Version1_3_3 => 0x6C0,
                     _ => 0,
                 };
 
                 public static int CurrentMapAngle => Version switch
                 {
+                    Version1_3_3 => 0x6CC,
                     _ => 0,
                 };
 
@@ -995,6 +998,7 @@ namespace NightfarerTool.Memory
 
             Functions.GetMovement = moduleBase + Version switch
             {
+                Version1_3_3 => 0x27eb8e0, // not 100% certain
                 _ => 0
             };
 
@@ -1211,18 +1215,22 @@ namespace NightfarerTool.Memory
 
             Patches.DebugFont = moduleBase + Version switch
             {
+                Version1_3_3 => 0x281dc10,
                 _ => 0
             };
 
 
             Patches.PlayerSound = moduleBase + Version switch
             {
+              // I thought I figured it out but I in fact did not
+              // Version1_3_3 => ,
                 _ => 0
             };
 
 
             Patches.IsWorldPaused = moduleBase + Version switch
             {
+                Version1_3_3 => 0xc35e45,
                 _ => 0
             };
 

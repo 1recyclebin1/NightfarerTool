@@ -126,7 +126,7 @@
                                           IsEnabled="{Binding AreOptionsEnabled}" />
                                 <Border Background="#3498db" CornerRadius="10" Width="12" Height="12"
                                         Margin="3,2.5,0,0" VerticalAlignment="Center"
-                                        ToolTip="Advance by frame by pressing triangle"
+                                        ToolTip="Advance by frame by pressing triangle on controller, F6 on keyboard"
                                         ToolTipService.InitialShowDelay="100">
                                     <TextBlock Text="i" Foreground="White" HorizontalAlignment="Center"
                                                VerticalAlignment="Center" FontWeight="Bold" FontSize="10" />
@@ -233,7 +233,7 @@
                                         Height="12"
                                         Margin="3,3,10,0"
                                         VerticalAlignment="Center"
-                                        ToolTip="Only works with controller for now"
+                                        ToolTip="Works for both Keyboard and Controller&#x0a;Keyboard Controls:&#x0a;Look Left: Numpad 4&#x0a;Look Right: Numpad 6&#x0a;Look Up: Numpad 8&#x0a;Look Down: Numpad 5&#x0a;Move Camera Up: Page Up&#x0a;Move Camera Down: Page Down&#x0a;Toggle Camera Speed (3 Modes): Numpad 2&#x0a;Movement: Arrow Keys"
                                         ToolTipService.InitialShowDelay="100">
                                         <TextBlock Text="i"
                                                    Foreground="White"

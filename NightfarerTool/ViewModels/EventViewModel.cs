@@ -242,8 +242,7 @@ namespace NightfarerTool.ViewModels
                 if (!SetProperty(ref _isDrawEventsEnabled, value)) return;
                 if (_isDrawEventsEnabled)
                 {
-                    // comment until I find the font
-                //    _utilityService.PatchDebugFont();
+                    _utilityService.PatchDebugFont();
                     _eventService.PatchEventEnable();
                 }
 
