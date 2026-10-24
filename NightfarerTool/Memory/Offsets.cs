@@ -150,7 +150,7 @@ namespace NightfarerTool.Memory
 
             public static int ChrManipulator => Version switch
             {
-                Version1_3_3 => 0x80,
+                Version1_3_3 => 0x5A0,
                 _ => 0,
             };
 
@@ -282,12 +282,12 @@ namespace NightfarerTool.Memory
 
                 public static int ForceAct => Version switch
                 {
-                    _ => 0,
+                    _ => 0xE951,
                 };
 
                 public static int LastAct => Version switch
                 {
-                    _ => 0,
+                    _ => 0xE952,
                 };
 
                 public static class Goal

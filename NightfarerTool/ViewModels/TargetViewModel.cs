@@ -1103,7 +1103,7 @@ namespace NightfarerTool.ViewModels
            //     IsNoMoveEnabled = _targetService.IsNoMoveEnabled();
           //      IsNoAttackEnabled = _targetService.IsNoAttackEnabled();
 
-          /*      int forceActValue = _targetService.GetForceAct();
+                int forceActValue = _targetService.GetForceAct();
                 if (forceActValue != 0)
                 {
                     IsRepeatActEnabled = true;
@@ -1114,7 +1114,7 @@ namespace NightfarerTool.ViewModels
                     ForceAct = 0;
                     IsRepeatActEnabled = false;
                 }
-*/
+
 
              //   IsFreezeHealthEnabled = _targetService.IsNoDamageEnabled();
             //    _targetService.ToggleNoHeal(IsFreezeHealthEnabled);
@@ -1138,8 +1138,8 @@ namespace NightfarerTool.ViewModels
 
 
             CurrentHealth = _targetService.GetCurrentHp();
-            MaxHealth = _targetService.GetMaxHp();
-        //    LastAct = _targetService.GetLastAct();
+            MaxHealth = _targetService.GetMaxHp(); 
+            LastAct = _targetService.GetLastAct();
             CurrentAnimation = _targetService.GetCurrentAnimation();
             TargetSpeed = _targetService.GetSpeed();
             CurrentPoise = _targetService.GetCurrentPoise();
