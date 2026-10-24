@@ -97,8 +97,51 @@
             </StackPanel>
         </Border>
 
-
         <Border Grid.Row="1"
+                BorderThickness="1"
+                BorderBrush="#333"
+                CornerRadius="3"
+                Margin="0,0,0,0">
+            <StackPanel Margin="10">
+                <TextBlock Text="Expedition"
+                           FontWeight="Bold"
+                           Margin="0,0,0,10" />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="152" />
+                        <ColumnDefinition Width="170" />
+
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Button Grid.Row="0" Grid.Column="0"
+                            Content="Warp to Roundtable"
+                            IsEnabled="{Binding AreOptionsEnabled}"
+                            Command="{Binding WarpToRoundtableCommand}"
+                            Width="152"
+                            HorizontalAlignment="Left"
+                            Margin="0, 0, 0,2" />
+
+
+                    <Button Grid.Row="0" Grid.Column="1"
+                            Content="Warp To Spirit Shelter"
+                            Command="{Binding WarpToSpiritShelterCommand}"
+                            IsEnabled="{Binding AreOptionsEnabled}"
+                            Width="152"
+                            HorizontalAlignment="Left"
+                            Margin="10, 0, 0,2" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="2"
                 BorderThickness="1"
                 BorderBrush="#333"
                 CornerRadius="3"
@@ -160,7 +203,7 @@
         </Border>
 
 
-        <Border Grid.Row="2"
+        <Border Grid.Row="3"
                 BorderThickness="1"
                 BorderBrush="#333"
                 CornerRadius="3"

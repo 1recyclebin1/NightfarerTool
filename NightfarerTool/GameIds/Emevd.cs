@@ -93,5 +93,8 @@ public static class Emevd
         public static EmevdCommand ResetCharacterPosition(uint entityId) => new(2004, 81, entityId);
         
         public static EmevdCommand AwardItemsIncludingClients(int itemId) => new(2003, 36, itemId);
+
+        public static EmevdCommand WarpPlayerWithPlayerNo(byte areaId, byte blockId, byte regionId, byte indexId,
+            uint initialAreaBaseEntityId) => new(2003, 93, areaId, blockId, regionId, indexId, initialAreaBaseEntityId);
     }
 }

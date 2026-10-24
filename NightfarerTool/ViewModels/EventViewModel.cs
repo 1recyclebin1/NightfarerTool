@@ -73,6 +73,8 @@ namespace NightfarerTool.ViewModels
             SetNightCommand = new DelegateCommand(SetNight);
             SetWeatherCommand = new DelegateCommand(SetWeather);
             GiveStartingFlasksCommand = new DelegateCommand(GiveStartingFlasks);
+            WarpToRoundtableCommand = new DelegateCommand(WarpToRoundtable);
+            WarpToSpiritShelterCommand = new DelegateCommand(WarpToSpiritShelter);
 
             _baseGameGestureIds =
                 DataLoader.GetSimpleList("BaseGestures", s => int.Parse(s, CultureInfo.InvariantCulture));
@@ -105,6 +107,9 @@ namespace NightfarerTool.ViewModels
         public ICommand SetNightCommand { get; set; }
         public ICommand SetWeatherCommand { get; set; }
         public ICommand GiveStartingFlasksCommand { get; set; }
+        
+        public ICommand WarpToRoundtableCommand { get; set; }
+        public ICommand WarpToSpiritShelterCommand { get; set; }
 
         #endregion
 
@@ -461,6 +466,12 @@ namespace NightfarerTool.ViewModels
 
         private void GiveStartingFlasks() =>
             _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.AwardItemsIncludingClients(2000));
+        
+        private void WarpToRoundtable() =>
+            _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.WarpPlayerWithPlayerNo(10, 0,0, 0, 10004000));
+        
+        private void WarpToSpiritShelter() =>
+            _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.WarpPlayerWithPlayerNo(12, 0,0,0,12002800));
 
         #endregion
     }

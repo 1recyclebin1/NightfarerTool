@@ -29,7 +29,7 @@
                           StringFormat=Map coords: {0}}"/>
 
         <TextBlock Grid.Row="2" Grid.Column="1"
-                   Text="{Binding AbsoluteCoords,
+                   Text="{Binding WorldCoords,
                           Converter={StaticResource Vector3ToStringConverter},
                           StringFormat=Global coords: {0}}"/>
 

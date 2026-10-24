@@ -22,7 +22,7 @@ namespace NightfarerTool.Services
         IChrInsService chrInsService,
         IActionRequestService actionRequestService) : IPlayerService
     {
-        private const float LongDistanceRestore = 500f;
+        private const float LongDistanceRestore = 100f;
 
         private const float InitialLevelUpCost = 0.1f;
         private const float InitialLevelUpOffset = 1f;
@@ -60,15 +60,44 @@ namespace NightfarerTool.Services
         public MapLocation GetMapLocation()
         {
             var playerIns = GetPlayerIns();
+            var physicsPtr = GetChrPhysicsPtr();
+
+            var chunkAddr = playerIns + Offsets.WorldChrMan.PlayerInsOffsets.ChunkCoords;
+            var localAddr = physicsPtr + (int)Offsets.ChrIns.ChrPhysicsOffsets.Coords;
+
+            Vector3 chunk = default, local = default;
+            for (int i = 0; i < 3; i++)
+            {
+                var before = memoryService.Read<Vector3>(chunkAddr);
+                local = memoryService.Read<Vector3>(localAddr);
+                chunk = memoryService.Read<Vector3>(chunkAddr);
+                if (before == chunk) break;
+            }
 
             var blockId = memoryService.Read<uint>(playerIns + Offsets.WorldChrMan.PlayerInsOffsets.CurrentBlockId);
             var mapCoords =
                 memoryService.Read<Vector3>(playerIns + Offsets.WorldChrMan.PlayerInsOffsets.CurrentMapCoords);
             var angle = memoryService.Read<float>(playerIns + Offsets.WorldChrMan.PlayerInsOffsets.CurrentMapAngle);
-            var localCoords =
-                memoryService.Read<Vector3>(GetChrPhysicsPtr() + (int)Offsets.ChrIns.ChrPhysicsOffsets.Coords);
 
-            return new MapLocation(blockId, localCoords, mapCoords, angle);
+            return new MapLocation(blockId, local, chunk, mapCoords, angle);
+        }
+
+        private Vector3 ReadWorldCoords(nint playerIns, nint physicsPtr)
+        {
+            var chunkAddr = playerIns + Offsets.WorldChrMan.PlayerInsOffsets.ChunkCoords;
+            var localAddr = physicsPtr + (int)Offsets.ChrIns.ChrPhysicsOffsets.Coords;
+
+            for (int i = 0; i < 3; i++)
+            {
+                var chunkBefore = memoryService.Read<Vector3>(chunkAddr);
+                var local = memoryService.Read<Vector3>(localAddr);
+                var chunkAfter = memoryService.Read<Vector3>(chunkAddr);
+
+                if (chunkBefore == chunkAfter)
+                    return local - chunkBefore;
+            }
+
+            return memoryService.Read<Vector3>(localAddr) - memoryService.Read<Vector3>(chunkAddr);
         }
 
         public Vector3 GetPlayerPos() => chrInsService.GetLocalCoords(GetPlayerIns());
@@ -76,104 +105,93 @@ namespace NightfarerTool.Services
 
         public void SavePos(int index)
         {
-            var posToSave = _positions[index];
+            var pos = _positions[index];
             var playerIns = GetPlayerIns();
-            posToSave.BlockId =
-                memoryService.Read<uint>(playerIns + Offsets.WorldChrMan.PlayerInsOffsets.CurrentBlockId);
-            posToSave.Coords =
-                memoryService.Read<Vector3>(playerIns + Offsets.WorldChrMan.PlayerInsOffsets.CurrentMapCoords);
-            posToSave.Angle =
-                memoryService.Read<float>(playerIns + Offsets.WorldChrMan.PlayerInsOffsets.CurrentMapAngle);
+            var physicsPtr = GetChrPhysicsPtr();
+
+            pos.BlockId = memoryService.Read<uint>(playerIns + Offsets.WorldChrMan.PlayerInsOffsets.CurrentBlockId);
+            pos.WorldCoords = ReadWorldCoords(playerIns, physicsPtr);
+            pos.Orientation =
+                memoryService.Read<Vector4>(physicsPtr + (int)Offsets.ChrIns.ChrPhysicsOffsets.Orientation);
         }
 
-        public void RestorePos(int index)
+        public void RestorePos(int index) => TeleportTo(_positions[index], protectPlayer: false);
+
+        public void MoveToPosition(Position targetPosition) => TeleportTo(targetPosition, protectPlayer: true);
+
+        private const float LongMoveHeightMargin = 2.35f; // probably good enough from the little testing I've done
+        private const int LongMoveMaxWaitMs = 4000;
+
+        private void TeleportTo(Position target, bool protectPlayer)
         {
-            var savedPos = _positions[index];
-            var currentPos = GetPlayerPosition();
+            if (target.WorldCoords == Vector3.Zero || target.Orientation == Vector4.Zero)
+                return;
 
-            uint currentArea = (currentPos.BlockId >> 24) & 0xFF;
-            uint savedArea = (savedPos.BlockId >> 24) & 0xFF;
-
-            if (currentArea == savedArea)
-            {
-                var currentAbsolute = PositionUtils.ToAbsolute(currentPos.Coords, currentPos.BlockId);
-                var savedAbsolute = PositionUtils.ToAbsolute(savedPos.Coords, savedPos.BlockId);
-                var delta = savedAbsolute - currentAbsolute;
-
-                var physicsPtr = GetChrPhysicsPtr();
-                var coordsPtr = physicsPtr + (int)Offsets.ChrIns.ChrPhysicsOffsets.Coords;
-                var isLongDistance = delta.Length() > LongDistanceRestore;
-
-                if (isLongDistance)
-                    memoryService.Write(physicsPtr + (int)Offsets.ChrIns.ChrPhysicsOffsets.NoGravity, true);
-
-                memoryService.Write(coordsPtr, memoryService.Read<Vector3>(coordsPtr) + delta);
-                memoryService.Write(GetPlayerIns() + Offsets.WorldChrMan.PlayerInsOffsets.CurrentMapAngle,
-                    savedPos.Angle);
-
-                if (isLongDistance)
-                {
-                    _ = Task.Run(async () =>
-                    {
-                        await Task.Delay(1000);
-                        memoryService.Write(physicsPtr + (int)Offsets.ChrIns.ChrPhysicsOffsets.NoGravity, false);
-                    });
-                }
-            }
-
-            else
-            {
-                _ = Task.Run(() => travelService.WarpToBlockId(savedPos));
-            }
-        }
-
-        public void MoveToPosition(Position targetPosition)
-        {
-            var currentPos = GetPlayerPosition();
-
-            uint currentArea = (currentPos.BlockId >> 24) & 0xFF;
-            uint savedArea = (targetPosition.BlockId >> 24) & 0xFF;
-
-            Vector3 targetAbsolute;
-            if (currentArea == savedArea)
-            {
-                targetAbsolute = PositionUtils.ToAbsolute(targetPosition.Coords, targetPosition.BlockId);
-            }
-            else
-            {
-                targetAbsolute = LegacyConv(targetPosition);
-            }
-
-            var currentAbsolute = PositionUtils.ToAbsolute(currentPos.Coords, currentPos.BlockId);
-            var delta = targetAbsolute - currentAbsolute;
-
+            var playerIns = GetPlayerIns();
             var physicsPtr = GetChrPhysicsPtr();
             var coordsPtr = physicsPtr + (int)Offsets.ChrIns.ChrPhysicsOffsets.Coords;
+            var noGravityPtr = GetPlayerIns() + Offsets.WorldChrMan.PlayerInsOffsets.NoGravity;
+            var noGravityBit = memoryService.Read<byte>(noGravityPtr);
+            if ((noGravityBit & Offsets.WorldChrMan.PlayerInsOffsets.NoGravity) == 0)
+                memoryService.Write(noGravityPtr, (byte)(noGravityBit | Offsets.WorldChrMan.PlayerInsOffsets.NoGravityBit));
 
-            var playerIns = GetPlayerIns();
+            var delta = target.WorldCoords - ReadWorldCoords(playerIns, physicsPtr);
+            var isLongDistance = delta.Length() > LongDistanceRestore || Math.Abs(delta.Y) > 20f;
+            var needsFallGuard = protectPlayer || isLongDistance;
 
+            bool wasNoDeath = false, wasNoDamage = false;
+            if (protectPlayer)
+            {
+                wasNoDeath = IsChrDbgFlagEnabled(Offsets.ChrDbgFlags.PlayerNoDeath);
+                wasNoDamage = chrInsService.IsNoDamageEnabled(playerIns);
+                ToggleDebugFlag(Offsets.ChrDbgFlags.PlayerNoDeath, true);
+                chrInsService.ToggleNoDamage(playerIns, true);
+            }
 
-            bool wasPlayerNoDeathEnabled = IsChrDbgFlagEnabled(Offsets.ChrDbgFlags.PlayerNoDeath);
-            bool wasPlayerNoDamageEnabled = chrInsService.IsNoDamageEnabled(playerIns);
+            if (needsFallGuard)
+                memoryService.Write(noGravityPtr, true);
 
+            var arrival = memoryService.Read<Vector3>(coordsPtr) + delta;
+            if (isLongDistance) arrival.Y += LongMoveHeightMargin;
+            memoryService.Write(coordsPtr, arrival);
+            memoryService.Write(physicsPtr + (int)Offsets.ChrIns.ChrPhysicsOffsets.Orientation, target.Orientation);
 
-            ToggleDebugFlag(Offsets.ChrDbgFlags.PlayerNoDeath, true);
-            chrInsService.ToggleNoDamage(playerIns, true);
-
-            memoryService.Write(physicsPtr + (int)Offsets.ChrIns.ChrPhysicsOffsets.NoGravity, true);
-
-            memoryService.Write(coordsPtr, memoryService.Read<Vector3>(coordsPtr) + delta);
-            memoryService.Write(playerIns + Offsets.WorldChrMan.PlayerInsOffsets.CurrentMapAngle,
-                targetPosition.Angle);
+            if (!needsFallGuard)
+                return;
 
             _ = Task.Run(async () =>
             {
-                await Task.Delay(1000);
-                memoryService.Write(physicsPtr + (int)Offsets.ChrIns.ChrPhysicsOffsets.NoGravity, false);
+                try
+                {
+                    await Task.Delay(isLongDistance ? 300 : 1500);
+                    if (isLongDistance)
+                    {
+                        var timer = System.Diagnostics.Stopwatch.StartNew();
+                        while (timer.ElapsedMilliseconds < LongMoveMaxWaitMs && GetBlockId() != target.BlockId)
+                            await Task.Delay(50);
+                        await Task.Delay(250);
+                        memoryService.Write(GetChrPhysicsPtr() + (int)Offsets.ChrIns.ChrPhysicsOffsets.NoGravity,
+                            false);
+                    }
+                }
+                catch
+                {
+                }
+                finally
+                {
+                    if (protectPlayer)
+                    {
+                        try
+                        {
+                            ToggleDebugFlag(Offsets.ChrDbgFlags.PlayerNoDeath, wasNoDeath);
+                            chrInsService.ToggleNoDamage(GetPlayerIns(), wasNoDamage);
+                        }
+                        catch
+                        {
+                        }
+                    }
+                }
             });
-
-            ToggleDebugFlag(Offsets.ChrDbgFlags.PlayerNoDeath, wasPlayerNoDeathEnabled);
-            chrInsService.ToggleNoDamage(playerIns, wasPlayerNoDamageEnabled);
         }
 
         private bool IsChrDbgFlagEnabled(int offset) =>
@@ -486,6 +504,12 @@ namespace NightfarerTool.Services
             chrInsService.ToggleNoGravity(GetPlayerIns(), isEnabled);
         }
 
+        private void SetNoGravity(nint playerIns, bool on) =>
+            memoryService.SetBitValue(
+                playerIns + Offsets.WorldChrMan.PlayerInsOffsets.NoGravity,
+                Offsets.WorldChrMan.PlayerInsOffsets.NoGravityBit,
+                on);
+
 
         public int GetCurrentAnimation() => chrInsService.GetCurrentAnimation(GetPlayerIns());
 
@@ -518,14 +542,13 @@ namespace NightfarerTool.Services
         private Position GetPlayerPosition()
         {
             var playerIns = GetPlayerIns();
-
-            uint currentBlockId =
-                memoryService.Read<uint>(playerIns + Offsets.WorldChrMan.PlayerInsOffsets.CurrentBlockId);
-
-            var coords = memoryService.Read<Vector3>(playerIns + Offsets.WorldChrMan.PlayerInsOffsets.CurrentMapCoords);
-            var angle = memoryService.Read<float>(playerIns + Offsets.WorldChrMan.PlayerInsOffsets.CurrentMapAngle);
-
-            return new Position(currentBlockId, coords, angle);
+            var physicsPtr = GetChrPhysicsPtr();
+            return new Position(GetBlockId(), Vector3.Zero, 0f)
+            {
+                WorldCoords = ReadWorldCoords(playerIns, physicsPtr),
+                Orientation =
+                    memoryService.Read<Vector4>(physicsPtr + (int)Offsets.ChrIns.ChrPhysicsOffsets.Orientation)
+            };
         }
 
         public void ToggleNoRoll(bool isEnabled)

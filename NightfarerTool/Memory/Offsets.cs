@@ -25,7 +25,7 @@ namespace NightfarerTool.Memory
                 var v when v.StartsWith("1.2.1.") => Version1_2_1,
                 var v when v.StartsWith("1.2.2.") => Version1_2_2,
                 var v when v.StartsWith("1.2.3.") => Version1_2_3,
-                var v when v.StartsWith("1.2.3.") => Version1_2_4,
+                var v when v.StartsWith("1.2.4.") => Version1_2_4,
                 var v when v.StartsWith("1.3.0.") => Version1_3_0,
                 var v when v.StartsWith("1.3.1.") => Version1_3_1,
                 var v when v.StartsWith("1.3.2.") => Version1_3_2,
@@ -75,11 +75,11 @@ namespace NightfarerTool.Memory
 
                 public static int CurrentBlockId => Version switch
                 {
-                    Version1_3_3 => 0x6D0,
+                    Version1_3_3 => 0x5E0,
                     _ => 0,
                 };
 
-                public static int CurrentMapCoords => Version switch
+                public static int CurrentMapCoords => Version switch // Local
                 {
                     Version1_3_3 => 0x6C0,
                     _ => 0,
@@ -91,7 +91,20 @@ namespace NightfarerTool.Memory
                     _ => 0,
                 };
 
+                public static int ChunkCoords => Version switch
+                {
+                    Version1_3_3 => 0x80,
+                    _ => 0,
+                };
+
                 public static readonly int[] NpcParam = [0x5F0, 0x0];
+                
+                public static int NoGravity => Version switch
+                {
+                    Version1_3_3 => 0x1F2, 
+                    _ => 0
+                };
+                public const int NoGravityBit = 1 << 5;
             }
         }
 
@@ -165,8 +178,15 @@ namespace NightfarerTool.Memory
             public static readonly int[] ChrTimeActModule = [Modules, 0x18];
             public static readonly int[] ChrResistModule = [Modules, 0x20];
             public static readonly int[] ChrBehaviorModule = [Modules, 0x28];
+            public static readonly int[] ChrBehaviorSyncModule = [Modules, 0x30];
+            public static readonly int[] ChrAiModule = [Modules, 0x38];
             public static readonly int[] ChrSuperArmorModule = [Modules, 0x40];
+            public static readonly int[] PlayerToughnessModule = [Modules, 0x48];
+            public static readonly int[] ChrTalkModule = [Modules, 0x50];
+            public static readonly int[] ChrEventModule = [Modules, 0x58];
+            public static readonly int[] PlayerMagicModule = [Modules, 0x60];
             public static readonly int[] ChrPhysicsModule = [Modules, 0x68];
+            public static readonly int[] ChrActionRequestModule = [Modules, 0x80];
             public static readonly int[] ChrThrowModule = [Modules, 0x88];
 
             public enum ChrDataOffsets
@@ -242,6 +262,7 @@ namespace NightfarerTool.Memory
 
             public enum ChrPhysicsOffsets
             {
+                Orientation = 0x50, // Basically where the player is turning ok
                 Coords = 0x70,
                 NoGravity = 0x1F2,
                 HurtCapsuleRadius = 0x344
@@ -933,7 +954,7 @@ namespace NightfarerTool.Memory
 
             Functions.SetSpEffect = moduleBase + Version switch
             {
-                       Version1_3_3 => 0x3c7fd0, // should be right but crashes the game um, look into this later
+                       Version1_3_3 => 0x3c7fd0, 
                 _ => 0
             };
 
@@ -988,11 +1009,13 @@ namespace NightfarerTool.Memory
 
             Functions.EmevdSwitch = moduleBase + Version switch
             {
+                Version1_3_3 => 0x587470,
                 _ => 0
             };
 
             Functions.EmkEventInsCtor = moduleBase + Version switch
             {
+                Version1_3_3 => 0x5aaaa0,
                 _ => 0
             };
 

@@ -865,9 +865,8 @@ namespace NightfarerTool.Properties {
         ///c7 42 08 00 00 00 00    mov    DWORD PTR [rdx+0x8],0x0
         ///4c 8d 85 30 fe ff ff    lea    r8,[rbp-0x1d0]
         ///49 c7 00 00 00 00 00    mov    QWORD PTR [r8],0x0
-        ///49 c7 40 08 00 00 00    mov    QWORD PTR [r8+0x8],0x0
-        ///00
-        ///4c 8d 8d 20 [rest of string was truncated]&quot;;.
+        ///49 c7 40 08 00 00 00 00 mov    QWORD PTR [r8+0x8],0x0
+        ///4c 8d 8d 20 fe  [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ExecuteEmevdCommand {
             get {
