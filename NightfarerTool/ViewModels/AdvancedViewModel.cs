@@ -224,7 +224,7 @@ public class AdvancedViewModel : BaseViewModel
     private void OnGameLoaded()
     {
         AreOptionsEnabled = true;
-//        if (IsSpEffectWindowOpen) _gameTickService.Subscribe(SpEffectsTick);
+        if (IsSpEffectWindowOpen) _gameTickService.Subscribe(SpEffectsTick);
     }
 
     private void RegisterHotkeys()

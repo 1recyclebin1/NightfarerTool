@@ -161,8 +161,6 @@ namespace NightfarerTool.Services
 
             _ = Task.Run(async () =>
             {
-                try
-                {
                     await Task.Delay(isLongDistance ? 300 : 1500);
                     if (isLongDistance)
                     {
@@ -173,24 +171,11 @@ namespace NightfarerTool.Services
                         memoryService.Write(GetChrPhysicsPtr() + (int)Offsets.ChrIns.ChrPhysicsOffsets.NoGravity,
                             false);
                     }
-                }
-                catch
-                {
-                }
-                finally
-                {
                     if (protectPlayer)
                     {
-                        try
-                        {
-                            ToggleDebugFlag(Offsets.ChrDbgFlags.PlayerNoDeath, wasNoDeath);
-                            chrInsService.ToggleNoDamage(GetPlayerIns(), wasNoDamage);
-                        }
-                        catch
-                        {
-                        }
+                        ToggleDebugFlag(Offsets.ChrDbgFlags.PlayerNoDeath, wasNoDeath);
+                        chrInsService.ToggleNoDamage(GetPlayerIns(), wasNoDamage);
                     }
-                }
             });
         }
 
