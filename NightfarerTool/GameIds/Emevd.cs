@@ -50,28 +50,24 @@ public static class Emevd
         public static readonly EmevdCommand ReloadArea = new(2003, 70, (byte)1);
 
         public static readonly EmevdCommand SetMorning = new(
-            2001,
-            4,
-            (byte)6, (byte)0, (byte)0, (byte)0, (byte)0, (byte)1, (float)0.75, (float)2.0, (float)0
-        );
+            2003,
+            89,
+            (byte)6, (byte)0, (byte)0, (float)-1);
 
         public static readonly EmevdCommand SetNoon = new(
-            2001,
-            4,
-            (byte)12, (byte)0, (byte)0, (byte)0, (byte)0, (byte)1, (float)0.75, (float)2.0, (float)0
-        );
+            2003,
+            89,
+            (byte)12, (byte)0, (byte)0, (float)-1);
 
         public static readonly EmevdCommand SetDusk = new(
-            2001,
-            4,
-            (byte)18, (byte)0, (byte)0, (byte)0, (byte)0, (byte)1, (float)0.75, (float)2.0, (float)0
-        );
+            2003,
+            89,
+            (byte)18, (byte)0, (byte)0, (float)-1);
             
         public static readonly EmevdCommand SetNight = new(
-            2001,
-            4,
-            (byte)20, (byte)0, (byte)0, (byte)0, (byte)0, (byte)1, (float)0.75, (float)2.0, (float)0
-        );
+            2003,
+            89,
+            (byte)20, (byte)0, (byte)0, (float)-1);
 
         public static EmevdCommand SetWeather(sbyte type) => new(
             2003,

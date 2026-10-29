@@ -35,7 +35,7 @@ public class ActivateOnLaunchViewModel : BaseViewModel
 
         stateService.Subscribe(State.AppStart, OnAppStart);
         stateService.Subscribe(State.Attached, OnGameAttached);
-  //      stateService.Subscribe(State.OnNewGameStart, OnNewGameStart);
+        stateService.Subscribe(State.OnNewGameStart, OnNewGameStart);
         stateService.Subscribe(State.Loaded, OnLoaded);
 
         RegisterActions();
@@ -55,7 +55,6 @@ public class ActivateOnLaunchViewModel : BaseViewModel
         if (IsInfinitePoiseChecked) _playerViewModel.IsInfinitePoiseEnabled = true;
         if (IsSilentChecked) _playerViewModel.IsSilentEnabled = true;
         if (IsHiddenChecked) _playerViewModel.IsHiddenEnabled = true;
-        if (IsFasterDeathChecked) _playerViewModel.IsFasterDeathEnabled = true;
         if (IsRfbsOnLoadChecked) _playerViewModel.IsSetRfbsOnLoadEnabled = true;
         if (IsNoRunesFromEnemiesChecked) _playerViewModel.IsNoRuneGainEnabled = true;
         if (IsNoRuneLossChecked) _playerViewModel.IsNoRuneLossEnabled = true;
@@ -150,7 +149,6 @@ public class ActivateOnLaunchViewModel : BaseViewModel
         _isInfinitePoiseChecked = Get(nameof(IsInfinitePoiseChecked));
         _isSilentChecked = Get(nameof(IsSilentChecked));
         _isHiddenChecked = Get(nameof(IsHiddenChecked));
-        _isFasterDeathChecked = Get(nameof(IsFasterDeathChecked));
         _isTorrentAnywhereChecked = Get(nameof(IsTorrentAnywhereChecked));
         _isTorrentNoDeathChecked = Get(nameof(IsTorrentNoDeathChecked));
         _isRfbsOnLoadChecked = Get(nameof(IsRfbsOnLoadChecked));
@@ -322,18 +320,7 @@ public class ActivateOnLaunchViewModel : BaseViewModel
             if (SetProperty(ref _isHiddenChecked, value)) Set(nameof(IsHiddenChecked), value);
         }
     }
-
-    private bool _isFasterDeathChecked;
-
-    public bool IsFasterDeathChecked
-    {
-        get => _isFasterDeathChecked;
-        set
-        {
-            if (SetProperty(ref _isFasterDeathChecked, value)) Set(nameof(IsFasterDeathChecked), value);
-        }
-    }
-
+    
     private bool _isTorrentAnywhereChecked;
 
     public bool IsTorrentAnywhereChecked

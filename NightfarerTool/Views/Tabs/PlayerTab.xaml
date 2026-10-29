@@ -282,6 +282,9 @@
                     <CheckBox Content="Infinite Poise"
                               IsChecked="{Binding IsInfinitePoiseEnabled}"
                               Margin="0,2" />
+                    <CheckBox Content="No Skill Cooldown"
+                              IsChecked="{Binding IsNoSkillCooldownEnabled}"
+                              Margin="0,2" />
 
                 </StackPanel>
 
@@ -303,6 +306,9 @@
                     <CheckBox Content="FP Regen"
                               ToolTip="Regenerate 3.3% of max FP per tick"
                               IsChecked="{Binding IsFpRegenEnabled}"
+                              Margin="0,2" />
+                    <CheckBox Content="No Ultimate Cooldown"
+                              IsChecked="{Binding IsNoUltimateCooldownEnabled}"
                               Margin="0,2" />
                 </StackPanel>
 

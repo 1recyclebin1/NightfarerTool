@@ -43,12 +43,6 @@ namespace NightfarerTool.ViewModels
 
         public static readonly long[] NewGameEventIds = [50, 51, 52, 53, 54, 55, 56, 57];
 
-        // Faster Death Stuff
-        private const uint MenuCommonParamRowId = 0;
-        private const int DeathTimeOffset0 = 0x0;
-        private const int DeathTimeOffset4 = 0x4;
-        private const float OriginalDeathTime0x0 = 3.8f;
-        private const float OriginalDeathTime0x4 = 3.3f;
         
         public PlayerViewModel(IPlayerService playerService, IStateService stateService, HotkeyManager hotkeyManager,
             IEventService eventService, ISpEffectService spEffectService, IEmevdService emevdService,
@@ -304,6 +298,35 @@ namespace NightfarerTool.ViewModels
         {
             get => _isFpRegenEnabled;
             set => SetProperty(ref _isFpRegenEnabled, value);
+        }
+
+        private bool _isNoSkillCooldownEnabled;
+
+        public bool IsNoSkillCooldownEnabled
+        {
+            get => _isNoSkillCooldownEnabled;
+            set
+            {
+               if (SetProperty(ref _isNoSkillCooldownEnabled, value))
+               {
+                   TryApplyNoSkillCooldown();
+                   _playerService.NoSkillCooldown(_isNoSkillCooldownEnabled);
+               }
+            }
+        }
+
+        private bool _isNoUltimateCooldownEnabled;
+
+        public bool IsNoUltimateCooldownEnabled
+        {
+            get => _isNoUltimateCooldownEnabled;
+            set {
+               if (SetProperty(ref _isNoUltimateCooldownEnabled, value))
+               {
+                   TryApplyNoUltimateCooldown();
+                   _playerService.NoUltimateCooldown(_isNoUltimateCooldownEnabled);
+               }
+            }
         }
 
         private bool _isHpLocked;
@@ -748,18 +771,7 @@ namespace NightfarerTool.ViewModels
             get => _showPlayerLocation;
             set => SetProperty(ref _showPlayerLocation, value);
         }
-
-        private bool _isFasterDeathEnabled;
-
-        public bool IsFasterDeathEnabled
-        {
-            get => _isFasterDeathEnabled;
-            set
-            {
-                if (!SetProperty(ref _isFasterDeathEnabled, value)) return;
-                ApplyFasterDeath(value);
-            }
-        }
+        
 
         #endregion
 
@@ -801,6 +813,8 @@ namespace NightfarerTool.ViewModels
             if (IsNoDamageEnabled) _playerService.ToggleNoDamage(true);
             if (IsNoHitEnabled) _playerService.ToggleNoHit(true);
             if (IsNoRollEnabled) _playerService.ToggleNoRoll(true);
+            if (IsNoSkillCooldownEnabled) _playerService.NoSkillCooldown(true);
+            if (IsNoUltimateCooldownEnabled) _playerService.NoUltimateCooldown(true);
             if (IsInfiniteStaminaEnabled) _playerService.ToggleDebugFlag(ChrDbgFlags.InfiniteStam, true);
             if (IsInfiniteFpEnabled) _playerService.ToggleDebugFlag(ChrDbgFlags.InfiniteFp, true);
         }
@@ -814,7 +828,6 @@ namespace NightfarerTool.ViewModels
             if (IsHiddenEnabled) _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.Hidden, true);
             if (IsNoRuneGainEnabled) _playerService.ToggleNoRuneGain(true);
 
-            if (IsFasterDeathEnabled) ApplyFasterDeath(true);
             if (IsDamageMultiplierEnabled)
                 _damageService.ToggleDamageMultiplier(true, OutgoingDamageMultiplier, IncomingDamageMultiplier);
             if (IsPoiseDamageMultiplierEnabled)
@@ -861,8 +874,6 @@ namespace NightfarerTool.ViewModels
             _hotkeyManager.RegisterAction(HotkeyActions.Rest, () => SafeExecute(Rest));
             _hotkeyManager.RegisterAction(HotkeyActions.PlayerSetCustomHp, SetCustomHp);
             _hotkeyManager.RegisterAction(HotkeyActions.NoHit, () => { IsNoHitEnabled = !IsNoHitEnabled; });
-            _hotkeyManager.RegisterAction(HotkeyActions.FasterDeath,
-                () => { IsFasterDeathEnabled = !IsFasterDeathEnabled; });
             _hotkeyManager.RegisterAction(HotkeyActions.HealOverTime, () => { IsHotEnabled = !IsHotEnabled; });
 
             _hotkeyManager.RegisterAction(HotkeyActions.RfbsOnLoad,
@@ -928,6 +939,24 @@ namespace NightfarerTool.ViewModels
             if (currentFp >= maxFp) return;
             int fpToSet = Math.Min(currentFp + (int)(maxFp * 0.033), maxFp);
             _playerService.SetFp(fpToSet);
+        }
+
+        private void TryApplyNoSkillCooldown()
+        {
+            float currentSkillCooldown = _playerService.GetCurrentSkillTimer();
+            float maxSkillCooldown = _playerService.GetMaxSkillTimer();
+
+            if (currentSkillCooldown == 0f) return; 
+                _playerService.SetCurrentSkillTimer(maxSkillCooldown);
+        }
+        
+        private void TryApplyNoUltimateCooldown()
+        {
+            float currentUltimateCooldown = _playerService.GetCurrentUltimateTimer();
+            float maxUltimateCooldown = _playerService.GetMaxUltimateTimer();
+
+            if (currentUltimateCooldown >= maxUltimateCooldown) return; 
+                _playerService.SetCurrentUltimateTimer(maxUltimateCooldown);
         }
 
 
@@ -1103,19 +1132,6 @@ namespace NightfarerTool.ViewModels
                 _playerService.SetRuneLevel(15);
         }
 
-        private void ApplyFasterDeath(bool enabled)
-        {
-
-            nint row = _paramService.GetParamRow((int)Param.MenuCommonParam, MenuCommonParamRowId);
-            if (row == 0) return;
-
-            float val0 = enabled ? 0f : OriginalDeathTime0x0;
-            float val4 = enabled ? 0f : OriginalDeathTime0x4;
-
-            _paramService.PrintAllParamTableNames();
-            _paramService.Write(row, DeathTimeOffset0, val0);
-            _paramService.Write(row, DeathTimeOffset4, val4);
-        }
 
         private static readonly Brush FoundColour = Brushes.Chartreuse;
         private static readonly Brush NotFoundColour = Brushes.Red;

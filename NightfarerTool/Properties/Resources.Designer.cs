@@ -3364,15 +3364,29 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 0,Default
-        ///1,Rainy
-        ///2,Snowy
-        ///3,Windy rain
-        ///4,Foggy
-        ///6,Flat clouds
-        ///12,Windy puffy clouds
-        ///15,Rainy heavy fog
-        ///17,Scattered rain.
+        ///   Looks up a localized string similar to -1,None
+        ///0,Type00
+        ///1,Type20
+        ///2,Type40
+        ///3,Type30
+        ///4,Type50
+        ///5,Type01
+        ///6,Type10
+        ///7,Type11
+        ///8,Type21
+        ///9,Type31
+        ///10,Type41
+        ///11,Type51
+        ///12,Type60
+        ///15,Type52
+        ///16,Type81
+        ///17,Type82
+        ///18,Type83
+        ///19,Type84
+        ///20,Type85
+        ///21,Type86
+        ///22,Type87
+        ///23,Type88.
         /// </summary>
         internal static string WeatherTypes {
             get {

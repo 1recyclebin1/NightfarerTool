@@ -284,11 +284,11 @@ namespace NightfarerTool.Memory
 
             public static class ChrSkillOffsets 
             {
-                public const float CurrentSkillTimer = 0x24;
-                public const float MaxSkillTimer = 0x2C; // Writeable, 0x28 is not
-                public const float CurrentUltimateTimer = 0x14;
-                public const float MaxUltimateTimer = 0x18; // Writeable
-
+                public const int CurrentUltimateGauge = 0x14; // float
+                public const int MaxUltimateGauge = 0x18; // Writeable, float
+                public const int CurrentSkillTimer = 0x24; // 0 = ready, counting = on cooldown
+                public const int SkillDuration = 0x28; // Read-Only, base * [+0x2c]
+                public const int MaxSkillCooldownMultiplier = 0x2C; // Writeable
             }
 
             public static readonly int[] AiThink = [ChrManipulator, 0xC0];
@@ -809,6 +809,8 @@ namespace NightfarerTool.Memory
             public static nint FpsCap;
             public static nint ToggleRain;
             public static nint NoQuitMessage;
+            public static nint NoSkillCooldown;
+            public static nint NoUltimateCooldown;
         }
 
         private static void InitializeBaseAddresses(nint moduleBase)
@@ -1316,6 +1318,18 @@ namespace NightfarerTool.Memory
             Patches.NoQuitMessage = moduleBase + Version switch
             {
                 Version1_3_3 => 0x87E29F,
+                _ => 0
+            };
+            
+            Patches.NoSkillCooldown = moduleBase + Version switch // Confirm that this doesn't affect co-op later
+            {
+                Version1_3_3 => 0x48B570,
+                _ => 0
+            };
+            
+            Patches.NoUltimateCooldown = moduleBase + Version switch // Confirm that this doesn't affect co-op later
+            {
+                Version1_3_3 => 0x48B590,
                 _ => 0
             };
         }

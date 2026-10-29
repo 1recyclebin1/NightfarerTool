@@ -262,6 +262,19 @@ namespace NightfarerTool.Services
         public int GetCurrentSp() =>
             memoryService.Read<int>(GetChrDataPtr() + (int)Offsets.ChrIns.ChrDataOffsets.Sp);
 
+        public float GetCurrentSkillTimer() =>
+            memoryService.Read<float>(GetChrSkillModulePtr() + (int)Offsets.ChrIns.ChrSkillOffsets.CurrentSkillTimer);
+        public void SetCurrentSkillTimer(float skillTimer) =>
+        memoryService.Write(GetChrSkillModulePtr() + (int)Offsets.ChrIns.ChrSkillOffsets.CurrentSkillTimer, skillTimer);
+        public float GetMaxSkillTimer() =>
+            memoryService.Read<float>(GetChrSkillModulePtr() + (int)Offsets.ChrIns.ChrSkillOffsets.MaxSkillCooldownMultiplier);
+        public float GetCurrentUltimateTimer() =>
+            memoryService.Read<float>(GetChrSkillModulePtr() + (int)Offsets.ChrIns.ChrSkillOffsets.CurrentUltimateGauge);
+        public void SetCurrentUltimateTimer(float ultTimer) =>
+        memoryService.Write(GetChrSkillModulePtr() + (int)Offsets.ChrIns.ChrSkillOffsets.CurrentUltimateGauge, ultTimer);
+        public float GetMaxUltimateTimer() =>
+            memoryService.Read<float>(GetChrSkillModulePtr() + (int)Offsets.ChrIns.ChrSkillOffsets.MaxUltimateGauge);
+
         public float GetSpeed() => chrInsService.GetSpeed(GetPlayerIns());
         public void SetSpeed(float speed) => chrInsService.SetSpeed(GetPlayerIns(), speed);
 
@@ -384,6 +397,16 @@ namespace NightfarerTool.Services
                 ? [0x90, 0x90, 0x90, 0x90, 0x90]
                 : [0xE8, 0xA0, 0x58, 0x16, 0x00]);
 
+        
+        public void NoSkillCooldown(bool isNoSkillCooldownEnabled) =>
+            memoryService.WriteBytes(Offsets.Patches.NoSkillCooldown, isNoSkillCooldownEnabled
+                ? [0x90, 0x90, 0x90]
+                : [0xfe, 0x49, 0x20]);
+        
+        public void NoUltimateCooldown(bool isNoUltimateCooldownEnabled) =>
+            memoryService.WriteBytes(Offsets.Patches.NoUltimateCooldown, isNoUltimateCooldownEnabled
+                ? [0x90, 0x90, 0x90, 0x90]
+                : [0x0f, 0xb6, 0x41, 0x30]);
 
         public void GiveRunes(int runes)
         {
@@ -513,6 +536,10 @@ namespace NightfarerTool.Services
         private nint GetChrInsFlagsPtr() =>
             memoryService.FollowPointers(Offsets.WorldChrMan.Base,
                 [Offsets.WorldChrMan.PlayerIns, Offsets.ChrIns.Flags], false);
+
+        private nint GetChrSkillModulePtr() =>
+            memoryService.FollowPointers(Offsets.WorldChrMan.Base,
+                [Offsets.WorldChrMan.PlayerIns, ..Offsets.ChrIns.ChrSkillModule], true);
 
         private Position GetPlayerPosition()
         {

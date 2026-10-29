@@ -46,4 +46,12 @@ public interface IPlayerService
     int GetCurrentAnimation();
     void ToggleNoRoll(bool isEnabled);
     void SetRuneLevel(int level);
+    float GetCurrentSkillTimer();
+    void SetCurrentSkillTimer(float skillTimer);
+    float GetMaxSkillTimer();
+    float GetCurrentUltimateTimer();
+    void SetCurrentUltimateTimer(float ultTimer);
+    float GetMaxUltimateTimer();
+    void NoSkillCooldown(bool isNoSkillCooldownEnabled);
+    void NoUltimateCooldown(bool isNoUltimateCooldownEnabled);
 }
