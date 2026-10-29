@@ -14,5 +14,6 @@ public enum State
     OnNewGameStart,
     AppClosing,
     AppStart,
-    EventTabActivated
+    EventTabActivated,
+    EnemiesTabActivated,
 }

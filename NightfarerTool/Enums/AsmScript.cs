@@ -20,7 +20,7 @@ public enum AsmScript
     TargetNoStagger,
     KillAll,
     DisableAllExceptTarget,
-    NoHeal,
+    EntityLockHp,
     NoClip_InAirTimer,
     NoClip_Keyboard,
     NoClip_Triggers,
@@ -49,5 +49,6 @@ public enum AsmScript
     ActionRequestIntercept,
     DamageMultiplier,
     SpeedBuff,
-    SetLevel
+    SetLevel,
+    PoiseMultiplier
 }

@@ -103,13 +103,13 @@ internal class ChrInsWindowViewModel : BaseViewModel
 
     private void OnGameLoaded()
     {
-  //      _gameTickService.Subscribe(ChrInsEntriesTick);
+        _gameTickService.Subscribe(ChrInsEntriesTick);
     }
 
     private void OnGameNotLoaded()
     {
-  //      _gameTickService.Unsubscribe(ChrInsEntriesTick);
-  //      _aiWindowService.CloseAllAiWindows();
+        _gameTickService.Unsubscribe(ChrInsEntriesTick);
+        _aiWindowService.CloseAllAiWindows();
     }
 
     private void ChrInsEntriesTick()

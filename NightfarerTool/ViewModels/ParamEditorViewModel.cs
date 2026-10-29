@@ -47,7 +47,10 @@ public sealed class ParamEditorViewModel : BaseViewModel
 
         foreach (var paramEntry in _customNames)
         {
-            if (entriesByParam.TryGetValue((Param)Enum.Parse(typeof(Param), paramEntry.Key), out var entries))
+            if (!Enum.TryParse<Param>(paramEntry.Key, out var param))
+                continue;
+            
+            if (entriesByParam.TryGetValue(param, out var entries))
             {
                 var entryLookup = entries.ToDictionary(e => e.Id);
                 foreach (var rowEntry in paramEntry.Value)
@@ -278,7 +281,6 @@ public sealed class ParamEditorViewModel : BaseViewModel
 
         _currentRowPtr = _paramService.GetParamRow(
             _currentParam.TableIndex,
-            _currentParam.SlotIndex,
             ParamEntries.SelectedItem.Id
         );
 
@@ -358,7 +360,6 @@ public sealed class ParamEditorViewModel : BaseViewModel
 
             var rowPtr = _paramService.GetParamRow(
                 _paramRepository.GetParam(key.Item1).TableIndex,
-                _paramRepository.GetParam(key.Item1).SlotIndex,
                 key.Item2
             );
 

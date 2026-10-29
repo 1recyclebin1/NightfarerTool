@@ -33,8 +33,6 @@ public interface IPlayerService
     void ToggleDebugFlag(int offset, bool isEnabled, bool needsReminder = false);
     void ToggleNoDeath(bool isNoDeathEnabled);
     void ToggleNoDamage(bool isNoDamageEnabled);
-    void ToggleInfiniteStamina(bool isInfiniteStaminaEnabled);
-    void ToggleInfiniteFp(bool isInfiniteFpEnabled);
     void ToggleNoHit(bool isNoHitEnabled);
     void ToggleLockHp(bool isEnabled);
     void ToggleNoRuneGain(bool isNoRuneGainEnabled);

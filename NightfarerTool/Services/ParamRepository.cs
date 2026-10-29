@@ -1,6 +1,4 @@
-﻿// 
-
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -10,67 +8,47 @@ using NightfarerTool.Interfaces;
 using NightfarerTool.Models;
 using NightfarerTool.Properties;
 using NightfarerTool.Utilities;
-using static NightfarerTool.Enums.Param;
 
 namespace NightfarerTool.Services;
 
 public class ParamRepository : IParamRepository
 {
     private readonly Dictionary<Param, LoadedParam> _cache = new();
+    private readonly Lazy<IReadOnlyList<Param>> _availableParams;
 
-    private readonly Dictionary<Param, (int TableIndex, int SlotIndex)> _paramLocations = new()
+    public ParamRepository()
     {
-        [AtkParam_Npc] = (7, 0),
-        [AtkParam_PC] = (8, 0),
-        [BehaviorParam] = (12, 0),
-        [BehaviorParam_PC] = (13, 0),
-        [BuddyParam] = (128, 0),
-        [Bullet] = (10, 0),
-        [CalcCorrectGraph] = (30, 0),
-        [CharaInitParam] = (23, 0),
-        [EquipParamAccessory] = (2, 0),
-        [EquipParamGem] = (154, 0),
-        [EquipParamGoods] = (3, 0),
-        [EquipParamProtector] = (1, 0),
-        [EquipParamWeapon] = (0, 0),
-        [GameAreaParam] = (29, 0),
-        [ItemLotParam_enemy] = (20, 0),
-        [ItemLotParam_map] = (21, 0),
-        [Magic] = (14,0),
-        [NpcParam] = (6,0),
-        [NpcThinkParam] = (9,0),
-        [ResistCorrectParam] = (174, 0),
-        [SpEffectParam] = (15, 0),
-        [SwordArtsParam] = (82, 0),
-    };
-
-    public IReadOnlyList<Param> AvailableParams => _paramLocations.Keys.ToList();
-
-    public (int TableIndex, int SlotIndex) GetLocation(Param param)
-    {
-        if (_paramLocations.TryGetValue(param, out var location))
-            return location;
-        throw new ArgumentException($"Unknown param: {param}");
+        _availableParams = new Lazy<IReadOnlyList<Param>>(() =>
+            EnumUtil.GetValues<Param>()
+                .Where(HasFieldDefs)
+                .OrderBy(p => p.ToString(), StringComparer.Ordinal)
+                .ToList());
     }
+
+    public IReadOnlyList<Param> AvailableParams => _availableParams.Value;
+
+    public (int TableIndex, int SlotIndex) GetLocation(Param param) => ((int)param, 0);
+
+    private static string GetBaseName(Param param) => param.ToString().Split('_')[0];
+
+    private static bool HasFieldDefs(Param param) =>
+        Resources.ResourceManager.GetString($"Param_{GetBaseName(param)}") != null;
 
     public Dictionary<Param, List<ParamEntry>> GetAllEntriesByParam()
     {
         var result = new Dictionary<Param, List<ParamEntry>>();
 
-        foreach (Param p in EnumUtil.GetValues<Param>())
+        foreach (var p in AvailableParams)
         {
             var loaded = GetParam(p);
             foreach (var entry in loaded.Entries)
-            {
                 entry.Parent = p;
-            }
             result[p] = loaded.Entries.ToList();
         }
 
         return result;
     }
 
-    
     public LoadedParam GetParam(Param param)
     {
         if (_cache.TryGetValue(param, out var cached))
@@ -78,8 +56,7 @@ public class ParamRepository : IParamRepository
 
         var (tableIndex, slotIndex) = GetLocation(param);
         var paramName = param.ToString();
-        var baseName = paramName.Split('_')[0];
-        var fields = LoadFieldDefs(baseName);
+        var fields = LoadFieldDefs(GetBaseName(param));
 
         var loaded = new LoadedParam
         {
@@ -130,6 +107,7 @@ public class ParamRepository : IParamRepository
     
     private int CalculateRowSize(IReadOnlyList<ParamFieldDef> fields)
     {
+        if (fields.Count == 0) return 0;
         var lastField = fields[fields.Count - 1];
         return lastField.Offset + GetTypeSize(lastField); 
     }

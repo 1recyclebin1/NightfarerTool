@@ -134,7 +134,6 @@ public class ActivateOnLaunchViewModel : BaseViewModel
     
     private void OnLoaded()
     {
-        if (IsAllDiscardableChecked) _utilityViewModel.IsAllDiscardableEnabled = true;
         if (IsNoUpgradeCostChecked) _utilityViewModel.IsNoUpgradeCostEnabled = true;
     }
     

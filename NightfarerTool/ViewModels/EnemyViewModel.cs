@@ -1,10 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Numerics;
-using System.Threading.Tasks;
 using System.Windows.Input;
-using System.Windows.Media;
 using NightfarerTool.Core;
 using NightfarerTool.Enums;
 using NightfarerTool.GameIds;
@@ -12,7 +9,7 @@ using NightfarerTool.Interfaces;
 using NightfarerTool.Memory;
 using NightfarerTool.Models;
 using NightfarerTool.Utilities;
-using NightfarerTool.Views.Windows;
+using System.Windows.Threading;
 
 namespace NightfarerTool.ViewModels;
 
@@ -21,19 +18,12 @@ public class EnemyViewModel : BaseViewModel
     private readonly IEnemyService _enemyService;
     private readonly HotkeyManager _hotkeyManager;
     private readonly IEmevdService _emevdService;
-    private readonly IDlcService _dlcService;
     private readonly ISpEffectService _spEffectService;
     private readonly IParamService _paramService;
-    private readonly IPlayerService _playerService;
-    private readonly IEventService _eventService;
-    private readonly ITravelService _travelService;
     private readonly IChrInsService _chrInsService;
 
-    public const uint LionMainBossEntityId = 20000800;
-    public const int LionMainBossNpcParamId = 52100088;
-
-    public const uint LionMinibossEntityId = 2046460800;
-    public const int LionMinibossNpcParamId = 52100094;
+    public const uint LionBossEntityId = 20000800;
+    public const int LionBossNpcParamId = 52100088;
 
     public const int LightningAnimationId = 20002;
     public const int DeathblightAnimationId = 20003;
@@ -52,15 +42,72 @@ public class EnemyViewModel : BaseViewModel
     public const int LionTriplePhaseTransition = 20011237;
     private const float LionTripleTransitionDuration = 15f;
 
+    // Gladius
 
-    private static readonly uint[] MainBossPhaseSpEffectRowIds =
+    private sealed class Gladius
     {
-        LightningPhaseSpEffectRowId,
-        FrostPhaseSpEffectRowId,
-        WindPhaseSpEffectRowId
-    };
+        public Gladius(uint mainEntityId, uint[] entityIds,
+            int splitAnimationId, uint splitSpEffectRowId, float splitSpEffectDuration,
+            int convergeAnimationId, uint convergedSpEffectRowId, float convergedSpEffectDuration)
+        {
+            MainEntityId = mainEntityId;
+            EntityIds = entityIds;
+            SplitAnimationId = splitAnimationId;
+            SplitSpEffectRowId = splitSpEffectRowId;
+            SplitSpEffectDuration = splitSpEffectDuration;
+            ConvergeAnimationId = convergeAnimationId;
+            ConvergedSpEffectRowId = convergedSpEffectRowId;
+            ConvergedSpEffectDuration = convergedSpEffectDuration;
+        }
 
-    private static readonly uint[] MiniBossPhaseSpEffectRowIds =
+        public uint MainEntityId { get; }
+        public uint[] EntityIds { get; }
+        public int SplitAnimationId { get; }
+        public uint SplitSpEffectRowId { get; }
+        public float SplitSpEffectDuration { get; }
+        public int ConvergeAnimationId { get; }
+        public uint ConvergedSpEffectRowId { get; }
+        public float ConvergedSpEffectDuration { get; }
+    }
+
+    private readonly DispatcherTimer _gladiusStateTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
+
+    // Gladius
+    public const int GladiusMainEntityId = 19000800;
+    public const int GladiusSingleDog1EntityId = 19000801;
+    public const int GladiusSingleDog2EntityId = 19000802;
+    public const int GladiusSplitAnimationId = 3010;
+    public const int GladiusSplitSpEffectRowId = 42036;
+    private const float GladiusSplitSpEffectDuration = 50f;
+    public const int GladiusConvergeAnimationId = 3011;
+    public const int GladiusConvergedSpEffectRowId = 42037;
+    private const float GladiusConvergedSpEffectDuration = 45f;
+
+    // The cooler Gladius (Placeholder IDs) update later pls
+    public const int EverdarkMainEntityId = 19010800;
+    public const int EverdarkSingleDog1EntityId = 19010801;
+    public const int EverdarkSingleDog2EntityId = 19010802;
+    public const int EverdarkSplitAnimationId = 3010;
+    public const int EverdarkSplitSpEffectRowId = 42036;
+    private const float EverdarkSplitSpEffectDuration = 50f;
+    public const int EverdarkConvergeAnimationId = 3011;
+    public const int EverdarkGladiusPhaseSpEffectRowId = 42037;
+    private const float EverdarkGladiusPhaseSpEffectDuration = 45f;
+
+    private static readonly Gladius GladiusPhases = new(
+        GladiusMainEntityId,
+        [GladiusMainEntityId, GladiusSingleDog1EntityId, GladiusSingleDog2EntityId],
+        GladiusSplitAnimationId, GladiusSplitSpEffectRowId, GladiusSplitSpEffectDuration,
+        GladiusConvergeAnimationId, GladiusConvergedSpEffectRowId, GladiusConvergedSpEffectDuration);
+
+    private static readonly Gladius EverdarkGladiusPhases = new(
+        EverdarkMainEntityId,
+        [EverdarkMainEntityId, EverdarkSingleDog1EntityId, EverdarkSingleDog2EntityId],
+        EverdarkSplitAnimationId, EverdarkSplitSpEffectRowId, EverdarkSplitSpEffectDuration,
+        EverdarkConvergeAnimationId, EverdarkGladiusPhaseSpEffectRowId, EverdarkGladiusPhaseSpEffectDuration);
+
+
+    private static readonly uint[] LionBossPhaseSpEffectRowIds =
     {
         LightningPhaseSpEffectRowId,
         DeathblightPhaseSpEffectRowId,
@@ -69,101 +116,53 @@ public class EnemyViewModel : BaseViewModel
     };
 
 
-    private const string BossStatusDead = "Dead";
-    private const string BossStatusAlive = "Alive";
-    private const string BossStatusFirstEncounter = "Alive, First Encounter";
-
-    private static readonly SolidColorBrush BossStatusDeadBrush =
-        (SolidColorBrush)new BrushConverter().ConvertFrom("#e74c3c")!;
-
-    private static readonly SolidColorBrush BossStatusAliveBrush =
-        (SolidColorBrush)new BrushConverter().ConvertFrom("#2ecc71")!;
-
-    private static readonly SolidColorBrush BossStatusDefaultBrush = Brushes.White;
-
     public const int NpcParamTableIndex = 6;
     public const int NpcParamSlotIndex = 0;
     public static readonly BitFlag InitializeDead = new(0x14D, 1 << 3);
 
-    private bool _shouldSetNight;
-
     public const int PhaseTransitionCooldownSpEffectId = 20011216;
 
-    private const int EbNpcThinkParamId = 22000000;
-    private const int EldenStarsActIdx = 22;
-    private DateTime _ebLastExecuted = DateTime.MinValue;
-    private static readonly TimeSpan EbCooldownDuration = TimeSpan.FromSeconds(2);
 
     public SearchableGroupedCollection<string, BossRevive> BossRevives { get; }
 
     public EnemyViewModel(IEnemyService enemyService, IStateService stateService, HotkeyManager hotkeyManager,
-        IEmevdService emevdService, IDlcService dlcService, ISpEffectService spEffectService,
-        IParamService paramService, IPlayerService playerService, IEventService eventService,
-        ITravelService travelService, IChrInsService chrInsService)
+        IEmevdService emevdService, ISpEffectService spEffectService,
+        IParamService paramService, IChrInsService chrInsService)
     {
         _enemyService = enemyService;
         _hotkeyManager = hotkeyManager;
         _emevdService = emevdService;
-        _dlcService = dlcService;
         _spEffectService = spEffectService;
         _paramService = paramService;
-        _playerService = playerService;
-        _eventService = eventService;
-        _travelService = travelService;
         _chrInsService = chrInsService;
 
         stateService.Subscribe(State.Loaded, OnGameLoaded);
         stateService.Subscribe(State.NotLoaded, OnGameNotLoaded);
-//        stateService.Subscribe(State.FirstLoaded, OnGameFirstLoaded);
+        stateService.Subscribe(State.FirstLoaded, OnGameFirstLoaded);
+        stateService.Subscribe(State.EnemiesTabActivated, OnEnmemiesTabActivated);
 
-        EbForceActSequenceCommand = new DelegateCommand(ForceEbActSequence);
-        SetLionMainBossLightningPhaseCommand = new DelegateCommand(ForceLionMainBossLightningPhase);
-        SetLionMainBossFrostPhaseCommand = new DelegateCommand(ForceLionMainBossFrostPhase);
-        SetLionMainBossWindPhaseCommand = new DelegateCommand(ForceLionMainBossWindPhase);
-        SetLionMiniBossDeathblightPhaseCommand = new DelegateCommand(ForceLionMiniBossDeathblightPhase);
-        SetLionMiniBossFrostPhaseCommand = new DelegateCommand(ForceLionMiniBossFrostPhase);
-        SetLionMiniBossWindPhaseCommand = new DelegateCommand(ForceLionMiniBossWindPhase);
-        SetLionMiniBossLightningPhaseCommand = new DelegateCommand(ForceLionMiniBossLightningPhase);
+        SetLionBossLightningPhaseCommand = new DelegateCommand(ForceLionBossLightningPhase);
+        SetLionBossFrostPhaseCommand = new DelegateCommand(ForceLionBossFrostPhase);
+        SetLionBossWindPhaseCommand = new DelegateCommand(ForceLionBossWindPhase);
+        SetLionBossDeathblightPhaseCommand = new DelegateCommand(ForceLionBossDeathblightPhase);
 
-        ReviveBossCommand = new DelegateCommand(ReviveBoss);
-        ReviveBossFirstEncounterCommand = new DelegateCommand(ReviveBossFirstEncounter);
-        ReviveAllBossesCommand = new DelegateCommand(ReviveAllBosses);
-        ReviveAllBossesAsFirstEncounterCommand = new DelegateCommand(ReviveAllBossesAsFirstEncounter);
+        _gladiusStateTimer.Tick += (_, _) => RefreshGladiusState();
+
 
         BossRevives = new SearchableGroupedCollection<string, BossRevive>(
             DataLoader.GetBossRevives(),
             (bossRevive, search) => bossRevive.BossName.ToLower().Contains(search) ||
                                     bossRevive.Area.ToLower().Contains(search));
-        // Boss Status
-        BossRevives.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName != nameof(BossRevives.SelectedItem)) return;
-            SelectedBossStatus = AreOptionsEnabled && BossRevives.SelectedItem != null
-                ? GetBossStatus(BossRevives.SelectedItem)
-                : string.Empty;
-            SelectedBossStatusColor = GetBossStatusColor(SelectedBossStatus);
-        };
-
-        SelectedAct = Acts.FirstOrDefault();
 
         RegisterHotkeys();
     }
 
     #region Commands
 
-    public ICommand EbForceActSequenceCommand { get; set; }
-    public ICommand SetLionMainBossLightningPhaseCommand { get; set; }
-    public ICommand SetLionMainBossFrostPhaseCommand { get; set; }
-    public ICommand SetLionMainBossWindPhaseCommand { get; set; }
-    public ICommand SetLionMiniBossDeathblightPhaseCommand { get; set; }
-    public ICommand SetLionMiniBossFrostPhaseCommand { get; set; }
-    public ICommand SetLionMiniBossWindPhaseCommand { get; set; }
-    public ICommand SetLionMiniBossLightningPhaseCommand { get; set; }
-
-    public ICommand ReviveBossCommand { get; set; }
-    public ICommand ReviveBossFirstEncounterCommand { get; set; }
-    public ICommand ReviveAllBossesCommand { get; set; }
-    public ICommand ReviveAllBossesAsFirstEncounterCommand { get; set; }
+    public ICommand SetLionBossLightningPhaseCommand { get; set; }
+    public ICommand SetLionBossFrostPhaseCommand { get; set; }
+    public ICommand SetLionBossWindPhaseCommand { get; set; }
+    public ICommand SetLionBossDeathblightPhaseCommand { get; set; }
 
     #endregion
 
@@ -175,14 +174,6 @@ public class EnemyViewModel : BaseViewModel
     {
         get => _areOptionsEnabled;
         set => SetProperty(ref _areOptionsEnabled, value);
-    }
-
-    private bool _isDlcAvailable;
-
-    public bool IsDlcAvailable
-    {
-        get => _isDlcAvailable;
-        set => SetProperty(ref _isDlcAvailable, value);
     }
 
     private bool _isNoDeathEnabled;
@@ -310,7 +301,7 @@ public class EnemyViewModel : BaseViewModel
             _enemyService.ToggleDrawNavigationRoute(_isDrawNavigationRouteEnabled);
         }
     }
-    
+
     private bool _isDeloadAllEnabled;
 
     public bool IsDeloadAllEnabled
@@ -323,125 +314,25 @@ public class EnemyViewModel : BaseViewModel
         }
     }
 
-    private bool _isRykardNoMegaEnabled;
 
-    public bool IsRykardNoMegaEnabled
+    #region helpers for boss phase things
+
+    private bool WriteSpEffectDuration(uint rowId, float duration)
     {
-        get => _isRykardNoMegaEnabled;
-        set
-        {
-            SetProperty(ref _isRykardNoMegaEnabled, value);
-            _enemyService.ToggleRykardMega(_isRykardNoMegaEnabled);
-        }
-    }
-
-    private void SetLionPhaseSpEffectsLockState(uint entityId, bool locked, uint[] spEffectRowIds)
-    {
-        var chrIns = _chrInsService.ChrInsByEntityId(entityId);
-        if (chrIns == 0) return;
-
-        var (tableIndex, slotIndex) = ParamIndices.All["SpEffectParam"];
-        float duration = locked ? LockedSpEffectDuration : SpEffectDuration;
-
-        foreach (var rowId in spEffectRowIds)
-        {
-            var row = _paramService.GetParamRow(tableIndex, slotIndex, rowId);
-            if (row == 0) continue;
-
-            _paramService.Write(row, SpEffectDurationOffset, duration);
-
-            if (_spEffectService.HasSpEffect(chrIns, rowId))
-                _spEffectService.ApplySpEffect(chrIns, rowId);
-        
-        }
-    }
-
-    // Reverting phase transition durations to normal on unlock because it didn't do that before
-    private void SetLionTransitionSpEffectsLockState(uint entityId, bool locked)
-    {
-        if (locked) return;
-
-        var chrIns = _chrInsService.ChrInsByEntityId(entityId);
-        if (chrIns == 0) return;
-
-        var (tableIndex, slotIndex) = ParamIndices.All["SpEffectParam"];
-
-        SetTransitionSpEffectDuration(chrIns, tableIndex, slotIndex, LionPhaseTransition, LionPhaseTransitionDuration);
-        SetTransitionSpEffectDuration(chrIns, tableIndex, slotIndex, LionTriplePhaseTransition,
-            LionTripleTransitionDuration);
-    }
-
-    private void SetTransitionSpEffectDuration(nint chrIns, int tableIndex, int slotIndex, uint rowId, float duration)
-    {
-        var row = _paramService.GetParamRow(tableIndex, slotIndex, rowId);
-        if (row == 0) return;
-
+        var row = _paramService.GetParamRow((int)Param.SpEffectParam, rowId);
+        if (row == 0) return false;
         _paramService.Write(row, SpEffectDurationOffset, duration);
-
-        _spEffectService.ApplySpEffect(chrIns, rowId);
+        return true;
     }
 
-    private bool _isLionMainBossPhaseLockEnabled;
 
-    public bool IsLionMainBossPhaseLockEnabled
-    {
-        get => _isLionMainBossPhaseLockEnabled;
-        set
-        {
-            SetProperty(ref _isLionMainBossPhaseLockEnabled, value);
-            if (_isLionMainBossPhaseLockEnabled) IsLionMiniBossPhaseLockEnabled = false;
-            _enemyService.ToggleLionCooldownHook(_isLionMainBossPhaseLockEnabled, LionMainBossNpcParamId);
-            if (_isLionMainBossPhaseLockEnabled) ApplyLionSpEffects(LionMainBossEntityId);
-            else RemoveLionSpEffects(LionMainBossEntityId);
-            SetLionPhaseSpEffectsLockState(LionMainBossEntityId, _isLionMainBossPhaseLockEnabled,
-                MainBossPhaseSpEffectRowIds);
-            SetLionTransitionSpEffectsLockState(LionMainBossEntityId, _isLionMainBossPhaseLockEnabled);
-        }
-    }
+    private List<nint> GetLoadedChrInses(IEnumerable<uint> entityIds) =>
+        entityIds
+            .Select(id => _chrInsService.ChrInsByEntityId(id))
+            .Where(chrIns => chrIns != 0)
+            .ToList();
 
-    private bool _isLionMiniBossPhaseLockEnabled;
-
-    public bool IsLionMiniBossPhaseLockEnabled
-    {
-        get => _isLionMiniBossPhaseLockEnabled;
-        set
-        {
-            SetProperty(ref _isLionMiniBossPhaseLockEnabled, value);
-            if (_isLionMiniBossPhaseLockEnabled) IsLionMainBossPhaseLockEnabled = false;
-            _enemyService.ToggleLionCooldownHook(_isLionMiniBossPhaseLockEnabled, LionMinibossNpcParamId);
-            if (_isLionMiniBossPhaseLockEnabled) ApplyLionSpEffects(LionMinibossEntityId);
-            else RemoveLionSpEffects(LionMinibossEntityId);
-            SetLionPhaseSpEffectsLockState(LionMinibossEntityId, _isLionMiniBossPhaseLockEnabled,
-                MiniBossPhaseSpEffectRowIds);
-            SetLionTransitionSpEffectsLockState(LionMinibossEntityId, _isLionMiniBossPhaseLockEnabled);
-        }
-    }
-
-    public IReadOnlyList<Act> Acts { get; } = DataLoader.GetEbActs().ToList();
-
-    private Act _selectedAct;
-
-    public Act SelectedAct
-    {
-        get => _selectedAct;
-        set => SetProperty(ref _selectedAct, value);
-    }
-
-    private string _selectedBossStatus;
-
-    public string SelectedBossStatus
-    {
-        get => _selectedBossStatus;
-        set => SetProperty(ref _selectedBossStatus, value);
-    }
-
-    private SolidColorBrush _selectedBossStatusColor = BossStatusDefaultBrush;
-
-    public SolidColorBrush SelectedBossStatusColor
-    {
-        get => _selectedBossStatusColor;
-        set => SetProperty(ref _selectedBossStatusColor, value);
-    }
+    #endregion
 
     #endregion
 
@@ -450,16 +341,13 @@ public class EnemyViewModel : BaseViewModel
     private void OnGameLoaded()
     {
         AreOptionsEnabled = true;
-      //  IsDlcAvailable = _dlcService.IsDlcAvailable;
+        _gladiusStateTimer.Start();
     }
 
     private void OnGameNotLoaded()
     {
         AreOptionsEnabled = false;
- //       SelectedBossStatus = string.Empty;
- //       SelectedBossStatusColor = BossStatusDefaultBrush;
- //       IsLionMainBossPhaseLockEnabled = false;
-  //      IsLionMiniBossPhaseLockEnabled = false;
+        _gladiusStateTimer.Stop();
     }
 
     private void OnGameFirstLoaded()
@@ -470,13 +358,25 @@ public class EnemyViewModel : BaseViewModel
         if (IsNoAttackEnabled) _enemyService.ToggleNoAttack(true);
         if (IsNoMoveEnabled) _enemyService.ToggleNoMove(true);
         if (IsDisableAiEnabled) _enemyService.ToggleDisableAi(true);
-        if (IsRykardNoMegaEnabled) _enemyService.ToggleRykardMega(true);
         if (IsTargetingViewEnabled) _enemyService.ToggleTargetingView(true);
         if (IsDrawReducedTargetViewEnabled && IsTargetingViewEnabled)
             _enemyService.ToggleReducedTargetingView(true);
         if (IsDrawReducedTargetViewEnabled && IsTargetingViewEnabled)
             _enemyService.SetTargetViewMaxDist(ReducedTargetViewDistance);
     }
+
+    private void OnEnmemiesTabActivated()
+    {
+        if (!AreOptionsEnabled) return;
+        UpdateEnemiesTabStatus();
+    }
+
+    private void UpdateEnemiesTabStatus()
+    {
+        RefreshGladiusSplitState();
+        RefreshEverdarkGladiusPhaseState();
+    }
+
 
     private void RegisterHotkeys()
     {
@@ -488,33 +388,16 @@ public class EnemyViewModel : BaseViewModel
         _hotkeyManager.RegisterAction(HotkeyActions.AllDisableAi, () => { IsDisableAiEnabled = !IsDisableAiEnabled; });
         _hotkeyManager.RegisterAction(HotkeyActions.AllTargetingView,
             () => { IsTargetingViewEnabled = !IsTargetingViewEnabled; });
-        _hotkeyManager.RegisterAction(HotkeyActions.ForceEbActSequence, () => SafeExecute(ForceEbActSequence));
-        _hotkeyManager.RegisterAction(HotkeyActions.ReviveSelectedBoss, () => SafeExecute(ReviveBoss));
-        _hotkeyManager.RegisterAction(HotkeyActions.ReviveSelectedBossFirstEncounter,
-            () => SafeExecute(ReviveBossFirstEncounter));
-        _hotkeyManager.RegisterAction(HotkeyActions.ReviveAllBosses, () => SafeExecute(ReviveAllBosses));
-        _hotkeyManager.RegisterAction(HotkeyActions.ReviveAllBossesFirstEncounter,
-            () => SafeExecute(ReviveAllBossesAsFirstEncounter));
-        _hotkeyManager.RegisterAction(HotkeyActions.RestOnRevive,
-            () => { IsRestOnReviveEnabled = IsRestOnReviveEnabled; });
         _hotkeyManager.RegisterAction(HotkeyActions.DrawNavigationRoute,
             () => { IsDrawNavigationRouteEnabled = !IsDrawNavigationRouteEnabled; });
-        _hotkeyManager.RegisterAction(HotkeyActions.RykardNoMega,
-            () => { IsRykardNoMegaEnabled = !IsRykardNoMegaEnabled; });
-        _hotkeyManager.RegisterAction(HotkeyActions.LionMainLightning,
-            () => SafeExecute(ForceLionMainBossLightningPhase));
-        _hotkeyManager.RegisterAction(HotkeyActions.LionMainFrost, () => SafeExecute(ForceLionMainBossFrostPhase));
-        _hotkeyManager.RegisterAction(HotkeyActions.LionMainWind, () => SafeExecute(ForceLionMainBossWindPhase));
-        _hotkeyManager.RegisterAction(HotkeyActions.LionMainLockPhase,
-            () => { IsLionMainBossPhaseLockEnabled = IsLionMainBossPhaseLockEnabled; });
-        _hotkeyManager.RegisterAction(HotkeyActions.LionMiniDeathblight,
-            () => SafeExecute(ForceLionMiniBossDeathblightPhase));
-        _hotkeyManager.RegisterAction(HotkeyActions.LionMiniLightning,
-            () => SafeExecute(ForceLionMiniBossLightningPhase));
-        _hotkeyManager.RegisterAction(HotkeyActions.LionMiniFrost, () => SafeExecute(ForceLionMiniBossFrostPhase));
-        _hotkeyManager.RegisterAction(HotkeyActions.LionMiniWind, () => SafeExecute(ForceLionMiniBossWindPhase));
-        _hotkeyManager.RegisterAction(HotkeyActions.LionMiniLockPhase,
-            () => { IsLionMiniBossPhaseLockEnabled = !IsLionMiniBossPhaseLockEnabled; });
+        _hotkeyManager.RegisterAction(HotkeyActions.LionLightning,
+            () => SafeExecute(ForceLionBossLightningPhase));
+        _hotkeyManager.RegisterAction(HotkeyActions.LionFrost, () => SafeExecute(ForceLionBossFrostPhase));
+        _hotkeyManager.RegisterAction(HotkeyActions.LionWind, () => SafeExecute(ForceLionBossWindPhase));
+        _hotkeyManager.RegisterAction(HotkeyActions.LionLockPhase,
+            () => { IsLionPhaseLockEnabled = !IsLionPhaseLockEnabled; });
+        _hotkeyManager.RegisterAction(HotkeyActions.GladiusTogglePhase, () => SafeExecute(ToggleGladiusPhase));
+        _hotkeyManager.RegisterAction(HotkeyActions.EverdarkTogglePhase, () => SafeExecute(ToggleEverdarkGladiusPhase));
     }
 
     private void SafeExecute(Action action)
@@ -523,14 +406,7 @@ public class EnemyViewModel : BaseViewModel
         action();
     }
 
-    private void ForceEbActSequence()
-    {
-        var now = DateTime.UtcNow;
-        if (now - _ebLastExecuted < EbCooldownDuration) return;
-        _ebLastExecuted = now;
-        int[] acts = [EldenStarsActIdx, SelectedAct.ActIdx];
-        _enemyService.ForceActSequence(acts, EbNpcThinkParamId);
-    }
+    #region Lion stuff
 
     private void ApplyLionSpEffects(uint entityId)
     {
@@ -550,311 +426,237 @@ public class EnemyViewModel : BaseViewModel
         _spEffectService.RemoveSpEffect(chrIns, LionTriplePhaseTransition);
     }
 
-    private void ForceLionMainBossLightningPhase()
+    private void ForceLionBossLightningPhase()
     {
-        
         _emevdService.ExecuteEmevdCommand(
-            Emevd.EmevdCommands.ForcePlaybackAnimation(LionMainBossEntityId, LightningAnimationId));
+            Emevd.EmevdCommands.ForcePlaybackAnimation(LionBossEntityId, LightningAnimationId));
     }
 
-    private void ForceLionMainBossFrostPhase()
+    private void ForceLionBossFrostPhase()
     {
-        
         _emevdService.ExecuteEmevdCommand(
-            Emevd.EmevdCommands.ForcePlaybackAnimation(LionMainBossEntityId, FrostAnimationId));
+            Emevd.EmevdCommands.ForcePlaybackAnimation(LionBossEntityId, FrostAnimationId));
     }
 
-    private void ForceLionMainBossWindPhase()
+    private void ForceLionBossWindPhase()
     {
-        
         _emevdService.ExecuteEmevdCommand(
-            Emevd.EmevdCommands.ForcePlaybackAnimation(LionMainBossEntityId, WindAnimationId));
+            Emevd.EmevdCommands.ForcePlaybackAnimation(LionBossEntityId, WindAnimationId));
     }
 
-    private void ForceLionMiniBossDeathblightPhase()
+    private void ForceLionBossDeathblightPhase()
     {
-        
         _emevdService.ExecuteEmevdCommand(
-            Emevd.EmevdCommands.ForcePlaybackAnimation(LionMinibossEntityId, DeathblightAnimationId));
+            Emevd.EmevdCommands.ForcePlaybackAnimation(LionBossEntityId, DeathblightAnimationId));
     }
 
-    private void ForceLionMiniBossFrostPhase()
+    private bool _isLionPhaseLockEnabled;
+
+    public bool IsLionPhaseLockEnabled
     {
-        
+        get => _isLionPhaseLockEnabled;
+        set
+        {
+            if (!SetProperty(ref _isLionPhaseLockEnabled, value)) return;
+
+            _enemyService.ToggleLionCooldownHook(value, LionBossNpcParamId);
+
+            if (value) ApplyLionSpEffects(LionBossEntityId);
+            else RemoveLionSpEffects(LionBossEntityId);
+
+            SetLionPhaseSpEffectsLockState(
+                LionBossEntityId,
+                value,
+                LionBossPhaseSpEffectRowIds);
+
+            SetLionTransitionSpEffectsLockState(LionBossEntityId, value);
+        }
+    }
+
+    private void SetLionPhaseSpEffectsLockState(
+        uint entityId,
+        bool locked,
+        uint[] spEffectRowIds)
+    {
+        var chrIns = _chrInsService.ChrInsByEntityId(entityId);
+        if (chrIns == 0) return;
+
+        var duration = locked ? LockedSpEffectDuration : SpEffectDuration;
+
+        foreach (var rowId in spEffectRowIds)
+        {
+            if (!WriteSpEffectDuration(rowId, duration)) continue;
+
+            if (_spEffectService.HasSpEffect(chrIns, rowId))
+                _spEffectService.ApplySpEffect(chrIns, rowId);
+        }
+    }
+
+    private void SetLionTransitionSpEffectsLockState(uint entityId, bool locked)
+    {
+        if (locked) return;
+
+        var chrIns = _chrInsService.ChrInsByEntityId(entityId);
+        if (chrIns == 0) return;
+
+        if (WriteSpEffectDuration(LionPhaseTransition, LionPhaseTransitionDuration))
+            _spEffectService.ApplySpEffect(chrIns, LionPhaseTransition);
+
+        if (WriteSpEffectDuration(LionTriplePhaseTransition, LionTripleTransitionDuration))
+            _spEffectService.ApplySpEffect(chrIns, LionTriplePhaseTransition);
+    }
+
+    #endregion
+
+    #region Gladius stuff
+
+    // Check if either variants of Gladius did in fact split to update UI accordingly
+    private bool? ConfirmGladiusSplit(Gladius boss)
+    {
+        var chrIns = _chrInsService.ChrInsByEntityId(boss.MainEntityId);
+        if (chrIns == 0) return null;
+
+        var split = _spEffectService.HasSpEffect(chrIns, boss.SplitSpEffectRowId);
+        var converged = _spEffectService.HasSpEffect(chrIns, boss.ConvergedSpEffectRowId);
+
+        if (split == converged) return null;
+        return split;
+    }
+
+    private void ForcePhase(Gladius boss, bool split)
+    {
         _emevdService.ExecuteEmevdCommand(
-            Emevd.EmevdCommands.ForcePlaybackAnimation(LionMinibossEntityId, FrostAnimationId));
+            Emevd.EmevdCommands.ForcePlaybackAnimation(boss.MainEntityId,
+                split ? boss.SplitAnimationId : boss.ConvergeAnimationId));
     }
 
-    private void ForceLionMiniBossWindPhase()
+    private void SetPhaseLock(Gladius boss, bool locked)
     {
-        
-        _emevdService.ExecuteEmevdCommand(
-            Emevd.EmevdCommands.ForcePlaybackAnimation(LionMinibossEntityId, WindAnimationId));
-    }
+        WriteSpEffectDuration(boss.SplitSpEffectRowId,
+            locked ? LockedSpEffectDuration : boss.SplitSpEffectDuration);
 
-    private void ForceLionMiniBossLightningPhase()
-    {
-        
-        _emevdService.ExecuteEmevdCommand(
-            Emevd.EmevdCommands.ForcePlaybackAnimation(LionMinibossEntityId, LightningAnimationId));
-    }
+        WriteSpEffectDuration(boss.ConvergedSpEffectRowId,
+            locked ? LockedSpEffectDuration : boss.ConvergedSpEffectDuration);
 
-    private void ReviveBoss()
-    {
-        var bossRevive = BossRevives.SelectedItem;
-
-        if (!CheckDtsValidity(bossRevive)) return; // Cancel early if DTS is picked in ashen capital
-
-        SetBossFlags(bossRevive, isFirstEncounter: false);
-        var playerBlockId = _playerService.GetBlockId();
-        if (playerBlockId != bossRevive.BlockId &&
-            (bossRevive.BossBlockIds == null || !bossRevive.BossBlockIds.Contains(playerBlockId)))
-            return;
-
-        if (bossRevive.ShouldSetNight) _shouldSetNight = true;
-
-        _ = Task.Run(() =>
+        foreach (var chrIns in GetLoadedChrInses(boss.EntityIds))
         {
-            _travelService.WarpToBlockId(bossRevive.Position);
-            if (IsRestOnReviveEnabled)
-            {
-                _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.Rest);
-                
-            }
-        });
-    }
+            if (_spEffectService.HasSpEffect(chrIns, boss.SplitSpEffectRowId))
+                _spEffectService.ApplySpEffect(chrIns, boss.SplitSpEffectRowId);
 
-    private void ReviveBossFirstEncounter()
-    {
-        var bossRevive = BossRevives.SelectedItem;
-
-        if (!CheckDtsValidity(bossRevive)) return; // Cancel early if DTS is picked in ashen capital
-
-        SetBossFlags(bossRevive, isFirstEncounter: true);
-        var playerBlockId = _playerService.GetBlockId();
-        if (playerBlockId != bossRevive.BlockId &&
-            (bossRevive.BossBlockIds == null || !bossRevive.BossBlockIds.Contains(playerBlockId)))
-            return;
-
-        if (bossRevive.ShouldSetNight) _shouldSetNight = true;
-
-        _ = Task.Run(() =>
-        {
-            _travelService.WarpToBlockId(bossRevive.PositionFirstEncounter);
-            if (IsRestOnReviveEnabled)
-            {
-                _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.Rest);
-                
-            }
-        });
-    }
-
-    private void ReviveAllBosses()
-    {
-        HandleReviveAllWarp(useFirstEncounter: false);
-    }
-
-    private void ReviveAllBossesAsFirstEncounter()
-    {
-        HandleReviveAllWarp(useFirstEncounter: true);
-    }
-
-    // Calculate what boss is closest to warp to
-    private float CalculateDistance(Vector3 pos1, Vector3 pos2)
-    {
-        return Vector3.Distance(pos1, pos2);
-    }
-
-    private void HandleReviveAllWarp(bool useFirstEncounter)
-    {
-        // Find nearest bosses to warp to
-        var playerBlockId = _playerService.GetBlockId();
-        var bossesInBlock = new List<BossRevive>();
-        foreach (var bossRevive in BossRevives.AllItems)
-        {
-            SetBossFlags(bossRevive, useFirstEncounter);
-            if (bossRevive.BlockId == playerBlockId ||
-                (bossRevive.BossBlockIds != null && bossRevive.BossBlockIds.Contains(playerBlockId)))
-            {
-                bossesInBlock.Add(bossRevive);
-            }
-        }
-
-        if (!bossesInBlock.Any())
-        {
-            _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.ReloadArea);
-            if (IsRestOnReviveEnabled)
-            {
-                _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.Rest);
-                
-            }
-            return;
-        }
-
-        // Check Map Coords to decide who is the closest boss
-        var mapLocation = _playerService.GetMapLocation();
-        var playerMapPos = mapLocation.MapCoords;
-        var bossDistances = bossesInBlock
-            .Select(b => new
-            {
-                Boss = b,
-                Distance = CalculateDistance(playerMapPos,
-                    useFirstEncounter ? b.PositionFirstEncounter.Coords : b.Position.Coords)
-            })
-            .OrderBy(bd => bd.Distance)
-            .ToList();
-
-        var closestBoss = bossDistances.First();
-        BossRevive selectedBoss;
-        // Create a list if multiple bosses are within similar distance to the player (10 units)
-        var nearbyBosses = bossDistances
-            .Where(bd => Math.Abs(bd.Distance - closestBoss.Distance) <= 10)
-            .ToList();
-
-        if (nearbyBosses.Count > 1)
-        {
-            selectedBoss = ShowBossSelectionDialog(nearbyBosses.Select(bd => bd.Boss).ToList());
-            if (selectedBoss == null)
-            {
-                // If user cancels
-                _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.ReloadArea);
-                if (IsRestOnReviveEnabled)
-                {
-                    _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.Rest);
-                    
-                }
-                return;
-            }
-        }
-        else
-        {
-            // Message Box to warn the player
-            var result = MsgBox.ShowYesNo(
-                "Player is inside or close to a boss room. Would you like to warp?",
-                "Warp Confirmation");
-            if (!result)
-            {
-                _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.ReloadArea);
-                if (IsRestOnReviveEnabled)
-                {
-                    _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.Rest);
-                    
-                }
-                return;
-            }
-
-            selectedBoss = closestBoss.Boss;
-        }
-
-        // Switch to night if closest boss needs it
-        if (selectedBoss.ShouldSetNight)
-            _shouldSetNight = true;
-
-        var targetPosition = useFirstEncounter
-            ? selectedBoss.PositionFirstEncounter
-            : selectedBoss.Position;
-        _ = Task.Run(() =>
-        {
-            _travelService.WarpToBlockId(targetPosition);
-            if (IsRestOnReviveEnabled)
-            {
-                _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.Rest);
-                
-            }
-        });
-    }
-
-    // Check if player is in Ashen Capital to show "cannot revive"
-    private bool CheckDtsValidity(BossRevive bossRevive)
-    {
-        var isInAshenCapital = _eventService.GetEvent(900); // Check if Maliketh is dead and player is in Ashen Capital
-        if (!isInAshenCapital)
-        {
-            return true;
-        }
-
-        if (bossRevive.BossName == null ||
-            bossRevive.BossName.IndexOf("Draconic Tree Sentinel", StringComparison.OrdinalIgnoreCase) < 0)
-        {
-            return true;
-        }
-
-        MsgBox.Show(
-            "EventID 900: Player is in 'Leyndell, Ashen Capital'.\nDraconic Tree Sentinel can only be fought in 'Leyndell, Royal Capital', reviving may not work as expected.",
-            "Boss Revive Warning");
-
-        return true;
-    }
-
-    private BossRevive ShowBossSelectionDialog(List<BossRevive> bosses)
-    {
-        var dialog = new BossSelectionWindow(bosses);
-        return dialog.ShowDialog() == true ? dialog.SelectedBoss : null;
-    }
-
-    private bool _isRestOnReviveEnabled;
-
-    public bool IsRestOnReviveEnabled
-    {
-        get => _isRestOnReviveEnabled;
-        set => SetProperty(ref _isRestOnReviveEnabled, value);
-    }
-
-    private void SetBossFlags(BossRevive bossRevive, bool isFirstEncounter)
-    {
-        if (bossRevive.IsDlc && !IsDlcAvailable) return;
-        if (!bossRevive.IsInitializeDeadSet) SetInitializeDead(bossRevive.NpcParamIds);
-
-        if (isFirstEncounter)
-        {
-            foreach (var flag in bossRevive.FirstEncounterFlags)
-                _eventService.SetEvent(flag.EventId, flag.SetValue);
-        }
-
-        foreach (var flag in bossRevive.BossFlags)
-            _eventService.SetEvent(flag.EventId, flag.SetValue);
-    }
-
-    private string GetBossStatus(BossRevive bossRevive)
-    {
-        if (bossRevive?.BossFlags == null || bossRevive.BossFlags.Count == 0)
-            return string.Empty;
-
-        var firstBossFlagDead = _eventService.GetEvent(bossRevive.BossFlags[0].EventId);
-
-        if (firstBossFlagDead)
-            return BossStatusDead;
-
-        bool hasFirstEncounterFlags = bossRevive.FirstEncounterFlags != null &&
-                                      bossRevive.FirstEncounterFlags.Count > 0;
-
-        if (hasFirstEncounterFlags)
-        {
-            var allFirstEncounterFlagsTrue = bossRevive.FirstEncounterFlags
-                .All(f => _eventService.GetEvent(f.EventId));
-
-            return allFirstEncounterFlagsTrue ? BossStatusAlive : BossStatusFirstEncounter;
-        }
-
-        return BossStatusAlive;
-    }
-
-    private SolidColorBrush GetBossStatusColor(string status) => status switch
-    {
-        BossStatusDead => BossStatusDeadBrush,
-        BossStatusAlive => BossStatusAliveBrush,
-        BossStatusFirstEncounter => BossStatusAliveBrush,
-        _ => BossStatusDefaultBrush
-    };
-
-    private void SetInitializeDead(List<uint> npcParamIds)
-    {
-        foreach (var npcParamId in npcParamIds)
-        {
-            var paramRow = _paramService.GetParamRow(NpcParamTableIndex, NpcParamSlotIndex, npcParamId);
-            _paramService.SetBit(paramRow, InitializeDead.Offset, InitializeDead.Bit, true);
+            if (_spEffectService.HasSpEffect(chrIns, boss.ConvergedSpEffectRowId))
+                _spEffectService.ApplySpEffect(chrIns, boss.ConvergedSpEffectRowId);
         }
     }
+
+    // Clear effects from the other phase if phase is locked and user decides you know what I wanna swap to something else
+    private void ClearOppositePhase(Gladius boss, bool split)
+    {
+        var keepRow = split ? boss.SplitSpEffectRowId : boss.ConvergedSpEffectRowId;
+        var dropRow = split ? boss.ConvergedSpEffectRowId : boss.SplitSpEffectRowId;
+
+        foreach (var chrIns in GetLoadedChrInses(boss.EntityIds))
+        {
+            if (_spEffectService.HasSpEffect(chrIns, keepRow) &&
+                _spEffectService.HasSpEffect(chrIns, dropRow))
+                _spEffectService.RemoveSpEffect(chrIns, dropRow);
+        }
+    }
+
+    private void RefreshGladiusState()
+    {
+        if (_isGladiusPhaseLockEnabled)
+            ClearOppositePhase(GladiusPhases, split: _isGladiusSplit);
+
+        if (_isEverdarkGladiusPhaseLockEnabled)
+            ClearOppositePhase(EverdarkGladiusPhases, split: !_isEverdarkGladiusConverged);
+
+        RefreshGladiusSplitState();
+        RefreshEverdarkGladiusPhaseState();
+    }
+
+    private bool _isGladiusSplit;
+
+    public bool IsGladiusSplit
+    {
+        get => _isGladiusSplit;
+        set
+        {
+            if (!SetProperty(ref _isGladiusSplit, value)) return;
+            ForcePhase(GladiusPhases, split: value);
+        }
+    }
+
+    private void RefreshGladiusSplitState()
+    {
+        if (ConfirmGladiusSplit(GladiusPhases) is not { } split || split == _isGladiusSplit) return;
+
+        _isGladiusSplit = split;
+        OnPropertyChanged(nameof(IsGladiusSplit));
+    }
+
+    // hotkey toggle
+    private void ToggleGladiusPhase()
+    {
+        RefreshGladiusSplitState();
+        IsGladiusSplit = !IsGladiusSplit;
+    }
+
+    private bool _isGladiusPhaseLockEnabled;
+
+    public bool IsGladiusPhaseLockEnabled
+    {
+        get => _isGladiusPhaseLockEnabled;
+        set
+        {
+            if (!SetProperty(ref _isGladiusPhaseLockEnabled, value)) return;
+            SetPhaseLock(GladiusPhases, value);
+        }
+    }
+
+    // Cooler gladius goes here
+
+    private bool _isEverdarkGladiusConverged;
+
+    public bool IsEverdarkGladiusConverged
+    {
+        get => _isEverdarkGladiusConverged;
+        set
+        {
+            if (!SetProperty(ref _isEverdarkGladiusConverged, value)) return;
+            ForcePhase(EverdarkGladiusPhases, split: !value);
+        }
+    }
+
+    private void RefreshEverdarkGladiusPhaseState()
+    {
+        if (ConfirmGladiusSplit(EverdarkGladiusPhases) is not { } split) return;
+
+        var converged = !split;
+        if (converged == _isEverdarkGladiusConverged) return;
+
+        _isEverdarkGladiusConverged = converged;
+        OnPropertyChanged(nameof(IsEverdarkGladiusConverged));
+    }
+
+    private void ToggleEverdarkGladiusPhase()
+    {
+        RefreshEverdarkGladiusPhaseState();
+        IsEverdarkGladiusConverged = !IsEverdarkGladiusConverged;
+    }
+
+    private bool _isEverdarkGladiusPhaseLockEnabled;
+
+    public bool IsEverdarkGladiusPhaseLockEnabled
+    {
+        get => _isEverdarkGladiusPhaseLockEnabled;
+        set
+        {
+            if (!SetProperty(ref _isEverdarkGladiusPhaseLockEnabled, value)) return;
+            SetPhaseLock(EverdarkGladiusPhases, value);
+        }
+    }
+
+    #endregion
 
     #endregion
 }

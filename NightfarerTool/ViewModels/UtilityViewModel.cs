@@ -536,16 +536,14 @@ namespace NightfarerTool.ViewModels
 
                 _ = Task.Run(() =>
                 {
-                    var (equipMtrlSetParamTableIndex, equipMtrlSetParamSlotIndex) =
-                        ParamIndices.All["EquipMtrlSetParam"];
-                    var (reinforceParamWeaponTableIndex, reinforceParamWeaponSlotIndex) =
-                        ParamIndices.All["ReinforceParamWeapon"];
+                    const int equipMtrlSetParamTableIndex = (int)Param.EquipMtrlSetParam;
+                    const int reinforceParamWeaponTableIndex = (int)Param.ReinforceParamWeapon;
 
                     var ids = _equipMtrlUpgrades.Select(e => e.Id).ToList();
                     var equipRowSize =
-                        _paramService.GetRowSize(equipMtrlSetParamTableIndex, equipMtrlSetParamSlotIndex);
+                        _paramService.GetRowSize(equipMtrlSetParamTableIndex);
                     var reinforceRowSize =
-                        _paramService.GetRowSize(reinforceParamWeaponTableIndex, reinforceParamWeaponSlotIndex);
+                        _paramService.GetRowSize(reinforceParamWeaponTableIndex);
 
                     if (_isNoUpgradeCostEnabled)
                     {
@@ -556,19 +554,19 @@ namespace NightfarerTool.ViewModels
                         }
 
                         _originalReinforcePriceRate ??= _paramService.ReadFieldFromAllRows(
-                            reinforceParamWeaponTableIndex, reinforceParamWeaponSlotIndex, ReinforcePriceRateOffset,
+                            reinforceParamWeaponTableIndex, ReinforcePriceRateOffset,
                             sizeof(float));
                         _originalBaseChangePriceRate ??= _paramService.ReadFieldFromAllRows(
-                            reinforceParamWeaponTableIndex, reinforceParamWeaponSlotIndex, BaseChangePriceRateOffset,
+                            reinforceParamWeaponTableIndex, BaseChangePriceRateOffset,
                             sizeof(float));
 
-                        _paramService.WriteFieldsToSpecificRows(equipMtrlSetParamTableIndex, equipMtrlSetParamSlotIndex,
+                        _paramService.WriteFieldsToSpecificRows(equipMtrlSetParamTableIndex,
                             ids, MaterialId01Offset, BitConverter.GetBytes(-1), equipRowSize);
-                        _paramService.WriteFieldsToSpecificRows(equipMtrlSetParamTableIndex, equipMtrlSetParamSlotIndex,
+                        _paramService.WriteFieldsToSpecificRows(equipMtrlSetParamTableIndex,
                             ids, ItemNum01Offset, BitConverter.GetBytes(-1), equipRowSize);
-                        _paramService.WriteFieldToAllRows(reinforceParamWeaponTableIndex, reinforceParamWeaponSlotIndex,
+                        _paramService.WriteFieldToAllRows(reinforceParamWeaponTableIndex,
                             ReinforcePriceRateOffset, BitConverter.GetBytes(0f), reinforceRowSize);
-                        _paramService.WriteFieldToAllRows(reinforceParamWeaponTableIndex, reinforceParamWeaponSlotIndex,
+                        _paramService.WriteFieldToAllRows(reinforceParamWeaponTableIndex,
                             BaseChangePriceRateOffset, BitConverter.GetBytes(0f), reinforceRowSize);
                     }
                     else
@@ -584,85 +582,15 @@ namespace NightfarerTool.ViewModels
 
 
                         _paramService.RestoreFieldsToSpecificRows(equipMtrlSetParamTableIndex,
-                            equipMtrlSetParamSlotIndex, materialRestoreIds, MaterialId01Offset, equipRowSize);
+                            materialRestoreIds, MaterialId01Offset, equipRowSize);
                         _paramService.RestoreFieldsToSpecificRows(equipMtrlSetParamTableIndex,
-                            equipMtrlSetParamSlotIndex, itemNumRestoreIds, ItemNum01Offset, equipRowSize);
+                            itemNumRestoreIds, ItemNum01Offset, equipRowSize);
                         _paramService.RestoreFieldToAllRows(reinforceParamWeaponTableIndex,
-                            reinforceParamWeaponSlotIndex, ReinforcePriceRateOffset, _originalReinforcePriceRate,
+                            ReinforcePriceRateOffset, _originalReinforcePriceRate,
                             reinforceRowSize);
                         _paramService.RestoreFieldToAllRows(reinforceParamWeaponTableIndex,
-                            reinforceParamWeaponSlotIndex, BaseChangePriceRateOffset, _originalBaseChangePriceRate,
+                            BaseChangePriceRateOffset, _originalBaseChangePriceRate,
                             reinforceRowSize);
-                    }
-                });
-            }
-        }
-
-        private bool _isAllDiscardableEnabled;
-
-        public bool IsAllDiscardableEnabled
-        {
-            get => _isAllDiscardableEnabled;
-
-            set
-            {
-                if (!SetProperty(ref _isAllDiscardableEnabled, value)) return;
-                _ = Task.Run(() =>
-                {
-                    var (accessoryTable, accessorySlot) = ParamIndices.All["EquipParamAccessory"];
-                    var (gemTable, gemSlot) = ParamIndices.All["EquipParamGem"];
-                    var (goodsTable, goodsSlot) = ParamIndices.All["EquipParamGoods"];
-                    var (protectorTable, protectorSlot) = ParamIndices.All["EquipParamProtector"];
-                    var (weaponTable, weaponSlot) = ParamIndices.All["EquipParamWeapon"];
-
-                    var goodsRowSize = _paramService.GetRowSize(goodsTable, goodsSlot);
-                    var weaponRowSize = _paramService.GetRowSize(weaponTable, weaponSlot);
-                    var protectorRowSize = _paramService.GetRowSize(protectorTable, protectorSlot);
-                    var accessoryRowSize = _paramService.GetRowSize(accessoryTable, accessorySlot);
-                    var gemRowSize = _paramService.GetRowSize(gemTable, gemSlot);
-
-                    if (_isAllDiscardableEnabled)
-                    {
-                        _originalGoodsDiscard ??= _paramService.ReadFieldFromAllRows(goodsTable, goodsSlot,
-                            EquipParamGoodsDiscardOffset, sizeof(byte));
-                        _originalWeaponDiscard ??= _paramService.ReadFieldFromAllRows(weaponTable, weaponSlot,
-                            EquipParamWeaponDiscardOffset, sizeof(byte));
-                        _originalProtectorDiscard ??= _paramService.ReadFieldFromAllRows(protectorTable, protectorSlot,
-                            EquipParamProtectorDiscardOffset, sizeof(byte));
-                        _originalAccessoryDiscard ??= _paramService.ReadFieldFromAllRows(accessoryTable, accessorySlot,
-                            EquipParamAccessoryDiscardOffset, sizeof(byte));
-                        _originalGemDiscard ??= _paramService.ReadFieldFromAllRows(gemTable, gemSlot,
-                            EquipParamGemDiscardOffset, sizeof(byte));
-
-                        _paramService.WriteFieldBitToAllRows(goodsTable, goodsSlot,
-                            EquipParamGoodsDiscardOffset, SetBitInAll(_originalGoodsDiscard, 0x8, true),
-                            goodsRowSize);
-                        _paramService.WriteFieldBitToAllRows(weaponTable, weaponSlot,
-                            EquipParamWeaponDiscardOffset, SetBitInAll(_originalWeaponDiscard, 0x2, true),
-                            weaponRowSize);
-                        _paramService.WriteFieldBitToAllRows(protectorTable, protectorSlot,
-                            EquipParamProtectorDiscardOffset, SetBitInAll(_originalProtectorDiscard, 0x1, true),
-                            protectorRowSize);
-                        _paramService.WriteFieldBitToAllRows(accessoryTable, accessorySlot,
-                            EquipParamAccessoryDiscardOffset, SetBitInAll(_originalAccessoryDiscard, 0x8, true),
-                            accessoryRowSize);
-                        _paramService.WriteFieldBitToAllRows(gemTable, gemSlot,
-                            EquipParamGemDiscardOffset,
-                            SetBitInAll(_originalGemDiscard, 0x1, true), gemRowSize);
-                    }
-                    else
-                    {
-                        _paramService.RestoreFieldBitToAllRows(goodsTable, goodsSlot,
-                            EquipParamGoodsDiscardOffset, _originalGoodsDiscard, goodsRowSize);
-                        _paramService.RestoreFieldBitToAllRows(weaponTable, weaponSlot,
-                            EquipParamWeaponDiscardOffset, _originalWeaponDiscard, weaponRowSize);
-                        _paramService.RestoreFieldBitToAllRows(protectorTable, protectorSlot,
-                            EquipParamProtectorDiscardOffset, _originalProtectorDiscard, protectorRowSize);
-                        _paramService.RestoreFieldBitToAllRows(accessoryTable, accessorySlot,
-                            EquipParamAccessoryDiscardOffset, _originalAccessoryDiscard, accessoryRowSize);
-                        _paramService.RestoreFieldBitToAllRows(gemTable, gemSlot,
-                            EquipParamGemDiscardOffset,
-                            _originalGemDiscard, gemRowSize);
                     }
                 });
             }
@@ -686,7 +614,7 @@ namespace NightfarerTool.ViewModels
         private void OnGameLoaded()
         {
             AreOptionsEnabled = true;
-                    GameSpeed = _utilityService.GetSpeed();
+            GameSpeed = _utilityService.GetSpeed();
             Fps = _utilityService.GetFps();
             //      {
             //          var playerIns = _playerService.GetPlayerIns();
@@ -699,12 +627,12 @@ namespace NightfarerTool.ViewModels
             if (IsDrawHitboxEnabled) _utilityService.ToggleDrawHitbox(true);
             if (IsDrawPoiseBarsEnabled)
             {
-                         _utilityService.PatchDebugFont();
+                _utilityService.PatchDebugFont();
                 _utilityService.ToggleDrawPoiseBars(true);
             }
 
             {
-                        _utilityService.PatchDebugFont();
+                _utilityService.PatchDebugFont();
             }
 
             if (IsHideCharactersEnabled) _utilityService.ToggleHideChr(true);
@@ -719,7 +647,7 @@ namespace NightfarerTool.ViewModels
         private void OnGameNotLoaded()
         {
             AreOptionsEnabled = false;
- //           IsFreeCamEnabled = false;
+            //           IsFreeCamEnabled = false;
             if (IsDrawLowHitEnabled)
             {
                 _utilityService.ToggleDrawLowHit(false);
@@ -832,8 +760,6 @@ namespace NightfarerTool.ViewModels
             _hotkeyManager.RegisterAction(HotkeyActions.Set240Fps, () => SafeExecute(() => Fps = 240));
             _hotkeyManager.RegisterAction(HotkeyActions.NoUpgradeCost,
                 () => SafeExecute(() => { IsNoUpgradeCostEnabled = !IsNoUpgradeCostEnabled; }));
-            _hotkeyManager.RegisterAction(HotkeyActions.AllDiscardable,
-                () => SafeExecute(() => { IsAllDiscardableEnabled = !IsAllDiscardableEnabled; }));
 
 
             _hotkeyManager.RegisterAction(HotkeyActions.HideMap, () => _isHideMapEnabled = !IsHideMapEnabled);

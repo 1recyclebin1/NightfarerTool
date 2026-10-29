@@ -111,7 +111,7 @@ namespace NightfarerTool.Services
                 ]);
                 memoryService.WriteBytes(code, bytes);
                 hookManager.InstallHook(code, hookLoc,
-                    [0x48, 0x8B, 0x41, 0x08, 0x83, 0x48, 0x2C, 0x08]);
+                    [0x48, 0x8B, 0x41, 0x08, 0x83, 0x48, 0x30, 0x08]);
             }
             else
             {
@@ -167,13 +167,13 @@ namespace NightfarerTool.Services
         public int GetNpcChrId() => chrInsService.GetChrId(GetTargetChrIns());
         public uint GetNpcParamId() => chrInsService.GetNpcParamId(GetTargetChrIns());
 
-        public void ToggleNoHeal(bool isNoHealEnabled)
+        public void ToggleLockHp(bool isLockHpEnabled)
         {
-            var code = CodeCaveOffsets.Base + CodeCaveOffsets.NoHeal;
-            if (isNoHealEnabled)
+            var code = CodeCaveOffsets.Base + CodeCaveOffsets.EntityLockHp;
+            if (isLockHpEnabled)
             {
-                var hook = Offsets.Hooks.NoHeal;
-                var codeBytes = AsmLoader.GetAsmBytes(AsmScript.NoHeal);
+                var hook = Offsets.Hooks.EntityLockHp;
+                var codeBytes = AsmLoader.GetAsmBytes(AsmScript.EntityLockHp);
                 var target = CodeCaveOffsets.Base + CodeCaveOffsets.TargetPtr;
                 AsmHelper.WriteRelativeOffsets(codeBytes, [
                     (code + 5, target, 7, 5 + 3),
@@ -181,7 +181,7 @@ namespace NightfarerTool.Services
                 ]);
                 memoryService.WriteBytes(code, codeBytes);
                 hookManager.InstallHook(code, hook, new byte[]
-                    { 0x89, 0x81, 0x38, 0x01, 0x00, 0x00 });
+                    { 0x89, 0x81, 0x40, 0x01, 0x00, 0x00 });
             }
             else
             {

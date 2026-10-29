@@ -191,9 +191,8 @@ namespace NightfarerTool.Services
                 (byte)((targetPosition.BlockId >> 8) & 0xFF)
             };
 
-            (int tableIndex, int slotIndex) = ParamIndices.All["WorldMapLegacyConvParam"];
             var row = paramService.GetParamRowByMatchingBytes(
-                tableIndex, slotIndex, src, 0x4);
+                (int)Param.WorldMapLegacyConvParam, src, 0x4);
 
 
             var block = new MemoryBlock(memoryService.ReadBytes(row, 0x24));
@@ -339,16 +338,7 @@ namespace NightfarerTool.Services
         {
             chrInsService.ToggleNoDamage(GetPlayerIns(), isNoDamageEnabled);
         }
-
-        public void ToggleInfiniteStamina(bool isInfiniteStaminaEnabled)
-        {
-            chrInsService.ToggleInfiniteStamina(GetPlayerIns(), isInfiniteStaminaEnabled);
-        }
-
-        public void ToggleInfiniteFp(bool isInfiniteFpEnabled)
-        {
-            chrInsService.ToggleInfiniteFp(GetPlayerIns(), isInfiniteFpEnabled);
-        }
+        
 
         public void ToggleNoHit(bool isNoHitEnabled)
         {
@@ -378,7 +368,7 @@ namespace NightfarerTool.Services
             ]);
 
             memoryService.WriteBytes(code, bytes);
-            hookManager.InstallHook(code, Offsets.Hooks.PlayerLockHp, [0x48, 0x89, 0x5C, 0x24, 0x18]);
+            hookManager.InstallHook(code, Offsets.Hooks.PlayerLockHp, [0x48, 0x89, 0x5C, 0x24, 0x08]);
         }
 
         public void ToggleNoRuneGain(bool isNoRuneGainEnabled) =>

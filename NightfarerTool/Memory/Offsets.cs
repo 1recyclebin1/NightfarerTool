@@ -61,11 +61,13 @@ namespace NightfarerTool.Memory
 
             public static int ChrInsByUpdatePrioBegin => Version switch
             {
+                Version1_3_3 => 0x17b98,
                 _ => 0
             };
 
             public static int ChrInsByUpdatePrioEnd => Version switch
             {
+                Version1_3_3 => 0x17BA0,
                 _ => 0
             };
 
@@ -122,6 +124,7 @@ namespace NightfarerTool.Memory
 
             public static int EntityId => Version switch
             {
+                Version1_3_3 => 0x214, // possibly wrong?
                 _ => 0,
             };
 
@@ -148,6 +151,7 @@ namespace NightfarerTool.Memory
 
             public static int Flags => Version switch
             {
+                Version1_3_3 => 0x550,
                 _ => 0,
             };
 
@@ -188,6 +192,7 @@ namespace NightfarerTool.Memory
             public static readonly int[] ChrPhysicsModule = [Modules, 0x68];
             public static readonly int[] ChrActionRequestModule = [Modules, 0x80];
             public static readonly int[] ChrThrowModule = [Modules, 0x88];
+            public static readonly int[] ChrSkillModule = [Modules, 0x148];
 
             public enum ChrDataOffsets
             {
@@ -215,16 +220,18 @@ namespace NightfarerTool.Memory
             {
                 NoDeath = 1 << 2,
                 NoDamage = 1 << 3,
-                NoStam = 1 << 5,
-                NoFp = 1 << 4,
-                NoGoods = 1 << 7,
-                NoMove = 1 << 5,
-                NoAttack = 1 << 4
             }
 
             public enum ChrTimeActOffsets
             {
-                AnimationId = 0x98,
+                AnimationId = 0x98, 
+                // 0x20, 0x70, 0x98 are all good but they keep showing additive 9 and that breaks the animation reading
+                // 0xF8 is good but it doesn't read swapping hands and updates slower
+            }
+
+            public enum ChrActionRequestOffsets
+            {
+                AnimationId = 0x98, // seems a lot better
             }
 
             public enum ChrResistOffsets
@@ -270,140 +277,162 @@ namespace NightfarerTool.Memory
 
             public static class ChrThrowOffsets
             {
-                public const int CsThrowNode = 0;
-                public const int Crit = 0;
-                public const int Backstab = 0;
+                public const int CsThrowNode = 0x10;
+                public const int Crit = 0x131;
+                public const int Backstab = 0x129;
+            }
+
+            public static class ChrSkillOffsets 
+            {
+                public const float CurrentSkillTimer = 0x24;
+                public const float MaxSkillTimer = 0x2C; // Writeable, 0x28 is not
+                public const float CurrentUltimateTimer = 0x14;
+                public const float MaxUltimateTimer = 0x18; // Writeable
+
             }
 
             public static readonly int[] AiThink = [ChrManipulator, 0xC0];
 
-            public static class AiThinkOffsets
+            public static class AiThinkOffsets // confirm this stuff later
             {
-                public const int NpcThinkParamId = 0;
-                public const int TopGoal = 0;
-                public const int LuaTimersArray = 0;
-                public const int LuaNumbersArray = 0;
-                public const int AnimationRequest = 0;
-                public const int TargetingSystem = 0;
+                public const int NpcThinkParamId = 0x28;
+                public const int TopGoal = 0x60;
+                public const int LuaTimersArray = 0x8c; 
+                public const int LuaNumbersArray = 0x6cc; 
+                public const int AnimationRequest = 0xc428; 
+                public const int TargetingSystem = 0xc480;
+                public const int StringIndextedNumbersArray = 0x7D0; 
 
                 public static int SpEffectObserveComp => Version switch
                 {
+                    Version1_3_3 => 0xDB70, 
                     _ => 0,
                 };
 
                 public static int AiAttackComp => Version switch
                 {
+                    Version1_3_3 => 0xDE90,
                     _ => 0,
                 };
 
                 public static int Interrupts => Version switch
                 {
+                    Version1_3_3 => 0xE9B0,
                     _ => 0,
                 };
 
                 public static int ForceAct => Version switch
                 {
-                    _ => 0xE951,
+                    Version1_3_3 => 0xE951,
+                    _ => 0,
                 };
 
                 public static int LastAct => Version switch
                 {
-                    _ => 0xE952,
+                    Version1_3_3 => 0xE952,
+                    _ => 0,
                 };
 
                 public static class Goal
                 {
-                    public const int ChildGoal = 0;
-                    public const int GoalLife = 0;
-                    public const int SubGoalContainer = 0;
-                    public const int SubGoalCount = 0;
-                    public const int InlineParams = 0;
-                    public const int ExtraParamsBegin = 0;
-                    public const int ExtraParamsEnd = 0;
-                    public const int GoalId = 0;
-                    public const int GoalScript = 0;
-                    public const int TurnTime = 0;
+                    public const int ChildGoal = 0x10;
+                    public const int GoalLife = 0x28;
+                    public const int SubGoalContainer = 0x30;
+                    public const int SubGoalCount = 0x58;
+                    public const int InlineParams = 0x60;
+                    public const int ExtraParamsBegin = 0x88;
+                    public const int ExtraParamsEnd = 0x90;
+                    public const int GoalId = 0xA0;
+                    public const int GoalScript = 0xA8;
+                    public const int TurnTime = 0x150;
                 }
 
                 public static class SubGoalContainerOffsets
                 {
                     // Pointer chain: *(*(*(SubGoalContainer + 0x08))) -> DequeInternal
-                    public const int DequeHandle = 0;
-                    public const int StartIdx = 0;
-                    public const int Count = 0;
+                    public const int DequeHandle = 0x08;
+                    public const int StartIdx = 0x20;
+                    public const int Count = 0x28;
                 }
 
                 // DequeInternal structure (after triple deref)
                 public static class DequeInternalOffsets
                 {
-                    public const int BlockMap = 0;
-                    public const int MapCapacity = 0;
-                    public const int BlockSize = 0;
+                    public const int BlockMap = 0x08;
+                    public const int MapCapacity = 0x10;
+                    public const int BlockSize = 2;
                 }
 
                 public static class GoalScriptOffsets
                 {
-                    public const int GoalName = 0;
-                    public const int GoalNameCapacity = 0;
+                    public const int GoalName = 0x10;
+                    public const int GoalNameCapacity = 0x28;
                 }
 
                 public static class SpEffectObserve
                 {
-                    public const int Head = 0;
+                    public const int Head = 0x10;
                 }
 
                 public static class SpEffectObserveEntry
                 {
-                    public const int Next = 0;
-                    public const int Prev = 0;
-                    public const int Target = 0;
-                    public const int SpEffectId = 0;
+                    public const int Next = 0x0;
+                    public const int Prev = 0x8;
+                    public const int Target = 0x18;
+                    public const int SpEffectId = 0x1C;
                 }
 
                 public static class AttackComp
                 {
-                    public const int CoolTimeCount = 0;
-                    public const int CoolTimeList = 0;
+                    public const int CoolTimeCount = 0x14;
+                    public const int CoolTimeList = 0x18;
                 }
 
                 public static class CoolTimeItem
                 {
                     public const int AnimationId = 0x0;
-                    public const int TimeSinceLastAttack = 0;
-                    public const int Cooldown = 0;
+                    public const int TimeSinceLastAttack = 0x4;
+                    public const int Cooldown = 0x8;
+                }
+                
+                public static class StringIndexedNumberEntry
+                {
+                    public const int Value = 0x0;
+                    public const int StringIndex = 0x4;
+                    public const int Stride = 0x88;
                 }
             }
 
             public enum TargetingSystemOffsets
             {
-                DebugDrawFlags = 0
+                DebugDrawFlags = 0x104
             }
 
             // 1 << 0 Draw current target
-            public static readonly BitFlag BlueTargetView = new(0, 0 << 0);
-            public static readonly BitFlag YellowTargetView = new(0, 0 << 0);
-            public static readonly BitFlag WhiteLineToPlayer = new(0, 0 << 0);
+            public static readonly BitFlag BlueTargetView = new(0x1, 1 << 3);
+            public static readonly BitFlag YellowTargetView = new(0x1, 1 << 4);
+            public static readonly BitFlag WhiteLineToPlayer = new(0x1, 1 << 5);
 
             public static readonly int[] NpcParam = [ChrManipulator, 0xC0, 0x18];
             public static readonly int[] NpcThinkParam = [ChrManipulator, 0xC0, 0x30];
 
             public enum NpcParamOffsets
             {
-                PoisonImmune = 0,
-                RotImmune = 0,
-                DeathBlightImmune = 0,
-                BleedImmune = 0,
-                FrostImmune = 0,
-                SleepImmune = 0,
-                MadnessImmune = 0,
-                StandardAbsorption = 0,
-                SlashAbsorption = 0,
-                StrikeAbsorption = 0,
-                ThrustAbsorption = 0,
-                MagicAbsorption = 0,
-                FireAbsorption = 0,
-                LightningAbsorption = 0,
-                HolyAbsorption = 0,
+                PoisonImmune = 0x64, // seems to be 1:1 with er so lucky me
+                RotImmune = 0x68,
+                DeathBlightImmune = 0x17C,
+                BleedImmune = 0x178,
+                FrostImmune = 0x180,
+                SleepImmune = 0x184,
+                MadnessImmune = 0x188,
+                StandardAbsorption = 0x1A4,
+                SlashAbsorption = 0x1A8,
+                StrikeAbsorption = 0x1AC,
+                ThrustAbsorption = 0x1B0,
+                MagicAbsorption = 0x1B4,
+                FireAbsorption = 0x1B8,
+                LightningAbsorption = 0x1BC,
+                HolyAbsorption = 0x1C0,
             }
         }
 
@@ -594,7 +623,7 @@ namespace NightfarerTool.Memory
                 Music = 0
             }
 
-            public const int Igt = 0; //Uint
+            public const int Igt = 0x8; //Uint
         }
 
         public static class TargetView
@@ -729,9 +758,10 @@ namespace NightfarerTool.Memory
             public static nint NoMapAcquiredPopup;
             public static nint NoGrab;
             public static nint LoadScreenMsgLookup;
-            public static nint NoHeal;
+            public static nint EntityLockHp;
             public static nint PlayerLockHp;
             public static nint DamageApply;
+            public static nint PoiseDamageApply;
             public static nint SpeedyBuff;
         }
 
@@ -821,6 +851,7 @@ namespace NightfarerTool.Memory
 
             TargetView.Base = moduleBase + Version switch // CS Targeting System Base
             {
+                Version1_3_3 => 0x3c0a955,
                 _ => 0
             };
 
@@ -1108,6 +1139,7 @@ namespace NightfarerTool.Memory
 
             Hooks.BlueTargetView = moduleBase + Version switch
             {
+                Version1_3_3 => 0x2f4c9f,
                 _ => 0
             };
 
@@ -1130,6 +1162,7 @@ namespace NightfarerTool.Memory
 
             Hooks.GetForceActIdx = moduleBase + Version switch
             {
+                Version1_3_3 => 0xA35528,
                 _ => 0
             };
 
@@ -1177,22 +1210,33 @@ namespace NightfarerTool.Memory
 
             Hooks.TargetNoStagger = moduleBase + Version switch
             {
+                Version1_3_3 => 0x48E702, 
+                    //0x48e014,
                 _ => 0
             };
 
 
-            Hooks.NoHeal = moduleBase + Version switch
+            Hooks.EntityLockHp = moduleBase + Version switch
             {
+                Version1_3_3 => 0x426B49,
                 _ => 0
             };
 
             Hooks.PlayerLockHp = moduleBase + Version switch
             {
+                Version1_3_3 => 0x426b00,
                 _ => 0
             };
 
             Hooks.DamageApply = moduleBase + Version switch
             {
+                Version1_3_3 => 0x43BFB1,
+                _ => 0
+            };
+            
+            Hooks.PoiseDamageApply = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x48DCAC,
                 _ => 0
             };
 
@@ -1347,7 +1391,7 @@ namespace NightfarerTool.Memory
             PrintOffset("LoadScreenMsgLookup", Hooks.LoadScreenMsgLookup);
             PrintOffset("TargetNoStagger", Hooks.TargetNoStagger);
             PrintOffset("NoMapAcquiredPopup", Hooks.NoMapAcquiredPopup);
-            PrintOffset("NoHeal", Hooks.NoHeal);
+            PrintOffset("EntityLockHp", Hooks.EntityLockHp);
             PrintOffset("PlayerLockHp", Hooks.PlayerLockHp);
             PrintOffset("SpeedyBuff", Hooks.SpeedyBuff);
             PrintOffset("DamageApply", Hooks.DamageApply);

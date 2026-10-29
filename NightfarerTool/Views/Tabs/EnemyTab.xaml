@@ -12,199 +12,255 @@
         <converters:StringToVisibilityConverter x:Key="NullToVisibilityConverter" />
         <converters:BooleanAndConverter x:Key="BooleanAndConverter" />
     </UserControl.Resources>
-            <Grid Margin="10">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
 
-                <Border Grid.Row="0"
-                        BorderThickness="1"
-                        BorderBrush="#333"
-                        CornerRadius="3"
-                        Margin="0,0,0,5">
-                    <StackPanel Margin="10">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
+        <Border Grid.Row="0"
+                BorderThickness="1"
+                BorderBrush="#333"
+                CornerRadius="3"
+                Margin="0,0,0,5">
+            <StackPanel Margin="10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
 
-                            <TextBlock Text="All Enemies"
-                                       Grid.Column="0" />
-                        </Grid>
+                    <TextBlock Text="All Enemies"
+                               Grid.Column="0" />
+                </Grid>
 
-                        <Grid Margin="20,5,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
+                <Grid Margin="20,5,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
 
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
 
 
-                            <CheckBox Content="No Death"
-                                      IsChecked="{Binding IsNoDeathEnabled}"
-                                      Grid.Column="0" Grid.Row="0"
-                                      Margin="0,2" />
+                    <CheckBox Content="No Death"
+                              IsChecked="{Binding IsNoDeathEnabled}"
+                              Grid.Column="0" Grid.Row="0"
+                              Margin="0,2" />
 
-                            <CheckBox Content="No Damage"
-                                      IsChecked="{Binding IsNoDamageEnabled}"
-                                      Grid.Column="0" Grid.Row="1"
-                                      Margin="0,2" />
+                    <CheckBox Content="No Damage"
+                              IsChecked="{Binding IsNoDamageEnabled}"
+                              Grid.Column="0" Grid.Row="1"
+                              Margin="0,2" />
 
-                            <CheckBox Content="No Hit"
-                                      IsChecked="{Binding IsNoHitEnabled}"
-                                      Grid.Column="0" Grid.Row="2"
-                                      Margin="0,2" />
+                    <CheckBox Content="No Hit"
+                              IsChecked="{Binding IsNoHitEnabled}"
+                              Grid.Column="0" Grid.Row="2"
+                              Margin="0,2" />
 
-                            <CheckBox Content="No Attack"
-                                      IsChecked="{Binding IsNoAttackEnabled}"
-                                      Grid.Column="0" Grid.Row="3"
-                                      Margin="0,2" />
+                    <CheckBox Content="No Attack"
+                              IsChecked="{Binding IsNoAttackEnabled}"
+                              Grid.Column="0" Grid.Row="3"
+                              Margin="0,2" />
 
-                            <CheckBox Content="No Move"
-                                      IsChecked="{Binding IsNoMoveEnabled}"
-                                      Grid.Column="1" Grid.Row="0"
-                                      Margin="0,2" />
+                    <CheckBox Content="No Move"
+                              IsChecked="{Binding IsNoMoveEnabled}"
+                              Grid.Column="1" Grid.Row="0"
+                              Margin="0,2" />
 
-                            <CheckBox Content="Disable AI"
-                                      IsChecked="{Binding IsDisableAiEnabled}"
-                                      Grid.Column="1" Grid.Row="1"
-                                      Margin="0,2" />
+                    <CheckBox Content="Disable AI"
+                              IsChecked="{Binding IsDisableAiEnabled}"
+                              Grid.Column="1" Grid.Row="1"
+                              Margin="0,2" />
 
-                            <CheckBox Content="Targeting View"
-                                      IsChecked="{Binding IsTargetingViewEnabled}"
-                                      Grid.Column="1" Grid.Row="2"
-                                      Margin="0,2" />
+                    <CheckBox Content="Targeting View"
+                              IsChecked="{Binding IsTargetingViewEnabled}"
+                              Grid.Column="1" Grid.Row="2"
+                              Margin="0,2" />
 
-                            <CheckBox Content="Reduced Targeting View"
-                                      IsChecked="{Binding IsDrawReducedTargetViewEnabled}"
-                                      IsEnabled="{Binding IsTargetingViewEnabled}"
-                                      Grid.Column="1" Grid.Row="3" Margin="10,2,0,2" />
+                    <CheckBox Content="Reduced Targeting View"
+                              IsChecked="{Binding IsDrawReducedTargetViewEnabled}"
+                              IsEnabled="{Binding IsTargetingViewEnabled}"
+                              Grid.Column="1" Grid.Row="3" Margin="10,2,0,2" />
 
-                            <StackPanel Orientation="Horizontal" Grid.Column="1" Grid.Row="4" Margin="10,2,0,2">
-                                <Slider Name="DistanceSlider"
-                                        Minimum="50"
-                                        Maximum="150"
-                                        Value="{Binding ReducedTargetViewDistance}"
-                                        Width="100"
-                                        TickFrequency="10"
-                                        IsSnapToTickEnabled="True"
-                                        IsEnabled="{Binding IsDrawReducedTargetViewEnabled}"
-                                        Margin="10,0,5,0">
-                                </Slider>
-                                <TextBlock
-                                    Text="{Binding ElementName=DistanceSlider, Path=Value, StringFormat='{}{0}'}"
-                                    VerticalAlignment="Center"
-                                    Margin="5,0,5,0" />
+                    <StackPanel Orientation="Horizontal" Grid.Column="1" Grid.Row="4" Margin="10,2,0,2">
+                        <Slider Name="DistanceSlider"
+                                Minimum="50"
+                                Maximum="150"
+                                Value="{Binding ReducedTargetViewDistance}"
+                                Width="100"
+                                TickFrequency="10"
+                                IsSnapToTickEnabled="True"
+                                IsEnabled="{Binding IsDrawReducedTargetViewEnabled}"
+                                Margin="10,0,5,0">
+                        </Slider>
+                        <TextBlock
+                            Text="{Binding ElementName=DistanceSlider, Path=Value, StringFormat='{}{0}'}"
+                            VerticalAlignment="Center"
+                            Margin="5,0,5,0" />
 
-                                <Border Background="#3498db"
-                                        CornerRadius="10"
-                                        Width="12"
-                                        Height="12"
-                                        Margin="5,0,0,0"
-                                        VerticalAlignment="Center"
-                                        ToolTip="Filters out target views that are not within a certain&#x0A;distance from the player to improve performance"
-                                        ToolTipService.InitialShowDelay="100">
-                                    <TextBlock Text="i"
-                                               Foreground="White"
-                                               HorizontalAlignment="Center"
-                                               VerticalAlignment="Center"
-                                               FontWeight="Bold"
-                                               FontSize="10" />
-                                </Border>
-                            </StackPanel>
-                            <CheckBox Content="Draw Navigation Route"
-                                      IsChecked="{Binding IsDrawNavigationRouteEnabled}"
-                                      Grid.Column="2" Grid.Row="0"
-                                      Margin="0,2" />
-                            <CheckBox Content="Deload All"
-                                      IsChecked="{Binding IsDeloadAllEnabled}"
-                                      Grid.Column="2" Grid.Row="1"
-                                      Margin="0,2" />
-                        </Grid>
+                        <Border Background="#3498db"
+                                CornerRadius="10"
+                                Width="12"
+                                Height="12"
+                                Margin="5,0,0,0"
+                                VerticalAlignment="Center"
+                                ToolTip="Filters out target views that are not within a certain&#x0A;distance from the player to improve performance"
+                                ToolTipService.InitialShowDelay="100">
+                            <TextBlock Text="i"
+                                       Foreground="White"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       FontWeight="Bold"
+                                       FontSize="10" />
+                        </Border>
                     </StackPanel>
-                </Border>
-                
+                    <CheckBox Content="Draw Navigation Route"
+                              IsChecked="{Binding IsDrawNavigationRouteEnabled}"
+                              Grid.Column="2" Grid.Row="0"
+                              Margin="0,2" />
+                    <CheckBox Content="Deload All"
+                              IsChecked="{Binding IsDeloadAllEnabled}"
+                              Grid.Column="2" Grid.Row="1"
+                              Margin="0,2" />
+                </Grid>
+            </StackPanel>
+        </Border>
 
-                <Border Grid.Row="1"
-                        BorderThickness="1"
-                        BorderBrush="#333"
-                        CornerRadius="3">
-                    <StackPanel Margin="10">
-                        <TextBlock Text="Divine Beast Dancing Lion"
-                                   Margin="0,0,0,10" />
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Force Phase"></TextBlock>
-                            <Button Content="Deathblight"
-                                    Command="{Binding SetLionMiniBossDeathblightPhaseCommand}"
-                                    Margin="10,0,0,0">
-                                <Button.IsEnabled>
-                                    <MultiBinding Converter="{StaticResource BooleanAndConverter}">
-                                        <Binding Path="AreOptionsEnabled" />
-                                        <Binding Path="IsDlcAvailable" />
-                                    </MultiBinding>
-                                </Button.IsEnabled>
-                            </Button>
-                            <Button Content="Frost"
-                                    Command="{Binding SetLionMiniBossFrostPhaseCommand}"
-                                    Margin="10,0,0,0">
-                                <Button.IsEnabled>
-                                    <MultiBinding Converter="{StaticResource BooleanAndConverter}">
-                                        <Binding Path="AreOptionsEnabled" />
-                                        <Binding Path="IsDlcAvailable" />
-                                    </MultiBinding>
-                                </Button.IsEnabled>
-                            </Button>
-
-                            <Button Content="Wind"
-                                    Command="{Binding SetLionMiniBossWindPhaseCommand}"
-                                    Margin="10,0,0,0">
-                                <Button.IsEnabled>
-                                    <MultiBinding Converter="{StaticResource BooleanAndConverter}">
-                                        <Binding Path="AreOptionsEnabled" />
-                                        <Binding Path="IsDlcAvailable" />
-                                    </MultiBinding>
-                                </Button.IsEnabled>
-                            </Button>
-
-                            <Button Content="Lightning"
-                                    Command="{Binding SetLionMiniBossLightningPhaseCommand}"
-                                    Margin="10,0,0,0">
-                                <Button.IsEnabled>
-                                    <MultiBinding Converter="{StaticResource BooleanAndConverter}">
-                                        <Binding Path="AreOptionsEnabled" />
-                                        <Binding Path="IsDlcAvailable" />
-                                    </MultiBinding>
-                                </Button.IsEnabled>
-                            </Button>
-
-                            <TextBlock Text="Lock Phase"
-                                       Margin="30,0,0,0">
-                            </TextBlock>
-                            <CheckBox
-                                IsChecked="{Binding IsLionMiniBossPhaseLockEnabled}"
-                                Margin="15,0,0,0">
-                                <CheckBox.IsEnabled>
-                                    <MultiBinding Converter="{StaticResource BooleanAndConverter}">
-                                        <Binding Path="AreOptionsEnabled" />
-                                        <Binding Path="IsDlcAvailable" />
-                                    </MultiBinding>
-                                </CheckBox.IsEnabled>
-                            </CheckBox>
-                        </StackPanel>
+        <Border Grid.Row="1"
+                BorderThickness="1"
+                BorderBrush="#333"
+                CornerRadius="3">
+            <StackPanel Margin="10">
+                <TextBlock Text="Gladius, Beast of Night"
+                           Margin="0,0,0,10" />
+                <StackPanel Orientation="Horizontal">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,3" VerticalAlignment="Center">
+                        <ToggleButton Style="{StaticResource GlowToggleButtonStyle}"
+                                      IsChecked="{Binding IsGladiusSplit, Mode=TwoWay}"
+                                      Content="{Binding IsGladiusSplit,
+                                      Converter={StaticResource BoolToTextConverter}, ConverterParameter='Split Phase|Converge Phase'}"
+                                      Width="200" />
                     </StackPanel>
-                </Border>
-            </Grid>
+                    
+
+                    <StackPanel Orientation="Horizontal" Margin="10,0,0,3" VerticalAlignment="Center">
+                        <ToggleButton Style="{StaticResource GlowToggleButtonStyle}"
+                                      IsChecked="{Binding IsGladiusPhaseLockEnabled, Mode=TwoWay}"
+                                      Content="{Binding IsGladiusPhaseLockEnabled,
+                                      Converter={StaticResource BoolToTextConverter}, ConverterParameter='Lock Phase|Unlock Phase'}"
+                                      Width="100" />
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+        
+        <Border Grid.Row="2"
+                BorderThickness="1"
+                BorderBrush="#333"
+                CornerRadius="3">
+            <StackPanel Margin="10">
+                <TextBlock Text="[Everdark] Gladius, Beast of Night"
+                           Margin="0,0,0,10" />
+                <StackPanel Orientation="Horizontal">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,3" VerticalAlignment="Center">
+                        <ToggleButton Style="{StaticResource GlowToggleButtonStyle}"
+                                      IsChecked="{Binding IsEverdarkGladiusConverged, Mode=TwoWay}"
+                                      Content="{Binding IsEverdarkGladiusConverged,
+                                      Converter={StaticResource BoolToTextConverter}, ConverterParameter='Converge Phase|Split Phase'}"
+                                      Width="200" />
+                    </StackPanel>
+                    
+
+                    <StackPanel Orientation="Horizontal" Margin="10,0,0,3" VerticalAlignment="Center">
+                        <ToggleButton Style="{StaticResource GlowToggleButtonStyle}"
+                                      IsChecked="{Binding IsEverdarkGladiusPhaseLockEnabled, Mode=TwoWay}"
+                                      Content="{Binding IsEverdarkGladiusPhaseLockEnabled,
+                                      Converter={StaticResource BoolToTextConverter}, ConverterParameter='Lock Phase|Unlock Phase'}"
+                                      Width="100" />
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+
+        <Border Grid.Row="3"
+                BorderThickness="1"
+                BorderBrush="#333"
+                CornerRadius="3">
+            <StackPanel Margin="10">
+                <TextBlock Text="Divine Beast Dancing Lion"
+                           Margin="0,0,0,10" />
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Force Phase"></TextBlock>
+                    <Button Content="Deathblight"
+                            Command="{Binding SetLionMiniBossDeathblightPhaseCommand}"
+                            Margin="10,0,0,0">
+                        <Button.IsEnabled>
+                            <MultiBinding Converter="{StaticResource BooleanAndConverter}">
+                                <Binding Path="AreOptionsEnabled" />
+                                <Binding Path="IsDlcAvailable" />
+                            </MultiBinding>
+                        </Button.IsEnabled>
+                    </Button>
+                    <Button Content="Frost"
+                            Command="{Binding SetLionMiniBossFrostPhaseCommand}"
+                            Margin="10,0,0,0">
+                        <Button.IsEnabled>
+                            <MultiBinding Converter="{StaticResource BooleanAndConverter}">
+                                <Binding Path="AreOptionsEnabled" />
+                                <Binding Path="IsDlcAvailable" />
+                            </MultiBinding>
+                        </Button.IsEnabled>
+                    </Button>
+
+                    <Button Content="Wind"
+                            Command="{Binding SetLionMiniBossWindPhaseCommand}"
+                            Margin="10,0,0,0">
+                        <Button.IsEnabled>
+                            <MultiBinding Converter="{StaticResource BooleanAndConverter}">
+                                <Binding Path="AreOptionsEnabled" />
+                                <Binding Path="IsDlcAvailable" />
+                            </MultiBinding>
+                        </Button.IsEnabled>
+                    </Button>
+
+                    <Button Content="Lightning"
+                            Command="{Binding SetLionMiniBossLightningPhaseCommand}"
+                            Margin="10,0,0,0">
+                        <Button.IsEnabled>
+                            <MultiBinding Converter="{StaticResource BooleanAndConverter}">
+                                <Binding Path="AreOptionsEnabled" />
+                                <Binding Path="IsDlcAvailable" />
+                            </MultiBinding>
+                        </Button.IsEnabled>
+                    </Button>
+
+                    <TextBlock Text="Lock Phase"
+                               Margin="30,0,0,0">
+                    </TextBlock>
+                    <CheckBox
+                        IsChecked="{Binding IsLionMiniBossPhaseLockEnabled}"
+                        Margin="15,0,0,0">
+                        <CheckBox.IsEnabled>
+                            <MultiBinding Converter="{StaticResource BooleanAndConverter}">
+                                <Binding Path="AreOptionsEnabled" />
+                                <Binding Path="IsDlcAvailable" />
+                            </MultiBinding>
+                        </CheckBox.IsEnabled>
+                    </CheckBox>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
 </UserControl>

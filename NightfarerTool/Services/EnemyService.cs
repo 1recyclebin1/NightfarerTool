@@ -50,18 +50,18 @@ public class EnemyService(IMemoryService memoryService, HookManager hookManager)
             var bytes = BitConverter.GetBytes(Offsets.WorldChrMan.Base);
             var hook = Offsets.Hooks.BlueTargetView;
             
-            AsmHelper.WriteImmediateDwords(codeBytes, new[] { (Offsets.WorldChrMan.PlayerIns, 0x43 + 3) });
+            AsmHelper.WriteImmediateDwords(codeBytes, new[] { (Offsets.WorldChrMan.PlayerIns, 0x4F + 3) });
             
-            Array.Copy(bytes, 0, codeBytes, 0x36 + 2, 8);
+            Array.Copy(bytes, 0, codeBytes, 0x42 + 2, 8);
             AsmHelper.WriteRelativeOffsets(codeBytes, new[]
             {
-                (code + 0x86, maxDist, 8, 0x86 + 4),
-                (code + 0xC4, hook + 0x5, 5, 0xC4 + 1),
-                (code + 0xCA, hook + 0x141, 5, 0xCA + 1),
+                (code + 0x92, maxDist,  8, 0x92 + 4),
+                (code + 0xDB, hook + 0x7,   5, 0xDB + 1),
+                (code + 0xE1, hook + 0x141, 5, 0xE1 + 1),
             });
             memoryService.WriteBytes(code, codeBytes);
             hookManager.InstallHook(code, hook, new byte[]
-                { 0x48, 0x8D, 0x54, 0x24, 0x40 });
+                { 0x48, 0x8D, 0x55, 0xA0, 0x48, 0x8B, 0xCF });
         }
         else
         {

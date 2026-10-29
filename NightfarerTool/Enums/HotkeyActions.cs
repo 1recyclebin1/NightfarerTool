@@ -146,10 +146,10 @@ public enum HotkeyActions
     RestOnRevive,
     DrawNavigationRoute,
     RykardNoMega,
-    LionMainLightning,
-    LionMainFrost,
-    LionMainWind,
-    LionMainLockPhase,
+    LionLightning,
+    LionFrost,
+    LionWind,
+    LionLockPhase,
     LionMiniLightning,
     LionMiniDeathblight,
     LionMiniFrost,
@@ -209,5 +209,7 @@ public enum HotkeyActions
     NoRoll,
     DrawStance,
     DrawBackstab,
-    SpeedBuff
+    SpeedBuff,
+    GladiusTogglePhase,
+    EverdarkTogglePhase,
 }

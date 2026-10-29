@@ -77,9 +77,13 @@ public class ChrInsService(IMemoryService memoryService) : IChrInsService
     public Vector3 GetLocalCoords(nint chrIns) =>
         memoryService.Read<Vector3>(GetChrPhysicsPtr(chrIns) + (int)Offsets.ChrIns.ChrPhysicsOffsets.Coords);
 
-    public void ToggleTargetAi(nint chrIns, bool isDisableTargetAiEnabled) =>
-        memoryService.SetBitValue(GetChrCtrlFlagsPtr(chrIns) + Offsets.ChrIns.DisableAi.Offset, Offsets.ChrIns.DisableAi.Bit,
+    public void ToggleTargetAi(nint chrIns, bool isDisableTargetAiEnabled)
+    {
+        if (chrIns == IntPtr.Zero) return; 
+        memoryService.SetBitValue(GetChrCtrlFlagsPtr(chrIns) + Offsets.ChrIns.DisableAi.Offset,
+            Offsets.ChrIns.DisableAi.Bit,
             isDisableTargetAiEnabled);
+    }
 
     public bool IsAiDisabled(nint chrIns) =>
         memoryService.IsBitSet(GetChrCtrlFlagsPtr(chrIns) + Offsets.ChrIns.DisableAi.Offset, Offsets.ChrIns.DisableAi.Bit);
@@ -220,7 +224,7 @@ public class ChrInsService(IMemoryService memoryService) : IChrInsService
     }
 
     public int GetCurrentAnimation(nint chrIns) =>
-        memoryService.Read<int>(GetChrTimeActPtr(chrIns) + (int)Offsets.ChrIns.ChrTimeActOffsets.AnimationId);
+        memoryService.Read<int>(GetChrActionRequestPtr(chrIns) + (int)Offsets.ChrIns.ChrActionRequestOffsets.AnimationId);
 
     public void SetLocalCoords(nint chrIns, Vector3 pos) =>
         memoryService.Write(GetChrPhysicsPtr(chrIns) + (int)Offsets.ChrIns.ChrPhysicsOffsets.Coords, pos);
@@ -228,12 +232,6 @@ public class ChrInsService(IMemoryService memoryService) : IChrInsService
     public bool IsNoDeathEnabled(nint chrIns) =>
         memoryService.IsBitSet(GetChrDataFlags(chrIns), (int)Offsets.ChrIns.ChrDataBitFlags.NoDeath);
     
-    public bool IsInfiniteStaminaEnabled(nint chrIns) =>
-        memoryService.IsBitSet(GetChrDataFlags(chrIns), (int)Offsets.ChrIns.ChrDataBitFlags.NoStam);
-    
-    public bool IsInfiniteFpEnabled(nint chrIns) =>
-        memoryService.IsBitSet(GetChrDataFlags(chrIns), (int)Offsets.ChrIns.ChrDataBitFlags.NoFp);
-
     public nint ChrInsByHandle(int handle)
     {
         int poolIndex = (handle >> 20) & 0xFF;
@@ -268,12 +266,7 @@ public class ChrInsService(IMemoryService memoryService) : IChrInsService
 
     public void ToggleNoDeath(nint chrIns, bool isEnabled) =>
         memoryService.SetBitValue(GetChrDataFlags(chrIns), (int)Offsets.ChrIns.ChrDataBitFlags.NoDeath, isEnabled);
-
-    public void ToggleInfiniteStamina(nint chrIns, bool isEnabled) =>
-        memoryService.SetBitValue(GetChrDataFlags(chrIns), (int)Offsets.ChrIns.ChrDataBitFlags.NoStam, isEnabled);
     
-    public void ToggleInfiniteFp(nint chrIns, bool isEnabled) =>
-        memoryService.SetBitValue(GetChrDataFlags(chrIns), (int)Offsets.ChrIns.ChrDataBitFlags.NoFp, isEnabled);
     
     public uint GetBlockId(nint chrIns) =>
         memoryService.Read<uint>(chrIns + Offsets.ChrIns.BlockId);
@@ -334,7 +327,9 @@ public class ChrInsService(IMemoryService memoryService) : IChrInsService
         memoryService.FollowPointers(chrIns, Offsets.ChrIns.ChrResistModule, true, false);
 
     private nint GetChrTimeActPtr(nint chrIns) =>
-        memoryService.FollowPointers(chrIns, Offsets.ChrIns.ChrTimeActModule, true, false);
+        memoryService.FollowPointers(chrIns, Offsets.ChrIns.ChrTimeActModule, true, false); // leave this, maybe will be useful in the future
+    private nint GetChrActionRequestPtr(nint chrIns) =>
+    memoryService.FollowPointers(chrIns, Offsets.ChrIns.ChrActionRequestModule, true, false);
 
     private nint GetChrDataFlags(nint chrIns) =>
         memoryService.FollowPointers(chrIns, [..Offsets.ChrIns.ChrDataModule, Offsets.ChrIns.ChrDataFlags], false, false);

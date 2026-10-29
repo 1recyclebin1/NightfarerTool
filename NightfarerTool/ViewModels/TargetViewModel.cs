@@ -680,8 +680,8 @@ namespace NightfarerTool.ViewModels
             set
             {
                 SetProperty(ref _isFreezeHealthEnabled, value);
-                //        _targetService.ToggleTargetNoDamage(_isFreezeHealthEnabled);
-                //        _targetService.ToggleNoHeal(_isFreezeHealthEnabled);
+                        _targetService.ToggleTargetNoDamage(_isFreezeHealthEnabled);
+                        _targetService.ToggleLockHp(_isFreezeHealthEnabled);
             }
         }
 
@@ -896,7 +896,7 @@ namespace NightfarerTool.ViewModels
             ForceAct = 0;
             AreOptionsEnabled = false;
             IsDisableAllExceptTargetEnabled = false;
-            _targetService.ToggleNoHeal(false);
+            _targetService.ToggleLockHp(false);
             _enemyService.UnhookForceAct();
             IsShowAiInfoEnabled = false;
         }
@@ -1098,10 +1098,10 @@ namespace NightfarerTool.ViewModels
                 Console.WriteLine($@"Locked on target chrIns: 0x{(long)chrIns:X} AiThink: 0x{(long)aiThink:X}");
 
 #endif
-           //     IsFreezeAiEnabled = _targetService.IsAiDisabled();
-            //    IsTargetingViewEnabled = _targetService.IsTargetViewEnabled();
-           //     IsNoMoveEnabled = _targetService.IsNoMoveEnabled();
-          //      IsNoAttackEnabled = _targetService.IsNoAttackEnabled();
+                IsFreezeAiEnabled = _targetService.IsAiDisabled();
+                IsTargetingViewEnabled = _targetService.IsTargetViewEnabled();
+                IsNoMoveEnabled = _targetService.IsNoMoveEnabled();
+                IsNoAttackEnabled = _targetService.IsNoAttackEnabled();
 
                 int forceActValue = _targetService.GetForceAct();
                 if (forceActValue != 0)
@@ -1116,22 +1116,17 @@ namespace NightfarerTool.ViewModels
                 }
 
 
-             //   IsFreezeHealthEnabled = _targetService.IsNoDamageEnabled();
-            //    _targetService.ToggleNoHeal(IsFreezeHealthEnabled);
-            if (IsFreezeHealthEnabled)
-            {
-                var hp = _targetService.GetCurrentHp();
-                SetHp(hp);
-            }
+                IsFreezeHealthEnabled = _targetService.IsNoDamageEnabled();
+               _targetService.ToggleLockHp(IsFreezeHealthEnabled);
 
-           //     if (IsShowAiInfoEnabled) UpdateAiWindow(_currentTargetChrIns, chrIns);
-          //      IsDrawCritViewEnabled = _targetService.IsDrawCritViewEnabled();
-          //      IsDrawBackstabViewEnabled = _targetService.IsDrawBackstabViewEnabled();
+                if (IsShowAiInfoEnabled) UpdateAiWindow(_currentTargetChrIns, chrIns);
+                IsDrawCritViewEnabled = _targetService.IsDrawCritViewEnabled();
+                IsDrawBackstabViewEnabled = _targetService.IsDrawBackstabViewEnabled();
 
                 _currentTargetChrIns = chrIns;
                 MaxPoise = _targetService.GetMaxPoise();
 
-          //      UpdateImmunities();
+                UpdateImmunities();
                 UpdateDefenses();
                 RefreshResistancesWindow();
             }

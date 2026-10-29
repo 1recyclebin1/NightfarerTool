@@ -143,7 +143,6 @@
         <Compile Include="Enums\GameVersion.cs" />
         <Compile Include="Enums\HotkeyActions.cs" />
         <Compile Include="Enums\IdentityTypes.cs" />
-        <Compile Include="Enums\Param.cs" />
         <Compile Include="Enums\ParamEnums\AtkParam\AtkParamAtkAttrType.cs" />
         <Compile Include="Enums\ParamEnums\AtkParam\AtkParamBehaviorId.cs" />
         <Compile Include="Enums\ParamEnums\AtkParam\AtkParamGuardRangeType.cs" />
@@ -252,13 +251,12 @@
         <Compile Include="Enums\ParamEnums\SwordArtsParam\SwordArtsRefStatusType.cs" />
         <Compile Include="Enums\ParamEnums\SwordArtsParam\SwordArtsShieldIconType.cs" />
         <Compile Include="Enums\ParamFieldDisplayMode.cs" />
-        <Compile Include="Enums\ParamV2.cs" />
+        <Compile Include="Enums\Param.cs" />
         <Compile Include="Enums\SpeedBuffMode.cs" />
         <Compile Include="Enums\State.cs" />
         <Compile Include="GameIds\Emevd.cs" />
         <Compile Include="GameIds\Event.cs" />
         <Compile Include="GameIds\EzState.cs" />
-        <Compile Include="GameIds\ParamIndicies.cs" />
         <Compile Include="GameIds\SpEffect.cs" />
         <Compile Include="Interfaces\IAiService.cs" />
         <Compile Include="Interfaces\IActionRequestService.cs" />

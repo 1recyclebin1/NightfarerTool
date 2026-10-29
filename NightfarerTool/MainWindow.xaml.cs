@@ -91,8 +91,7 @@ namespace NightfarerTool
 
             EnemyViewModel enemyViewModel = new EnemyViewModel(
                 enemyService, _stateService, hotkeyManager, emevdService,
-                _dlcService, spEffectService, paramService, playerService,
-                eventService, travelService, chrInsService
+                spEffectService, paramService, chrInsService
             );
 
             TargetViewModel targetViewModel = new TargetViewModel(
@@ -314,6 +313,11 @@ namespace NightfarerTool
                 if (selectedTab.Header.ToString() == "Event")
                 {
                     _stateService.Publish(State.EventTabActivated);
+                }
+
+                if (selectedTab.Header.ToString() == "Enemies")
+                {
+                    _stateService.Publish(State.EnemiesTabActivated);
                 }
             }
         }

@@ -82,7 +82,7 @@ namespace NightfarerTool.Memory
         public const int EventLogCode = 0x1E40; //0x39
         public const int EventLogBuffer = 0x1E80; //0x1000
 
-        public const int NoHeal = 0x2F00; //0x1B
+        public const int EntityLockHp = 0x2F00; //0x1B
 
         public enum LocalToMap
         {
@@ -105,5 +105,8 @@ namespace NightfarerTool.Memory
         public const int SpeedActiveFlag = 0x4800;
         public const int AllowSpeedBuffInCombat = 0x4801;
         public const int SpeedyBuff = 0x4810;
+        public const int PoiseMultCode = 0x3600; // 0x70
+        public const int PoiseOutFactor = 0x3680;
+        public const int PoiseInFactor = 0x3684;
     }
 }

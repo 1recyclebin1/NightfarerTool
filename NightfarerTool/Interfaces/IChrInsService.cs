@@ -49,10 +49,6 @@ public interface IChrInsService
     nint ChrInsByHandle(int handle);
     nint ChrInsByEntityId(uint entityId);
     void ToggleNoDeath(nint chrIns, bool isEnabled);
-    void ToggleInfiniteStamina(nint chrIns, bool isEnabled);
-    void ToggleInfiniteFp(nint chrIns, bool isEnabled);
-    bool IsInfiniteStaminaEnabled(nint chrIns);
-    bool IsInfiniteFpEnabled(nint chrIns);
     uint GetBlockId(nint chrIns);
     void ToggleNoGravity(nint chrIns, bool isEnabled);
     void SetDrawCritView(nint chrIns, bool enabled);

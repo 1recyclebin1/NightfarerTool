@@ -46,7 +46,7 @@ public interface ITargetService
     uint GetEntityId();
     int GetNpcChrId();
     uint GetNpcParamId();
-    void ToggleNoHeal(bool isNoHealEnabled);
+    void ToggleLockHp(bool isLockHpEnabled);
     nint GetAiThinkPtr();
     void SetDrawCritView(bool enabled);
     void SetDrawBackstabView(bool enabled);

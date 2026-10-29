@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using NightfarerTool.Enums;
 using NightfarerTool.Interfaces;
 using NightfarerTool.Memory;
 using NightfarerTool.Models;
@@ -11,9 +12,14 @@ namespace NightfarerTool.Services;
 
 public class ParamService(IMemoryService memoryService) : IParamService
 {
-    public nint GetParamRow(int tableIndex, int slotIndex, uint rowId)
+    private const int DefaultSlot = 0;
+    private const int ParamTableCount = 0xFE;
+    
+    public nint GetParamRow(Param param, uint rowId) => GetParamRow((int)param, rowId);
+
+    public nint GetParamRow(int tableIndex, uint rowId)
     {
-        var data = GetParamData(tableIndex, slotIndex);
+        var data = GetParamData(tableIndex);
         if (data is not var (paramData, rowCount, descriptorBase)) return 0;
 
         int low = 0, high = rowCount - 1;
@@ -37,9 +43,9 @@ public class ParamService(IMemoryService memoryService) : IParamService
         return 0;
     }
 
-    public nint GetParamRowByMatchingBytes(int tableIndex, int slotIndex, byte[] bytes, int offset)
+    public nint GetParamRowByMatchingBytes(int tableIndex, byte[] bytes, int offset)
     {
-        var data = GetParamData(tableIndex, slotIndex);
+        var data = GetParamData(tableIndex);
         if (data is not var (paramData, rowCount, descriptorBase)) return 0;
 
         var descriptors = memoryService.ReadBytes(descriptorBase, rowCount * 0x18);
@@ -64,7 +70,7 @@ public class ParamService(IMemoryService memoryService) : IParamService
     {
         var soloParamRepo = memoryService.Read<nint>(Offsets.SoloParamRepositoryImp.Base);
 
-        for (int tableIndex = 0; tableIndex < 0xC2; tableIndex++)
+        for (int tableIndex = 0; tableIndex < ParamTableCount; tableIndex++)
         {
             var tableBase = soloParamRepo + tableIndex * 0x48;
 
@@ -149,9 +155,9 @@ public class ParamService(IMemoryService memoryService) : IParamService
 
     public void WriteRow(nint row, byte[] data) => memoryService.WriteBytes(row, data);
 
-    public void WriteFieldToAllRows(int tableIndex, int slotIndex, int offset, byte[] value, int rowSize)
+    public void WriteFieldToAllRows(int tableIndex, int offset, byte[] value, int rowSize)
     {
-        var data = GetParamData(tableIndex, slotIndex);
+        var data = GetParamData(tableIndex);
         if (data is not var (paramData, rowCount, descriptorBase)) return;
 
         var descriptors = memoryService.ReadBytes(descriptorBase, rowCount * 0x18);
@@ -170,9 +176,9 @@ public class ParamService(IMemoryService memoryService) : IParamService
         memoryService.WriteBytes(paramData + firstOffset, block);
     }
 
-    public void WriteFieldBitToAllRows(int tableIndex, int slotIndex, int offset, List<byte[]> values, int rowSize)
+    public void WriteFieldBitToAllRows(int tableIndex, int offset, List<byte[]> values, int rowSize)
     {
-        var data = GetParamData(tableIndex, slotIndex);
+        var data = GetParamData(tableIndex);
         if (data is not var (paramData, rowCount, descriptorBase)) return;
 
         var descriptors = memoryService.ReadBytes(descriptorBase, rowCount * 0x18);
@@ -192,12 +198,12 @@ public class ParamService(IMemoryService memoryService) : IParamService
         memoryService.WriteBytes(paramData + firstOffset, block);
     }
 
-    public void RestoreFieldBitToAllRows(int tableIndex, int slotIndex, int offset, List<byte[]>? values,
+    public void RestoreFieldBitToAllRows(int tableIndex, int offset, List<byte[]>? values,
         int rowSize)
     {
         if (values == null) return;
 
-        var data = GetParamData(tableIndex, slotIndex);
+        var data = GetParamData(tableIndex);
         if (data is not var (paramData, rowCount, descriptorBase)) return;
 
         var descriptors = memoryService.ReadBytes(descriptorBase, rowCount * 0x18);
@@ -217,9 +223,9 @@ public class ParamService(IMemoryService memoryService) : IParamService
         memoryService.WriteBytes(paramData + firstOffset, block);
     }
 
-    public int GetRowSize(int tableIndex, int slotIndex)
+    public int GetRowSize(int tableIndex)
     {
-        var data = GetParamData(tableIndex, slotIndex);
+        var data = GetParamData(tableIndex);
         if (data is not var (_, rowCount, descriptorBase)) return 0;
         if (rowCount < 2) return 0;
 
@@ -229,11 +235,11 @@ public class ParamService(IMemoryService memoryService) : IParamService
         return (int)(second - first);
     }
 
-    public List<byte[]> ReadFieldFromAllRows(int tableIndex, int slotIndex, int offset, int size)
+    public List<byte[]> ReadFieldFromAllRows(int tableIndex, int offset, int size)
     {
         var result = new List<byte[]>();
 
-        var data = GetParamData(tableIndex, slotIndex);
+        var data = GetParamData(tableIndex);
         if (data is not var (paramData, rowCount, descriptorBase)) return result;
 
         var descriptors = memoryService.ReadBytes(descriptorBase, rowCount * 0x18);
@@ -247,11 +253,11 @@ public class ParamService(IMemoryService memoryService) : IParamService
         return result;
     }
 
-    public void RestoreFieldToAllRows(int tableIndex, int slotIndex, int offset, List<byte[]>? values, int rowSize)
+    public void RestoreFieldToAllRows(int tableIndex, int offset, List<byte[]>? values, int rowSize)
     {
         if (values == null) return;
 
-        var data = GetParamData(tableIndex, slotIndex);
+        var data = GetParamData(tableIndex);
         if (data is not var (paramData, rowCount, descriptorBase)) return;
 
         var descriptors = memoryService.ReadBytes(descriptorBase, rowCount * 0x18);
@@ -271,11 +277,11 @@ public class ParamService(IMemoryService memoryService) : IParamService
         memoryService.WriteBytes(paramData + firstOffset, block);
     }
 
-    public void WriteFieldsToSpecificRows(int tableIndex, int slotIndex, IEnumerable<uint> rowIds, int offset,
+    public void WriteFieldsToSpecificRows(int tableIndex, IEnumerable<uint> rowIds, int offset,
         byte[] value,
         int rowSize)
     {
-        var data = GetParamData(tableIndex, slotIndex);
+        var data = GetParamData(tableIndex);
         if (data is not var (paramData, rowCount, descriptorBase)) return;
 
         var descriptors = memoryService.ReadBytes(descriptorBase, rowCount * 0x18);
@@ -302,10 +308,10 @@ public class ParamService(IMemoryService memoryService) : IParamService
         memoryService.WriteBytes(paramData + firstOffset, block);
     }
 
-    public void RestoreFieldsToSpecificRows(int tableIndex, int slotIndex, Dictionary<uint, byte[]> rowValues,
+    public void RestoreFieldsToSpecificRows(int tableIndex, Dictionary<uint, byte[]> rowValues,
         int offset, int rowSize)
     {
-        var data = GetParamData(tableIndex, slotIndex);
+        var data = GetParamData(tableIndex);
         if (data is not var (paramData, rowCount, descriptorBase)) return;
 
         var descriptors = memoryService.ReadBytes(descriptorBase, rowCount * 0x18);
@@ -332,9 +338,9 @@ public class ParamService(IMemoryService memoryService) : IParamService
         memoryService.WriteBytes(paramData + firstOffset, block);
     }
 
-    private (nint paramData, int rowCount, nint descriptorBase)? GetParamData(int tableIndex, int slotIndex)
+    private (nint paramData, int rowCount, nint descriptorBase)? GetParamData(int tableIndex)
     {
-        if (tableIndex < 0 || tableIndex >= 0xC2) return null;
+        if (tableIndex < 0 || tableIndex >= ParamTableCount) return null;
 
         var soloParamRepo = memoryService.Read<nint>(Offsets.SoloParamRepositoryImp.Base);
         if (soloParamRepo == 0) return null;
@@ -342,9 +348,9 @@ public class ParamService(IMemoryService memoryService) : IParamService
         var tableBase = soloParamRepo + tableIndex * 0x48;
 
         var capacity = memoryService.Read<int>(tableBase + 0x80);
-        if (slotIndex < 0 || slotIndex >= capacity) return null;
+        if (DefaultSlot >= capacity) return null;
 
-        var paramResCap = memoryService.Read<nint>(tableBase + 0x88 + slotIndex * 8);
+        var paramResCap = memoryService.Read<nint>(tableBase + 0x88 + DefaultSlot * 8);
         if (paramResCap == 0) return null;
 
         var ptr1 = memoryService.Read<nint>(paramResCap + 0x80);

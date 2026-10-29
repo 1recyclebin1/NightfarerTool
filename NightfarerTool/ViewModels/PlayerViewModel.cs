@@ -49,21 +49,7 @@ namespace NightfarerTool.ViewModels
         private const int DeathTimeOffset4 = 0x4;
         private const float OriginalDeathTime0x0 = 3.8f;
         private const float OriginalDeathTime0x4 = 3.3f;
-
-        // No Death Stuff (Miquella's Grab)
-        private const uint NoMiquellaCharmSpEffectRowId = 19681;
-        private const int SpEffectDurationOffset = 0x8;
-        private const int SpEffectVfxOffset = 0x170;
-        private const float OriginalSpEffectDuration = -1f;
-        private const int OriginalSpEffectVfx = 20050560;
-
-        // Torrent Anywhere Stuff (Abyssal Woods)
-        private const uint NoForcedDismountSpEffectRowId = 19995;
-        private const int ForcedDismountDurationOffset = 0x8;
-        private const int ForcedDismountStateInfoOffset = 0x156;
-        private const float ForcedDismountDuration = -1f;
-        private const int ForcedDismountStateInfo = 433;
-
+        
         public PlayerViewModel(IPlayerService playerService, IStateService stateService, HotkeyManager hotkeyManager,
             IEventService eventService, ISpEffectService spEffectService, IEmevdService emevdService,
             IDlcService dlcService, IEzStateService ezStateService, IGameTickService gameTickService,
@@ -83,7 +69,7 @@ namespace NightfarerTool.ViewModels
             RegisterHotkeys();
 
             stateService.Subscribe(State.Loaded, OnGameLoaded);
-//          stateService.Subscribe(State.FirstLoaded, OnGameFirstLoaded);
+            stateService.Subscribe(State.FirstLoaded, OnGameFirstLoaded);
             stateService.Subscribe(State.NotLoaded, OnGameNotLoaded);
             stateService.Subscribe(State.FadedIn, OnFadedIn);
 
@@ -155,6 +141,52 @@ namespace NightfarerTool.ViewModels
                 }
             }
         }
+        
+        
+        private bool _isPoiseDamageMultiplierEnabled;
+
+        public bool IsPoiseDamageMultiplierEnabled
+        {
+            get => _isPoiseDamageMultiplierEnabled;
+            set
+            {
+                if (SetProperty(ref _isPoiseDamageMultiplierEnabled, value))
+                {
+                    _damageService.TogglePoiseDamageMultiplier(_isPoiseDamageMultiplierEnabled, OutgoingPoiseDamageMultiplier, IncomingDamageMultiplier);
+                }
+            }
+        }
+
+        private float _outgoingPoiseDamageMultiplier = 1f;
+
+        public float OutgoingPoiseDamageMultiplier
+        {
+            get => _outgoingPoiseDamageMultiplier;
+            set
+            {
+                if (SetProperty(ref _outgoingPoiseDamageMultiplier, value))
+                {
+                    if (!IsPoiseDamageMultiplierEnabled) return;
+                    _damageService.SetPoiseOutgoingMultiplier(_outgoingPoiseDamageMultiplier);
+                }
+            }
+        }
+        
+        private float _incomingPoiseDamageMultiplier = 1f;
+
+        public float IncomingPoiseDamageMultiplier
+        {
+            get => _incomingPoiseDamageMultiplier;
+            set
+            {
+                if (SetProperty(ref _incomingPoiseDamageMultiplier, value))
+                {
+                    if (!IsPoiseDamageMultiplierEnabled) return;
+                    _damageService.SetPoiseIncomingMultiplier(_incomingPoiseDamageMultiplier);
+                }
+            }
+        }
+        
 
         #region Commands
 
@@ -415,7 +447,7 @@ namespace NightfarerTool.ViewModels
             {
                 if (SetProperty(ref _isInfiniteStaminaEnabled, value))
                 {
-                    _playerService.ToggleInfiniteStamina(_isInfiniteStaminaEnabled);
+                    _playerService.ToggleDebugFlag(ChrDbgFlags.InfiniteStam, _isInfiniteStaminaEnabled);
                 }
             }
         }
@@ -444,7 +476,7 @@ namespace NightfarerTool.ViewModels
             {
                 if (SetProperty(ref _isInfiniteFpEnabled, value))
                 {
-                    _playerService.ToggleInfiniteFp(_isInfiniteFpEnabled);
+                    _playerService.ToggleDebugFlag(ChrDbgFlags.InfiniteFp, _isInfiniteFpEnabled);
                 }
             }
         }
@@ -769,8 +801,8 @@ namespace NightfarerTool.ViewModels
             if (IsNoDamageEnabled) _playerService.ToggleNoDamage(true);
             if (IsNoHitEnabled) _playerService.ToggleNoHit(true);
             if (IsNoRollEnabled) _playerService.ToggleNoRoll(true);
-            if (IsInfiniteStaminaEnabled) _playerService.ToggleInfiniteStamina(true);
-            if (IsInfiniteFpEnabled) _playerService.ToggleInfiniteFp(true);
+            if (IsInfiniteStaminaEnabled) _playerService.ToggleDebugFlag(ChrDbgFlags.InfiniteStam, true);
+            if (IsInfiniteFpEnabled) _playerService.ToggleDebugFlag(ChrDbgFlags.InfiniteFp, true);
         }
 
         private void OnGameFirstLoaded()
@@ -785,6 +817,8 @@ namespace NightfarerTool.ViewModels
             if (IsFasterDeathEnabled) ApplyFasterDeath(true);
             if (IsDamageMultiplierEnabled)
                 _damageService.ToggleDamageMultiplier(true, OutgoingDamageMultiplier, IncomingDamageMultiplier);
+            if (IsPoiseDamageMultiplierEnabled)
+                _damageService.TogglePoiseDamageMultiplier(true, OutgoingPoiseDamageMultiplier, IncomingDamageMultiplier);
             _pauseUpdates = false;
         }
 
@@ -1071,14 +1105,14 @@ namespace NightfarerTool.ViewModels
 
         private void ApplyFasterDeath(bool enabled)
         {
-            var (tableIndex, slotIndex) = ParamIndices.All["MenuCommonParam"];
 
-            nint row = _paramService.GetParamRow(tableIndex, slotIndex, MenuCommonParamRowId);
+            nint row = _paramService.GetParamRow((int)Param.MenuCommonParam, MenuCommonParamRowId);
             if (row == 0) return;
 
             float val0 = enabled ? 0f : OriginalDeathTime0x0;
             float val4 = enabled ? 0f : OriginalDeathTime0x4;
 
+            _paramService.PrintAllParamTableNames();
             _paramService.Write(row, DeathTimeOffset0, val0);
             _paramService.Write(row, DeathTimeOffset4, val4);
         }

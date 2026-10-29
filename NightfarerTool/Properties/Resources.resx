@@ -750,61 +750,66 @@ c3                      ret</value>
 e9 00 00 00 00          jmp    17 &lt;normal+0x8&gt;</value>
   </data>
     <data name="ReduceTargetView" xml:space="preserve">
-    <value>50                      push   rax
-52                      push   rdx
-41 50                   push   r8
-41 51                   push   r9
-48 83 ec 70             sub    rsp,0x70
-0f 11 04 24             movups XMMWORD PTR [rsp],xmm0
-0f 11 4c 24 10          movups XMMWORD PTR [rsp+0x10],xmm1
-0f 11 54 24 20          movups XMMWORD PTR [rsp+0x20],xmm2
-0f 11 5c 24 30          movups XMMWORD PTR [rsp+0x30],xmm3
-0f 11 64 24 40          movups XMMWORD PTR [rsp+0x40],xmm4
-0f 11 6c 24 50          movups XMMWORD PTR [rsp+0x50],xmm5
-48 8b 4f 08             mov    rcx,QWORD PTR [rdi+0x8]
-48 8b 01                mov    rax,QWORD PTR [rcx]
-48 8d 54 24 60          lea    rdx,[rsp+0x60]
-ff 50 28                call   QWORD PTR [rax+0x28]
-48 ba 00 00 00 00 00    movabs rdx,0x0
-00 00 00
-48 8b 12                mov    rdx,QWORD PTR [rdx]
-48 8b 92 08 e5 01 00    mov    rdx,QWORD PTR [rdx+0x1e508]
-48 8b 92 90 01 00 00    mov    rdx,QWORD PTR [rdx+0x190]
-48 8b 52 68             mov    rdx,QWORD PTR [rdx+0x68]
-f3 0f 10 52 74          movss  xmm2,DWORD PTR [rdx+0x74]
-f3 0f 10 42 70          movss  xmm0,DWORD PTR [rdx+0x70]
-f3 0f 5c 00             subss  xmm0,DWORD PTR [rax]
-f3 0f 5c 50 04          subss  xmm2,DWORD PTR [rax+0x4]
-f3 0f 10 4a 78          movss  xmm1,DWORD PTR [rdx+0x78]
-f3 0f 5c 48 08          subss  xmm1,DWORD PTR [rax+0x8]
-f3 0f 59 d2             mulss  xmm2,xmm2
-f3 0f 59 c0             mulss  xmm0,xmm0
-f3 0f 59 c9             mulss  xmm1,xmm1
-f3 0f 58 c2             addss  xmm0,xmm2
-f3 0f 58 c1             addss  xmm0,xmm1
-f3 0f 10 0d 00 00 00    movss  xmm1,DWORD PTR [rip+0x0]        # 8e &lt;_main+0x8e&gt;
-00
-0f 2f c1                comiss xmm0,xmm1
-0f 92 c0                setb   al
-0f 10 6c 24 50          movups xmm5,XMMWORD PTR [rsp+0x50]
-0f 10 64 24 40          movups xmm4,XMMWORD PTR [rsp+0x40]
-0f 10 5c 24 30          movups xmm3,XMMWORD PTR [rsp+0x30]
-0f 10 54 24 20          movups xmm2,XMMWORD PTR [rsp+0x20]
-0f 10 4c 24 10          movups xmm1,XMMWORD PTR [rsp+0x10]
-0f 10 04 24             movups xmm0,XMMWORD PTR [rsp]
-48 83 c4 70             add    rsp,0x70
-41 59                   pop    r9
-41 58                   pop    r8
-5a                      pop    rdx
-84 c0                   test   al,al
-74 0b                   je     c9 &lt;skip_render&gt;
-58                      pop    rax
-48 8d 54 24 40          lea    rdx,[rsp+0x40]
-e9 00 00 00 00          jmp    c9 &lt;skip_render&gt;
-0000000000c9 &lt;skip_render&gt;:
-58                      pop    rax
-e9 00 00 00 00          jmp    cf &lt;skip_render+0x6&gt;</value>
-  </data>
+        <value>50                         push   rax
+51                         push   rcx                    
+52                         push   rdx
+41 50                      push   r8
+41 51                      push   r9
+41 52                      push   r10                    
+41 53                      push   r11                    
+48 81 ec a8 00 00 00       sub    rsp,0xa8               
+0f 11 44 24 20             movups [rsp+0x20],xmm0        
+0f 11 4c 24 30             movups [rsp+0x30],xmm1
+0f 11 54 24 40             movups [rsp+0x40],xmm2
+0f 11 5c 24 50             movups [rsp+0x50],xmm3
+0f 11 64 24 60             movups [rsp+0x60],xmm4
+0f 11 6c 24 70             movups [rsp+0x70],xmm5
+48 8b 4f 10                mov    rcx,[rdi+0x10]         
+48 8b 01                   mov    rax,[rcx]
+48 8d 94 24 80 00 00 00    lea    rdx,[rsp+0x80]         
+ff 50 28                   call   [rax+0x28]             
+48 ba 00 00 00 00 00 00 00 00  movabs rdx,0x0            
+48 8b 12                   mov    rdx,[rdx]
+48 8b 92 e8 74 01 00       mov    rdx,[rdx+0x174e8]      
+48 8b 92 b8 01 00 00       mov    rdx,[rdx+0x1b8]        
+48 8b 52 68                mov    rdx,[rdx+0x68]         
+f3 0f 10 52 74             movss  xmm2,[rdx+0x74]
+f3 0f 10 42 70             movss  xmm0,[rdx+0x70]
+f3 0f 5c 00                subss  xmm0,[rax]
+f3 0f 5c 50 04             subss  xmm2,[rax+0x4]
+f3 0f 10 4a 78             movss  xmm1,[rdx+0x78]
+f3 0f 5c 48 08             subss  xmm1,[rax+0x8]
+f3 0f 59 d2                mulss  xmm2,xmm2
+f3 0f 59 c0                mulss  xmm0,xmm0
+f3 0f 59 c9                mulss  xmm1,xmm1
+f3 0f 58 c2                addss  xmm0,xmm2
+f3 0f 58 c1                addss  xmm0,xmm1
+f3 0f 10 0d 00 00 00 00    movss  xmm1,[rip+0x0]         
+0f 2f c1                   comiss xmm0,xmm1
+0f 92 c0                   setb   al
+0f 10 6c 24 70             movups xmm5,[rsp+0x70]
+0f 10 64 24 60             movups xmm4,[rsp+0x60]
+0f 10 5c 24 50             movups xmm3,[rsp+0x50]
+0f 10 54 24 40             movups xmm2,[rsp+0x40]
+0f 10 4c 24 30             movups xmm1,[rsp+0x30]
+0f 10 44 24 20             movups xmm0,[rsp+0x20]
+48 81 c4 a8 00 00 00       add    rsp,0xa8               
+41 5b                      pop    r11                    
+41 5a                      pop    r10                    
+41 59                      pop    r9
+41 58                      pop    r8
+5a                         pop    rdx
+59                         pop    rcx                    
+84 c0                      test   al,al
+74 0d                      je     e0 &lt;far_path&gt;          
+58                         pop    rax
+48 8d 55 a0                lea    rdx,[rbp-0x60]         
+48 89 f9                   mov    rcx,rdi                
+e9 00 00 00 00            jmp    hook+0x7                
+000000e0  &lt;far_path&gt;:
+58                         pop    rax
+e9 00 00 00 00            jmp    hook+0x141              </value>
+    </data>
     <data name="LockedTarget" xml:space="preserve">
         <value>48 8b 8f 90 00 00 00    mov    rcx,QWORD PTR [rdi+0x90]
 48 89 05 00 00 00 00    mov    QWORD PTR [rip+0x0],rax        # e &lt;_main+0xe&gt;
@@ -896,7 +901,7 @@ e9 00 00 00 00          jmp    19 &lt;skip&gt;
 c3                      ret</value>
   </data>
     <data name="ForceActSequence" xml:space="preserve">
-    <value>80 3d 00 00 00 00 01    cmp    BYTE PTR [rip+0x0],0x1        # 7 &lt;_main+0x7&gt;
+        <value>80 3d 00 00 00 00 01    cmp    BYTE PTR [rip+0x0],0x1        # 7 &lt;_main+0x7&gt;
 75 39                   jne    42 &lt;normal&gt;
 81 78 28 00 00 00 00    cmp    DWORD PTR [rax+0x28],0x0
 75 30                   jne    42 &lt;normal&gt;
@@ -915,9 +920,9 @@ c6 05 00 00 00 00 00    mov    BYTE PTR [rip+0x0],0x0        # 3a &lt;skip_set_f
 5a                      pop    rdx
 e9 00 00 00 00          jmp    42 &lt;normal&gt;
 000000000042 &lt;normal&gt;:
-0f be 80 c1 e9 00 00    movsx  eax,BYTE PTR [rax+0xe9c1]
+0f be 80 51 e9 00 00    movsx  eax,BYTE PTR [rax+0xe951]
 e9 00 00 00 00          jmp    4e &lt;normal+0xc&gt;</value>
-  </data>
+    </data>
     <data name="EbActs" xml:space="preserve">
     <value>1,Nebula Hand Slam
 3,Spin Swing
@@ -997,7 +1002,7 @@ c7 43 04 01 00 00 00    mov    DWORD PTR [rbx+0x4],0x1
 e9 00 00 00 00          jmp    f0 &lt;normal+0x6&gt;</value>
   </data>
     <data name="DamageMultiplier" xml:space="preserve">
-    <value>41 83 be 28 02 00 00 00       cmp    [r14+0x228], 0
+        <value>41 83 be 80 02 00 00 00       cmp    [r14+0x280], 0
 0f 8e a0 00 00 00             jle    done
 50                            push   rax
 51                            push   rcx
@@ -1005,7 +1010,7 @@ e9 00 00 00 00          jmp    f0 &lt;normal+0x6&gt;</value>
 48 83 ec 20                   sub    rsp, 0x20
 f3 0f 7f 04 24                movdqu [rsp], xmm0
 f3 0f 7f 4c 24 10             movdqu [rsp+0x10], xmm1
-49 8b 8e e0 01 00 00          mov    rcx, [r14+0x1e0]
+49 8b 4c 24 08 66 90          mov rcx, [r12+8]
 48 85 c9                      test   rcx, rcx
 74 46                         je     use_out
 48 b8 00 00 00 00 00 00 00 00 movabs rax, WorldChrMan
@@ -1015,7 +1020,7 @@ f3 0f 7f 4c 24 10             movdqu [rsp+0x10], xmm1
 48 8b 80 00 00 00 00          mov    rax, [rax+PlayerIns]
 48 39 c1                      cmp    rcx, rax
 74 32                         je     use_in
-0f b6 41 6c                   movzx  eax, [rcx+TeamType]
+0f b6 41 74                   movzx  eax, [rcx+TeamType]
 3c 2f                         cmp    al, 0x2f
 74 2a                         je     use_in
 3c 08                         cmp    al, 0x08
@@ -1037,19 +1042,19 @@ f3 0f 7f 4c 24 10             movdqu [rsp+0x10], xmm1
 f3 0f 10 0d 00 00 00 00       movss  xmm1, [rip+outFactor]
 eb 08                         jmp    got
 f3 0f 10 0d 00 00 00 00       movss  xmm1, [rip+inFactor]
-f3 41 0f 2a 86 28 02 00 00    cvtsi2ss xmm0, [r14+0x228]
+f3 41 0f 2a 86 80 02 00 00    cvtsi2ss xmm0, [r14+0x280]
 f3 0f 59 c1                   mulss  xmm0, xmm1
 f3 0f 2d c0                   cvtss2si eax, xmm0
-41 89 86 28 02 00 00          mov    [r14+0x228], eax
+41 89 86 80 02 00 00          mov    [r14+0x280], eax
 f3 0f 6f 4c 24 10             movdqu xmm1, [rsp+0x10]
 f3 0f 6f 04 24                movdqu xmm0, [rsp]
 48 83 c4 20                   add    rsp, 0x20
 9d                            popfq
 59                            pop    rcx
 58                            pop    rax
-41 8b 96 28 02 00 00          mov    edx, [r14+0x228]
+41 8b 96 80 02 00 00          mov    edx, [r14+0x280]
 e9 00 00 00 00                jmp    back</value>
-  </data>
+    </data>
     <data name="WarpToBlock" xml:space="preserve">
     <value>b9 ff ff ff ff          mov    ecx,0xffffffff
 ba ff ff ff ff          mov    edx,0xffffffff
@@ -4674,16 +4679,16 @@ f3 0f 59 71 08          mulss  xmm6,DWORD PTR [rcx+0x8]
 e9 00 00 00 00          jmp    36 &lt;exit+0xa&gt;</value>
   </data>
     <data name="TargetNoStagger" xml:space="preserve">
-    <value>48 8b 41 08             mov    rax,QWORD PTR [rcx+0x8]
+        <value>48 8b 41 08             mov    rax,QWORD PTR [rcx+0x8]
 51                      push   rcx
 48 8b 0d 00 00 00 00    mov    rcx,QWORD PTR [rip+0x0]        # c &lt;_main+0xc&gt;
 48 3b 48 08             cmp    rcx,QWORD PTR [rax+0x8]
 74 04                   je     16 &lt;skip&gt;
-83 48 2c 08             or     DWORD PTR [rax+0x2c],0x8
+83 48 30 08             or     DWORD PTR [rax+0x30],0x8
 000000000016 &lt;skip&gt;:
 59                      pop    rcx
 e9 00 00 00 00          jmp    1c &lt;skip+0x6&gt;</value>
-  </data>
+    </data>
     <data name="DlcGestures" xml:space="preserve">
     <value>111
 112
@@ -4795,19 +4800,19 @@ ff c7                   inc    edi
 58                      pop    rax
 e9 00 00 00 00          jmp    39 &lt;_main+0x39&gt;</value>
   </data>
-    <data name="NoHeal" xml:space="preserve">
-    <value>53                      push   rbx
+    <data name="EntityLockHp" xml:space="preserve">
+        <value>53                      push   rbx
 48 8b 59 08             mov    rbx,QWORD PTR [rcx+0x8]
 48 3b 1d 00 00 00 00    cmp    rbx,QWORD PTR [rip+0x0]
 75 0f                   jne    1d &lt;normal&gt;
-83 b9 38 01 00 00 00    cmp    DWORD PTR [rcx+0x138],0x0
+83 b9 40 01 00 00 00    cmp    DWORD PTR [rcx+0x140],0x0
 74 06                   je     1d &lt;normal&gt;
-8b 81 38 01 00 00       mov    eax,DWORD PTR [rcx+0x138]
+8b 81 40 01 00 00       mov    eax,DWORD PTR [rcx+0x140]
 00000000001d &lt;normal&gt;:
 5b                      pop    rbx
-89 81 38 01 00 00       mov    DWORD PTR [rcx+0x138],eax
+89 81 40 01 00 00       mov    DWORD PTR [rcx+0x140],eax
 e9 00 00 00 00          jmp    29 &lt;normal+0xc&gt; </value>
-  </data>
+    </data>
     <data name="WeatherTypes" xml:space="preserve">
     <value>0,Default
 1,Rainy
@@ -122078,20 +122083,20 @@ ff d0                   call   rax
 c3                      ret</value>
   </data>
     <data name="PlayerLockHp" xml:space="preserve">
-        <value>48 89 5c 24 18          mov    QWORD PTR [rsp+0x18],rbx
+        <value>48 89 5c 24 08          mov    QWORD PTR [rsp+0x8],rbx
 50                      push   rax
 48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # d &lt;_main+0xd&gt;
 48 85 c0                test   rax,rax
 74 23                   je     35 &lt;exit&gt;
-48 8b 80 08 e5 01 00    mov    rax,QWORD PTR [rax+0x1e508]
+48 8b 80 e8 74 01 00    mov    rax,QWORD PTR [rax+0x174e8]    # playerins
 48 85 c0                test   rax,rax
 74 17                   je     35 &lt;exit&gt;
-48 8b 80 90 01 00 00    mov    rax,QWORD PTR [rax+0x190]
+48 8b 80 b8 01 00 00    mov    rax,QWORD PTR [rax+0x1B8]      # modules
 48 85 c0                test   rax,rax
 74 0b                   je     35 &lt;exit&gt;
 48 3b 08                cmp    rcx,QWORD PTR [rax]
 75 06                   jne    35 &lt;exit&gt;
-8b 91 38 01 00 00       mov    edx,DWORD PTR [rcx+0x138]
+8b 91 40 01 00 00       mov    edx,DWORD PTR [rcx+0x140]      # health
 
 000000000035 &lt;exit&gt;:
 58                      pop    rax
@@ -122652,5 +122657,45 @@ C3                               ret</value>
     </data>
     <data name="LevelOverrideHook" xml:space="preserve">
         <value />
+    </data>
+    <data name="PoiseMultiplier" xml:space="preserve">
+        <value>F3 0F 59 74 24 20               mulss xmm6,[rsp+0x20]
+50                              push rax
+51                              push rcx
+48 8B 4E 08                     mov rcx,[rsi+8]
+48 85 C9                        test rcx,rcx
+74 46                           je out
+48 B8 00 00 00 00 00 00 00 00   movabs rax,WorldChrMan
+48 8B 00                        mov rax,[rax]
+48 85 C0                        test rax,rax
+74 0C                           je team
+48 8B 80 00 00 00 00            mov rax,[rax+PlayerIns]
+48 39 C1                        cmp rcx,rax
+74 32                           je in
+0F B6 41 74                     movzx eax,byte [rcx+TeamType]
+3C 2F                           cmp    al,0x2f
+74 2A                           je     use_in
+3C 08                           cmp    al,0x08
+74 26                           je     use_in
+3C 1A                           cmp    al,0x1a
+74 22                           je     use_in
+3C 1C                           cmp    al,0x1c
+74 1E                           je     use_in
+3C 0C                           cmp    al,0x0c
+74 1A                           je     use_in
+3C 01                           cmp    al,0x01
+74 16                           je     use_in
+3C 02                           cmp    al,0x02
+74 12                           je     use_in
+3C 13                           cmp    al,0x13
+74 0E                           je     use_in
+3C 14                           cmp    al,0x14
+74 0A                           je     use_in
+F3 0F 59 35 00 00 00 00         mulss xmm6,[rip+outFactor]
+EB 08                           jmp done
+F3 0F 59 35 00 00 00 00         mulss xmm6,[rip+inFactor]
+59                              pop rcx
+58                              pop rax
+E9 00 00 00 00                  jmp hookLoc+6</value>
     </data>
 </root>
