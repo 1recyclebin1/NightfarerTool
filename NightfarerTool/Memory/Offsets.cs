@@ -124,7 +124,7 @@ namespace NightfarerTool.Memory
 
             public static int EntityId => Version switch
             {
-                Version1_3_3 => 0x214, // possibly wrong?
+                Version1_3_3 => 0x214,
                 _ => 0,
             };
 
