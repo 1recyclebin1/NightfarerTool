@@ -729,7 +729,7 @@ namespace NightfarerTool.Memory
         {
             public static nint Base;
 
-            public static readonly int[] LuaState = [0x6938, 0xB8, 0x28];
+            public static readonly int[] LuaState = [0x27A0, 0x0, 0x0, 0xB8, 0x28];
         }
 
         public static class CSSound
