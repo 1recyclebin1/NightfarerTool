@@ -634,27 +634,6 @@
                                                VerticalAlignment="Center" FontWeight="Bold" FontSize="10" />
                                 </Border>
                             </StackPanel>
-                            
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                <TextBlock Text="Target Speed:" VerticalAlignment="Center"
-                                           FontWeight="SemiBold" FontSize="13" Margin="0,0,10,0" />
-                                <xctk:DoubleUpDown x:Name="TargetPoiseDamageUpDown"
-                                                   Value="{Binding TargetSpeed}"
-                                                   FormatString="F2"
-                                                   Increment="0.50"
-                                                   Width="60"
-                                                   BorderBrush="#3F3F46"
-                                                   TextAlignment="Center">
-                                    <xctk:DoubleUpDown.IsEnabled>
-                                        <MultiBinding Converter="{StaticResource BooleanAndConverter}">
-                                            <Binding Path="AreOptionsEnabled" />
-                                            <Binding Path="IsValidTarget" />
-                                        </MultiBinding>
-                                    </xctk:DoubleUpDown.IsEnabled>
-                                </xctk:DoubleUpDown>
-                            </StackPanel>
-
-
                         </StackPanel>
 
                         <Grid Grid.Column="1" Grid.Row="0" Grid.RowSpan="2">
