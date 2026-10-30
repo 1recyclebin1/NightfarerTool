@@ -1213,6 +1213,21 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to 48 83 EC 28                      sub    rsp,0x28
+        ///48 8D 0D 11 00 00 00             lea    rcx,[rip+0x11]
+        ///48 B8 00 00 00 00 00 00 00 00    mov    rax,0x0
+        ///FF D0                            call   rax
+        ///48 83 C4 28                      add    rsp,0x28
+        ///C3                               ret
+        ///00 00 00 00     .
+        /// </summary>
+        internal static string LevelUp {
+            get {
+                return ResourceManager.GetString("LevelUp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 41 81 7e 60 f8 fb 1a    cmp    DWORD PTR [r14+0x60],0x31afbf8
         ///03
         ///75 22                   jne    2c &lt;exit&gt;
@@ -3053,21 +3068,6 @@ namespace NightfarerTool.Properties {
         internal static string SetEvent {
             get {
                 return ResourceManager.GetString("SetEvent", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 48 83 EC 28                      sub    rsp,0x28
-        ///48 B9 00 00 00 00 00 00 00 00    mov    rcx,0x0              ; PlayerGameData ptr (offset 6)
-        ///48 BA 00 00 00 00 00 00 00 00    mov    rdx,0x0              ; level (offset 16)
-        ///48 B8 00 00 00 00 00 00 00 00    mov    rax,0x0              ; FUN_140209e20 (SetLevel) (offset 26)
-        ///FF D0                            call   rax
-        ///48 B9 00 00 00 00 00 00 00 00    mov    rcx,0x0              ; PlayerGameData ptr again (offset 38)
-        ///48 B8 00 00 00 00 00 00 00 00    mov    [rest of string was truncated]&quot;;.
-        /// </summary>
-        internal static string SetLevel {
-            get {
-                return ResourceManager.GetString("SetLevel", resourceCulture);
             }
         }
         

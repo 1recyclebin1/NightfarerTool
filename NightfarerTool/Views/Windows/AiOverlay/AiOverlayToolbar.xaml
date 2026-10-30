@@ -11,7 +11,7 @@
 
     <Window.Resources>
         <Style x:Key="OverlayCheckBox" TargetType="CheckBox">
-            <Setter Property="Foreground" Value="#ff944d"/>
+            <Setter Property="Foreground" Value="#4db7ff"/>
             <Setter Property="Margin" Value="5,3"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
@@ -35,10 +35,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#C8721F"/>
+                                <Setter TargetName="border" Property="Background" Value="#1fa7c8"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#A55F19"/>
+                                <Setter TargetName="border" Property="Background" Value="#1988a5"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -57,7 +57,7 @@
             
             <DockPanel Grid.Row="0" Margin="0,0,0,8">
                 <TextBlock x:Name="EntityNameText" 
-                           Foreground="#FF9900" 
+                           Foreground="#009cff" 
                            FontWeight="Bold"
                            FontSize="11"
                            VerticalAlignment="Center">
@@ -100,6 +100,11 @@
                           Unchecked="CheckBox_Changed"/>
                 <CheckBox x:Name="SpEffectsCheckBox" 
                           Content="SpEffects" 
+                          Style="{StaticResource OverlayCheckBox}"
+                          Checked="CheckBox_Changed"
+                          Unchecked="CheckBox_Changed"/>
+                <CheckBox x:Name="StringIndexedNumbersCheckBox" 
+                          Content="String Indexed Numbers" 
                           Style="{StaticResource OverlayCheckBox}"
                           Checked="CheckBox_Changed"
                           Unchecked="CheckBox_Changed"/>

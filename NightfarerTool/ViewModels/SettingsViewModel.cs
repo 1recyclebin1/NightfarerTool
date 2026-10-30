@@ -142,6 +142,7 @@ public class SettingsViewModel : BaseViewModel
                 new("No Move", HotkeyActions.TargetNoMove),
                 new("No Attack", HotkeyActions.TargetNoAttack),
                 new("Force Act Sequence", HotkeyActions.ForceActSequence),
+                new("Play Animation",  HotkeyActions.PlayAnimation),
                 new("Toggle Target Poise", HotkeyActions.TogglePoise),
                 new("Toggle Target Sleep", HotkeyActions.ToggleSleep),
                 new("Toggle Target Poison", HotkeyActions.TogglePoison),
@@ -155,6 +156,7 @@ public class SettingsViewModel : BaseViewModel
             ["Utility"] =
             [
                 new("Quitout", HotkeyActions.Quitout),
+                new("End Expedition", HotkeyActions.EndExpedition),
                 new("Force Save", HotkeyActions.ForceSave),
                 new("Noclip", HotkeyActions.Noclip),
                 new("Increase Game Speed", HotkeyActions.IncreaseGameSpeed),

@@ -60,7 +60,7 @@
                         <Button Content="End Expedition"
                                 IsEnabled="{Binding AreOptionsEnabled}"
                                 Padding="5,3"
-                                Command="{Binding SaveCommand}"
+                                Command="{Binding EndExpeditionCommand}"
                                 Margin="0,0,20,0" />
                         <CheckBox
                             Content="No Upgrade Cost"

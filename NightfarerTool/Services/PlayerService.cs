@@ -429,17 +429,14 @@ namespace NightfarerTool.Services
 
         public void SetRuneLevel(int level)
         {
-            var bytes = AsmLoader.GetAsmBytes(AsmScript.SetLevel);
+            var bytes = AsmLoader.GetAsmBytes(AsmScript.LevelUp);
 
             AsmHelper.WriteAbsoluteAddresses(bytes, new[]
             {
-                (GetGameDataPtr(), 6), // PlayerGameData
-                (Offsets.Functions.SetLevel, 26), // function ptr
-                (GetGameDataPtr(), 38),
-                (Offsets.Functions.RecalcStats, 48)
+                (Offsets.Functions.LevelUp, 13),
             });
 
-            AsmHelper.WriteImmediateQword(bytes, level, 16); // level
+            AsmHelper.WriteImmediateDwords(bytes, new[] { (level, 28) }); // level
 
             memoryService.AllocateAndExecute(bytes);
         }

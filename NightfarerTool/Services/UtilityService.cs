@@ -20,6 +20,10 @@ namespace NightfarerTool.Services
         public void Quitout() =>
             memoryService.Write(memoryService.Read<nint>(Offsets.GameMan.Base) + Offsets.GameMan.ShouldQuitout,
                 (byte)1);
+        
+        public void EndExpedition() =>
+            memoryService.Write(memoryService.Read<nint>(Offsets.GameMan.Base) + Offsets.GameMan.EndExpedition,
+                (byte)1);
 
 
         public void ToggleNoClip(bool isNoClipEnabled, bool isKeyboardHookDisabled)

@@ -5,6 +5,7 @@ namespace NightfarerTool.Interfaces;
 public interface IUtilityService
 {
     void Quitout();
+    void EndExpedition();
     void ToggleNoClip(bool isEnabled, bool isKeyboardHookDisabled);
     void WriteNoClipSpeed(float speedMultiplier);
     float GetSpeed();

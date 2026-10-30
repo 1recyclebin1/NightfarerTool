@@ -39,24 +39,24 @@
             <ItemsControl ItemsSource="{Binding FlatGoals}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border BorderBrush="#ff944d" 
+                        <Border BorderBrush="#4db7ff" 
                                 BorderThickness="0,0,0,1" 
                                 Padding="5,6,5,6"
                                 Margin="{Binding IndentLevel, Converter={StaticResource IndentConverter}}">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock FontSize="13" Text="{Binding ActiveIndicator}" Foreground="#ffc480" Margin="0,0,4,0"/>
-                                    <TextBlock FontSize="13" Text="[" Foreground="#ffc480"/>
+                                    <TextBlock FontSize="13" Text="{Binding ActiveIndicator}" Foreground="#80e0ff" Margin="0,0,4,0"/>
+                                    <TextBlock FontSize="13" Text="[" Foreground="#80e0ff"/>
                                     <TextBlock FontSize="13" Text="{Binding Name}" FontWeight="SemiBold"/>
-                                    <TextBlock FontSize="13" Text="]" Foreground="#ffc480"/>
+                                    <TextBlock FontSize="13" Text="]" Foreground="#80e0ff"/>
                                     <TextBlock FontSize="13" Margin="8,0,0,0">
-                                        <Run Text="life:" Foreground="#ffc480"/>
+                                        <Run Text="life:" Foreground="#80e0ff"/>
                                         <Run Text="{Binding Life, StringFormat=F2, Mode=OneWay}"/>
                                     </TextBlock>
                                     <TextBlock FontSize="13" 
                                                Margin="8,0,0,0"
                                                Visibility="{Binding HasTurnTime, Converter={StaticResource BoolToVis}}">
-                                        <Run Text="TurnTime:" Foreground="#ffc480"/>
+                                        <Run Text="TurnTime:" Foreground="#80e0ff"/>
                                         <Run Text="{Binding TurnTime, StringFormat=F1, Mode=OneWay}"/>
                                     </TextBlock>
                                 </StackPanel>

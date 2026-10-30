@@ -67,10 +67,6 @@ namespace NightfarerTool.ViewModels
             DeactivateMausoleumCommand = new DelegateCommand(ToggleSnowfieldMausoleum);
             LakeOfRotPlatformsCommand = new DelegateCommand(ToggleLakeOfRotPlatforms);
             GoldenErdtreeCommand = new DelegateCommand(SetGoldenErdtree);
-            SetMorningCommand = new DelegateCommand(SetMorning);
-            SetNoonCommand = new DelegateCommand(SetNoon);
-            SetDuskCommand = new DelegateCommand(SetDusk);
-            SetNightCommand = new DelegateCommand(SetNight);
             SetWeatherCommand = new DelegateCommand(SetWeather);
             GiveStartingFlasksCommand = new DelegateCommand(GiveStartingFlasks);
             WarpToRoundtableCommand = new DelegateCommand(WarpToRoundtable);
@@ -341,10 +337,6 @@ namespace NightfarerTool.ViewModels
             _hotkeyManager.RegisterAction(HotkeyActions.FightEldenBeast, () => SafeExecute(FightEldenBeast));
             _hotkeyManager.RegisterAction(HotkeyActions.FightFortissax, () => SafeExecute(FightFortissax));
             _hotkeyManager.RegisterAction(HotkeyActions.UnlockMetyr, () => SafeExecute(UnlockMetyr));
-            _hotkeyManager.RegisterAction(HotkeyActions.SetMorning, () => SafeExecute(SetMorning));
-            _hotkeyManager.RegisterAction(HotkeyActions.SetNoon, () => SafeExecute(SetNoon));
-            _hotkeyManager.RegisterAction(HotkeyActions.SetDusk, () => SafeExecute(SetDusk));
-            _hotkeyManager.RegisterAction(HotkeyActions.SetNight, () => SafeExecute(SetNight));
             _hotkeyManager.RegisterAction(HotkeyActions.DefaultWeather,
                 () => SafeExecute(() => SetWeatherByType(0)));
             _hotkeyManager.RegisterAction(HotkeyActions.RainyWeather, () => SafeExecute(() => SetWeatherByType(1)));
@@ -428,11 +420,7 @@ namespace NightfarerTool.ViewModels
         }
 
         private void SetGoldenErdtree() => _eventService.SetEvents(Event.ErdtreeAblaze, false);
-
-        private void SetMorning() => _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.SetMorning);
-        private void SetNoon() => _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.SetNoon);
-        private void SetDusk() => _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.SetDusk);
-        private void SetNight() => _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.SetNight);
+        
 
         private void SetWeather() =>
             _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.SetWeather(SelectedWeatherType.Type));

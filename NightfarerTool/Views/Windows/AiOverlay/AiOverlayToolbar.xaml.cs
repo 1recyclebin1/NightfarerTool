@@ -31,8 +31,14 @@ public partial class AiOverlayToolbar : Window
         MouseLeftButtonDown += (s, e) =>
         {
             _viewModel.AreOverlayUpdatesPaused = true;
-            try { DragMove(); }
-            finally { _viewModel.AreOverlayUpdatesPaused = false; }
+            try
+            {
+                DragMove();
+            }
+            finally
+            {
+                _viewModel.AreOverlayUpdatesPaused = false;
+            }
         };
 
 
@@ -51,6 +57,8 @@ public partial class AiOverlayToolbar : Window
                 new InterruptsOverlayWindow(_viewModel, () => OnOverlayClosed(InterruptsCheckBox)),
             [SpEffectsCheckBox] =
                 () => new SpEffectsOverlayWindow(_viewModel, () => OnOverlayClosed(SpEffectsCheckBox)),
+            [StringIndexedNumbersCheckBox] = () =>
+                new StringIndexedNumbersOverlayWindow(_viewModel, () => OnOverlayClosed(StringIndexedNumbersCheckBox)),
         };
         _viewModelSetters = new()
         {
@@ -61,6 +69,7 @@ public partial class AiOverlayToolbar : Window
             [SpEffectObservesCheckBox] = v => _viewModel.IsShowSpEffectObservesEnabled = v,
             [InterruptsCheckBox] = v => _viewModel.IsShowInterruptsEnabled = v,
             [SpEffectsCheckBox] = v => _viewModel.IsShowSpEffectsEnabled = v,
+            [StringIndexedNumbersCheckBox] = v => _viewModel.IsShowStringIndexedNumbersEnabled = v,
         };
 
         Loaded += OnLoaded;

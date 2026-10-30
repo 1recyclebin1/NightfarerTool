@@ -49,6 +49,7 @@ public enum AsmScript
     ActionRequestIntercept,
     DamageMultiplier,
     SpeedBuff,
-    SetLevel,
-    PoiseMultiplier
+    LevelUp,
+    PoiseMultiplier,
+    AiRequestAttackCooldown
 }

@@ -293,15 +293,15 @@ namespace NightfarerTool.Memory
 
             public static readonly int[] AiThink = [ChrManipulator, 0xC0];
 
-            public static class AiThinkOffsets // confirm this stuff later
+            public static class AiThinkOffsets
             {
                 public const int NpcThinkParamId = 0x28;
                 public const int TopGoal = 0x60;
                 public const int LuaTimersArray = 0x8c; 
-                public const int LuaNumbersArray = 0x6cc; 
+                public const int LuaNumbersArray = 0x6cc;
                 public const int AnimationRequest = 0xc428; 
                 public const int TargetingSystem = 0xc480;
-                public const int StringIndextedNumbersArray = 0x7D0; 
+                public const int StringIndexedNumbersArray = 0x850; 
 
                 public static int SpEffectObserveComp => Version switch
                 {
@@ -384,8 +384,8 @@ namespace NightfarerTool.Memory
 
                 public static class AttackComp
                 {
-                    public const int CoolTimeCount = 0x14;
-                    public const int CoolTimeList = 0x18;
+                    public const int CoolTimeCount = 0x18;
+                    public const int CoolTimeList = 0x1C;
                 }
 
                 public static class CoolTimeItem
@@ -398,7 +398,7 @@ namespace NightfarerTool.Memory
                 public static class StringIndexedNumberEntry
                 {
                     public const int Value = 0x0;
-                    public const int StringIndex = 0x4;
+                    public const int StringIndex = 0xC;
                     public const int Stride = 0x88;
                 }
             }
@@ -544,12 +544,12 @@ namespace NightfarerTool.Memory
 
             public static int LowHit => Version switch
             {
-                _ => 0xC,
+                _ => -0x14,
             };
 
             public static int HighHit => Version switch
             {
-                _ => 0xD,
+                _ => -0x13,
             };
 
             public static int Ragdoll => Version switch
@@ -639,6 +639,7 @@ namespace NightfarerTool.Memory
             public static nint Base;
 
             public const int ShouldQuitout = 0x10;
+            public const int EndExpedition = 0xAF1;
         }
 
         public static class MapItemManImpl
@@ -790,8 +791,8 @@ namespace NightfarerTool.Memory
             public static nint LocalToMapCoords;
             public static nint LuaDoString;
             public static nint RefreshFromStorage;
-            public static nint SetLevel; // 40 53 48 83 EC 40 89 51 68 44 8B C2 48 8D 54 24 20
-            public static nint RecalcStats; 
+            public static nint LevelUp; // 40 53 48 83 EC 40 89 51 68 44 8B C2 48 8D 54 24 20
+            public static nint AiRequestAttackCooldown; 
         }
 
         public static class Patches
@@ -1091,6 +1092,7 @@ namespace NightfarerTool.Memory
 
             Functions.LuaDoString = moduleBase + Version switch
             {
+                Version1_3_3 => 0x22bee50,
                 _ => 0
             };
 
@@ -1099,18 +1101,17 @@ namespace NightfarerTool.Memory
                 _ => 0
             };
 
-            Functions.SetLevel = moduleBase + Version switch
+            Functions.LevelUp = moduleBase + Version switch
             {
-                Version1_3_3 => 0x209E20,
+                Version1_3_3 => 0x7ECD70,
                 _ => 0
             };
             
-            Functions.RecalcStats = moduleBase + Version switch
+            Functions.AiRequestAttackCooldown = moduleBase + Version switch
             {
-                Version1_3_3 => 0x20DCD0,
+                Version1_3_3 => 0x275E80,
                 _ => 0
             };
-
 
             // Hooks
             Hooks.UpdateCoords = moduleBase + Version switch

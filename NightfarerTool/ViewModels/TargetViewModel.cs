@@ -79,6 +79,7 @@ namespace NightfarerTool.ViewModels
             ForActSequenceCommand = new DelegateCommand(ForceActSequence);
             KillAllCommand = new DelegateCommand(KillAllBesidesTarget);
             ResetPositionCommand = new DelegateCommand(ResetPosition);
+            PlayAnimationCommand = new DelegateCommand(PlayAnimation);
         }
 
         #region Commands
@@ -89,6 +90,7 @@ namespace NightfarerTool.ViewModels
         public ICommand ForActSequenceCommand { get; set; }
         public ICommand KillAllCommand { get; set; }
         public ICommand ResetPositionCommand { get; set; }
+        public ICommand PlayAnimationCommand { get; set; }
 
         #endregion
 
@@ -629,6 +631,14 @@ namespace NightfarerTool.ViewModels
             get => _currentAnimation;
             set => SetProperty(ref _currentAnimation, value);
         }
+        
+        private string _forceAnimationId;
+
+        public string ForceAnimationId
+        {
+            get => _forceAnimationId;
+            set => SetProperty(ref _forceAnimationId, value);
+        }
 
         private string _customHp = "1";
 
@@ -979,6 +989,7 @@ namespace NightfarerTool.ViewModels
             _hotkeyManager.RegisterAction(HotkeyActions.ToggleDeathblight, () => ShowDeathBlight = !ShowDeathBlight);
             _hotkeyManager.RegisterAction(HotkeyActions.DrawStance, () => IsDrawCritViewEnabled = !IsDrawCritViewEnabled);
             _hotkeyManager.RegisterAction(HotkeyActions.DrawBackstab, () => IsDrawBackstabViewEnabled = !IsDrawBackstabViewEnabled);
+            _hotkeyManager.RegisterAction(HotkeyActions.PlayAnimation, () => ExecuteTargetAction(PlayAnimation));
         }
 
         private void ExecuteTargetAction(Action action)
@@ -1401,6 +1412,20 @@ namespace NightfarerTool.ViewModels
             _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.ResetCharacterPosition(entityId));
         }
 
+        private void PlayAnimation()
+        {
+            if (!AreOptionsEnabled) return;
+            if (!int.TryParse(ForceAnimationId?.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture,
+                    out int animationId))
+            {
+                MsgBox.Show("Enter a valid animation ID", "Invalid Input");
+                return;
+            }
+
+            uint entityId = _targetService.GetEntityId();
+            _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.ForceAnimationPlayback(entityId, animationId));
+        }
+        
         private void OpenAiWindow()
         {
             var chrInsEntry = CreateChrInsEntry(_currentTargetChrIns);

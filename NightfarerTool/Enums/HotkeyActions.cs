@@ -193,4 +193,6 @@ public enum HotkeyActions
     DrawBackstab,
     GladiusTogglePhase,
     EverdarkTogglePhase,
+    EndExpedition,
+    PlayAnimation
 }

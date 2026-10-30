@@ -122657,17 +122657,14 @@ c6 05 00 00 00 00 02    mov    BYTE PTR [rip+0x0],0x2        # 47 &lt;exit&gt;
 48 83 ec 30             sub    rsp,0x30
 e9 00 00 00 00          jmp    53 &lt;skip+0xa&gt;</value>
     </data>
-    <data name="SetLevel" xml:space="preserve">
+    <data name="LevelUp" xml:space="preserve">
         <value>48 83 EC 28                      sub    rsp,0x28
-48 B9 00 00 00 00 00 00 00 00    mov    rcx,0x0              ; PlayerGameData ptr (offset 6)
-48 BA 00 00 00 00 00 00 00 00    mov    rdx,0x0              ; level (offset 16)
-48 B8 00 00 00 00 00 00 00 00    mov    rax,0x0              ; FUN_140209e20 (SetLevel) (offset 26)
-FF D0                            call   rax
-48 B9 00 00 00 00 00 00 00 00    mov    rcx,0x0              ; PlayerGameData ptr again (offset 38)
-48 B8 00 00 00 00 00 00 00 00    mov    rax,0x0              ; FUN_14020dcd0 (RecalcStats) (offset 48)
+48 8D 0D 11 00 00 00             lea    rcx,[rip+0x11]
+48 B8 00 00 00 00 00 00 00 00    mov    rax,0x0
 FF D0                            call   rax
 48 83 C4 28                      add    rsp,0x28
-C3                               ret</value>
+C3                               ret
+00 00 00 00     </value>
     </data>
     <data name="LevelOverrideHook" xml:space="preserve">
         <value />

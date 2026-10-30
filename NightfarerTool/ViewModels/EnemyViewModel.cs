@@ -429,25 +429,25 @@ public class EnemyViewModel : BaseViewModel
     private void ForceLionBossLightningPhase()
     {
         _emevdService.ExecuteEmevdCommand(
-            Emevd.EmevdCommands.ForcePlaybackAnimation(LionBossEntityId, LightningAnimationId));
+            Emevd.EmevdCommands.ForceAnimationPlayback(LionBossEntityId, LightningAnimationId));
     }
 
     private void ForceLionBossFrostPhase()
     {
         _emevdService.ExecuteEmevdCommand(
-            Emevd.EmevdCommands.ForcePlaybackAnimation(LionBossEntityId, FrostAnimationId));
+            Emevd.EmevdCommands.ForceAnimationPlayback(LionBossEntityId, FrostAnimationId));
     }
 
     private void ForceLionBossWindPhase()
     {
         _emevdService.ExecuteEmevdCommand(
-            Emevd.EmevdCommands.ForcePlaybackAnimation(LionBossEntityId, WindAnimationId));
+            Emevd.EmevdCommands.ForceAnimationPlayback(LionBossEntityId, WindAnimationId));
     }
 
     private void ForceLionBossDeathblightPhase()
     {
         _emevdService.ExecuteEmevdCommand(
-            Emevd.EmevdCommands.ForcePlaybackAnimation(LionBossEntityId, DeathblightAnimationId));
+            Emevd.EmevdCommands.ForceAnimationPlayback(LionBossEntityId, DeathblightAnimationId));
     }
 
     private bool _isLionPhaseLockEnabled;
@@ -526,7 +526,7 @@ public class EnemyViewModel : BaseViewModel
     private void ForcePhase(Gladius boss, bool split)
     {
         _emevdService.ExecuteEmevdCommand(
-            Emevd.EmevdCommands.ForcePlaybackAnimation(boss.MainEntityId,
+            Emevd.EmevdCommands.ForceAnimationPlayback(boss.MainEntityId,
                 split ? boss.SplitAnimationId : boss.ConvergeAnimationId));
     }
 

@@ -114,6 +114,7 @@ namespace NightfarerTool.ViewModels
             OpenMirrorCommand = new DelegateCommand(OpenMirror);
             OpenSpiritTuningCommand = new DelegateCommand(OpenSpiritTuning);
             QuitoutCommand = new DelegateCommand(() => _utilityService.Quitout());
+            EndExpeditionCommand = new DelegateCommand(() => _utilityService.EndExpedition());
 
             _allShops = DataLoader.GetShops();
             FilteredShops = new ObservableCollection<ShopCommand>();
@@ -146,6 +147,7 @@ namespace NightfarerTool.ViewModels
         public ICommand IncreaseChargesCommand { get; }
         public ICommand OpenMirrorCommand { get; }
         public ICommand QuitoutCommand { get; set; }
+        public ICommand EndExpeditionCommand { get; set; }
         public ICommand OpenSpiritTuningCommand { get; }
 
         #endregion
@@ -769,6 +771,7 @@ namespace NightfarerTool.ViewModels
             _hotkeyManager.RegisterAction(HotkeyActions.DisableKbForNoClip,
                 () => _isNoClipKeyboardDisableEnabled = !IsNoClipKeyboardDisableEnabled);
             _hotkeyManager.RegisterAction(HotkeyActions.Quitout, () => _utilityService.Quitout());
+            _hotkeyManager.RegisterAction(HotkeyActions.EndExpedition, () => _utilityService.EndExpedition());
             _hotkeyManager.RegisterAction(HotkeyActions.OpenSpiritTuning, () => SafeExecute(OpenSpiritTuning));
             _hotkeyManager.RegisterAction(HotkeyActions.DisableKbForNoClip,
                 () => _isNoClipKeyboardDisableEnabled = !IsNoClipKeyboardDisableEnabled);

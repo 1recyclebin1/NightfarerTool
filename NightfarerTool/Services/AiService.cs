@@ -16,6 +16,7 @@ public class AiService : IAiService
 {
     public const int NumOfLuaTimers = 16;
     public const int NumOfLuaNumbers = 64;
+    public const int MaxStringIndexedNumbers = 256;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(8) };
     private readonly IMemoryService _memoryService;
     private readonly List<Action> _subscribers = new();
@@ -58,14 +59,16 @@ public class AiService : IAiService
 
         var subGoalContainer = goalPtr + Offsets.ChrIns.AiThinkOffsets.Goal.SubGoalContainer;
         var startIdx =
-            _memoryService.Read<ulong>(subGoalContainer + Offsets.ChrIns.AiThinkOffsets.SubGoalContainerOffsets.StartIdx);
+            _memoryService.Read<ulong>(
+                subGoalContainer + Offsets.ChrIns.AiThinkOffsets.SubGoalContainerOffsets.StartIdx);
         var count =
             _memoryService.Read<ulong>(subGoalContainer + Offsets.ChrIns.AiThinkOffsets.SubGoalContainerOffsets.Count);
 
         var dequeHandle = _memoryService.FollowPointers(
             subGoalContainer + Offsets.ChrIns.AiThinkOffsets.SubGoalContainerOffsets.DequeHandle,
             [0, 0, 0], true);
-        var blockMap = _memoryService.Read<nint>(dequeHandle + Offsets.ChrIns.AiThinkOffsets.DequeInternalOffsets.BlockMap);
+        var blockMap =
+            _memoryService.Read<nint>(dequeHandle + Offsets.ChrIns.AiThinkOffsets.DequeInternalOffsets.BlockMap);
         var mapCapacity =
             _memoryService.Read<ulong>(dequeHandle + Offsets.ChrIns.AiThinkOffsets.DequeInternalOffsets.MapCapacity);
 
@@ -89,6 +92,30 @@ public class AiService : IAiService
         return childGoals;
     }
 
+    public List<StringIndexedNumberPair> GetStringIndexedNumberPairs(nint aiThink)
+    {
+        var result = new List<StringIndexedNumberPair>();
+        var baseAddr = aiThink + ChrIns.AiThinkOffsets.StringIndexedNumbersArray;
+        const int stride = ChrIns.AiThinkOffsets.StringIndexedNumberEntry.Stride;
+
+        var block = new MemoryBlock(_memoryService.ReadBytes(baseAddr, MaxStringIndexedNumbers * stride));
+
+        for (var i = 0; i < MaxStringIndexedNumbers; i++)
+        {
+            var offset = i * stride;
+            var stringIndex = block.GetString(
+                offset + ChrIns.AiThinkOffsets.StringIndexedNumberEntry.StringIndex, 128);
+
+            if (string.IsNullOrEmpty(stringIndex))
+                break;
+
+            var value = block.Get<float>(offset + ChrIns.AiThinkOffsets.StringIndexedNumberEntry.Value);
+            result.Add(new StringIndexedNumberPair(stringIndex, value));
+        }
+
+        return result;
+    }
+
     public float[] GetLuaTimers(nint aiThink) =>
         _memoryService.ReadArray<float>(aiThink + Offsets.ChrIns.AiThinkOffsets.LuaTimersArray, NumOfLuaTimers);
 
@@ -99,13 +126,15 @@ public class AiService : IAiService
     {
         List<SpEffectObserve> spEffectObserveList = [];
         var spEffectObserveComponent = aiThink + Offsets.ChrIns.AiThinkOffsets.SpEffectObserveComp;
-        var head = _memoryService.Read<nint>(spEffectObserveComponent + Offsets.ChrIns.AiThinkOffsets.SpEffectObserve.Head);
+        var head = _memoryService.Read<nint>(spEffectObserveComponent +
+                                             Offsets.ChrIns.AiThinkOffsets.SpEffectObserve.Head);
         var next = _memoryService.Read<nint>(head + Offsets.ChrIns.AiThinkOffsets.SpEffectObserveEntry.Next);
 
         while (next != head && next != 0)
         {
             var target = _memoryService.Read<int>(next + Offsets.ChrIns.AiThinkOffsets.SpEffectObserveEntry.Target);
-            var spEffectId = _memoryService.Read<int>(next + Offsets.ChrIns.AiThinkOffsets.SpEffectObserveEntry.SpEffectId);
+            var spEffectId =
+                _memoryService.Read<int>(next + Offsets.ChrIns.AiThinkOffsets.SpEffectObserveEntry.SpEffectId);
 
             spEffectObserveList.Add(new SpEffectObserve(target, spEffectId));
 
@@ -138,12 +167,13 @@ public class AiService : IAiService
     {
         var attackComp = aiThink + Offsets.ChrIns.AiThinkOffsets.AiAttackComp;
 
-        var coolTimeCount = _memoryService.Read<int>(attackComp + Offsets.ChrIns.AiThinkOffsets.AttackComp.CoolTimeCount);
+        var coolTimeCount =
+            _memoryService.Read<int>(attackComp + Offsets.ChrIns.AiThinkOffsets.AttackComp.CoolTimeCount);
         if (coolTimeCount == 0) return new List<CoolTimeEntry>();
 
         var listStart = attackComp + Offsets.ChrIns.AiThinkOffsets.AttackComp.CoolTimeList;
         var block = new MemoryBlock(_memoryService.ReadBytes(listStart, coolTimeCount * CoolTimeListStride));
-        
+
         var coolTimeList = new List<CoolTimeEntry>(coolTimeCount);
         for (var i = 0; i < coolTimeCount; i++)
         {
@@ -166,6 +196,7 @@ public class AiService : IAiService
         return _memoryService.Read<int>(topGoalChildGoalIdPtr);
     }
 
+    // 0x27A0 | 0x27A8 | 0x27B0 | 0x27B8
     public void InjectAiScript(byte[] script)
     {
         var bytes = AsmLoader.GetAsmBytes(AsmScript.LuaDoString);
@@ -180,6 +211,24 @@ public class AiService : IAiService
         ]);
         _memoryService.AllocateAndExecute(bytes);
         _memoryService.FreeMem(scriptPtr);
+    }
+
+    public void RequestAttackCooldown(nint aiThink, uint attackId)
+    {
+        var funcAddr = Functions.AiRequestAttackCooldown;
+        if (funcAddr == 0) return;
+
+        var bytes = AsmLoader.GetAsmBytes(AsmScript.AiRequestAttackCooldown);
+
+        AsmHelper.WriteAbsoluteAddresses(bytes, [
+            (aiThink, 2),
+            ((nint)funcAddr, 21)
+        ]);
+        AsmHelper.WriteImmediateDwords(bytes, [
+            ((int)attackId, 11)
+        ]);
+
+        _memoryService.AllocateAndExecute(bytes);
     }
 
     #endregion
