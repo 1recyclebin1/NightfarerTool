@@ -103,7 +103,7 @@ namespace NightfarerTool.Memory
                 
                 public static int NoGravity => Version switch
                 {
-                    Version1_3_3 => 0x1F2, 
+                    Version1_3_3 => 0x1F2, // 0x1EA also works without bit, seems worse tho
                     _ => 0
                 };
                 public const int NoGravityBit = 1 << 5;
@@ -1116,21 +1116,25 @@ namespace NightfarerTool.Memory
             // Hooks
             Hooks.UpdateCoords = moduleBase + Version switch
             {
+                Version1_3_3 => 0x470933,
                 _ => 0
             };
 
             Hooks.InAirTimer = moduleBase + Version switch
             {
+                Version1_3_3 => 0x4427db,
                 _ => 0
             };
 
             Hooks.NoClipKb = moduleBase + Version switch
             {
+                Version1_3_3 => 0x22125d0,
                 _ => 0
             };
 
             Hooks.NoClipTriggers = moduleBase + Version switch
             {
+                Version1_3_3 => 0x22116c6,
                 _ => 0
             };
 
