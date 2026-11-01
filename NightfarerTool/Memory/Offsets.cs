@@ -193,6 +193,7 @@ namespace NightfarerTool.Memory
             public static readonly int[] ChrActionRequestModule = [Modules, 0x80];
             public static readonly int[] ChrThrowModule = [Modules, 0x88];
             public static readonly int[] ChrSkillModule = [Modules, 0x148];
+            public static readonly int[] ChrMixcraftMagicModule = [Modules, 0x180]; // Recluse stuff
 
             public enum ChrDataOffsets
             {
@@ -289,6 +290,13 @@ namespace NightfarerTool.Memory
                 public const int CurrentSkillTimer = 0x24; // 0 = ready, counting = on cooldown
                 public const int SkillDuration = 0x28; // Read-Only, base * [+0x2c]
                 public const int MaxSkillCooldownMultiplier = 0x2C; // Writeable
+            }
+
+            public enum ChrMixcraftMagicOffsets
+            {
+                Ingredient1 = 0x10,
+                Ingredient2 = 0x11,
+                Ingredient3 = 0x13,
             }
 
             public static readonly int[] AiThink = [ChrManipulator, 0xC0];

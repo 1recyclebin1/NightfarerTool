@@ -253,6 +253,7 @@
         <Compile Include="Enums\ParamEnums\SwordArtsParam\SwordArtsShieldIconType.cs" />
         <Compile Include="Enums\ParamFieldDisplayMode.cs" />
         <Compile Include="Enums\Param.cs" />
+        <Compile Include="Enums\RecluseMixcraft.cs" />
         <Compile Include="Enums\SpeedBuffMode.cs" />
         <Compile Include="Enums\State.cs" />
         <Compile Include="GameIds\Emevd.cs" />

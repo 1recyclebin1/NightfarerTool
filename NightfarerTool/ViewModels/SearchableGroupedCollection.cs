@@ -58,7 +58,7 @@ public class SearchableGroupedCollection<TGroup, TItem> : BaseViewModel
         get => _selectedGroup;
         set
         {
-            if (!SetProperty(ref _selectedGroup, value) || value == null) return;
+            if (!SetProperty(ref _selectedGroup, value)) return;
 
             if (_isSearchActive)
             {
@@ -144,18 +144,21 @@ public class SearchableGroupedCollection<TGroup, TItem> : BaseViewModel
 
     public void UpdateItemsList()
     {
-        if (SelectedGroup == null || !_groupedItems.ContainsKey(SelectedGroup))
+        if (_additionalFilter != null)
         {
-            Items = new ObservableCollection<TItem>();
+            Items = new ObservableCollection<TItem>(_allItems.Where(_additionalFilter));
+            SelectedItem = Items.FirstOrDefault();
             return;
         }
 
-        var items = _groupedItems[SelectedGroup].AsEnumerable();
+        if (SelectedGroup == null || !_groupedItems.ContainsKey(SelectedGroup))
+        {
+            Items = new ObservableCollection<TItem>();
+            SelectedItem = default;
+            return;
+        }
 
-        if (_additionalFilter != null)
-            items = items.Where(_additionalFilter);
-
-        Items = new ObservableCollection<TItem>(items);
+        Items = new ObservableCollection<TItem>(_groupedItems[SelectedGroup]);
         SelectedItem = Items.FirstOrDefault();
     }
 

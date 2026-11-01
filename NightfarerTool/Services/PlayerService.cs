@@ -537,7 +537,7 @@ namespace NightfarerTool.Services
         public int GetHeroPresetId(Heroes.HeroId hero)
         {
             var gameDataMan = memoryService.Read<nint>(Offsets.GameDataMan.Base);
-            var selectionData = memoryService.Read<nint>(gameDataMan + 0x60);; // Hero Preset
+            var selectionData = memoryService.Read<nint>(gameDataMan + 0x60); // Hero Preset
             var header = memoryService.Read<nint>(selectionData + 0x08);
             var node = memoryService.Read<nint>(header + 0x08);
 
@@ -553,6 +553,41 @@ namespace NightfarerTool.Services
             }
 
             return -1;
+        }
+
+        public Ingredient[] GetMixcraftIngredients()
+        {
+            var module = GetChrMixCraftMagicPtr();
+
+            var bytes = memoryService.ReadBytes(module + (int)Offsets.ChrIns.ChrMixcraftMagicOffsets.Ingredient1, 3);
+
+            return
+            [
+                (Ingredient)bytes[0],
+                (Ingredient)bytes[1],
+                (Ingredient)bytes[2]
+            ];
+        }
+
+        public void SetMixcraftIngredient(int slot, Ingredient ingredient)
+        {
+            if (GetHeroId() != Heroes.HeroId.Recluse) return;
+            var module = GetChrMixCraftMagicPtr();
+
+            memoryService.Write(module +
+                                (int)Offsets.ChrIns.ChrMixcraftMagicOffsets.Ingredient1 + slot, (byte)ingredient);
+        }
+
+        public void SetMixcraftCocktail(Cocktail cocktail)
+        {
+            if (GetHeroId() != Heroes.HeroId.Recluse) return;
+
+            var module = GetChrMixCraftMagicPtr();
+            var ingredients = cocktail.GetIngredients();
+
+            memoryService.WriteBytes(module +
+                                     (int)Offsets.ChrIns.ChrMixcraftMagicOffsets.Ingredient1,
+                [(byte)ingredients[0], (byte)ingredients[1], (byte)ingredients[2]]);
         }
 
         public long GetHandle() =>
@@ -601,6 +636,9 @@ namespace NightfarerTool.Services
         private nint GetChrSkillModulePtr() =>
             memoryService.FollowPointers(Offsets.WorldChrMan.Base,
                 [Offsets.WorldChrMan.PlayerIns, ..Offsets.ChrIns.ChrSkillModule], true);
+
+        private nint GetChrMixCraftMagicPtr() => memoryService.FollowPointers(Offsets.WorldChrMan.Base,
+            [Offsets.WorldChrMan.PlayerIns, ..Offsets.ChrIns.ChrMixcraftMagicModule], true);
 
         private Position GetPlayerPosition()
         {

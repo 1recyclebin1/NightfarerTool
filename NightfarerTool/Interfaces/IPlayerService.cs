@@ -57,4 +57,7 @@ public interface IPlayerService
     Heroes.HeroId GetHeroId();
     void ChangeHero(Heroes.HeroId hero, Heroes.Outfit outfit);
     void ChangeCharaInit(uint charaInitParamId);
+    Ingredient[] GetMixcraftIngredients();
+    void SetMixcraftIngredient(int slot, Ingredient ingredient);
+    void SetMixcraftCocktail(Cocktail cocktail);
 }

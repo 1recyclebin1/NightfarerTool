@@ -17,7 +17,6 @@ namespace NightfarerTool.ViewModels
 {
     public class PlayerViewModel : BaseViewModel
     {
-        private int _currentRuneLevel;
         private bool _customHpHasBeenSet = !string.IsNullOrWhiteSpace(SettingsManager.Default.SaveCustomHp);
         private bool _customFpHasBeenSet = !string.IsNullOrWhiteSpace(SettingsManager.Default.SaveCustomFp);
 
@@ -629,6 +628,7 @@ namespace NightfarerTool.ViewModels
                 {
                     OnPropertyChanged(nameof(CurrentHeroName));
                     OnPropertyChanged(nameof(IsRevenant));
+                    OnPropertyChanged(nameof(IsRecluse));
                 }
             }
         }
@@ -636,6 +636,62 @@ namespace NightfarerTool.ViewModels
         public string CurrentHeroName => Heroes.GetName(CurrentHeroId);
 
         public bool IsRevenant => CurrentHeroId == Heroes.HeroId.Revenant;
+
+        public bool IsRecluse => CurrentHeroId == Heroes.HeroId.Recluse;
+
+        public Ingredient[] MixcraftIngredientOptions { get; } =
+            (Ingredient[])Enum.GetValues(typeof(Ingredient));
+
+        public KeyValuePair<Cocktail, string>[] MixcraftCocktailOptions { get; } =
+            Enum.GetValues(typeof(Cocktail))
+                .Cast<Cocktail>()
+                .OrderBy(cocktail => (int)cocktail)
+                .Select(cocktail => new KeyValuePair<Cocktail, string>(
+                    cocktail, cocktail.GetName()))
+                .ToArray();
+
+
+        private bool CanEditMixcraft => AreOptionsEnabled && !_pauseUpdates && IsRecluse;
+
+        private Cocktail? _currentCocktail;
+
+        public Cocktail? CurrentCocktail
+        {
+            get => _currentCocktail;
+            set
+            {
+                if (!SetProperty(ref _currentCocktail, value)) return;
+                if (!CanEditMixcraft || !value.HasValue) return;
+
+                _playerService.SetMixcraftCocktail(value.Value);
+                RefreshMixcraft();
+            }
+        }
+
+        private Ingredient _mixcraftIngredient1;
+
+        public Ingredient MixcraftIngredient1
+        {
+            get => _mixcraftIngredient1;
+            set => SetMixcraftIngredient(ref _mixcraftIngredient1, value, 0, nameof(MixcraftIngredient1));
+        }
+
+        private Ingredient _mixcraftIngredient2;
+
+        public Ingredient MixcraftIngredient2
+        {
+            get => _mixcraftIngredient2;
+            set => SetMixcraftIngredient(ref _mixcraftIngredient2, value, 1, nameof(MixcraftIngredient2));
+        }
+
+        private Ingredient _mixcraftIngredient3;
+
+        public Ingredient MixcraftIngredient3
+        {
+            get => _mixcraftIngredient3;
+            set => SetMixcraftIngredient(ref _mixcraftIngredient3, value, 2, nameof(MixcraftIngredient3));
+        }
+
 
         private int _runeLevel;
 
@@ -847,7 +903,7 @@ namespace NightfarerTool.ViewModels
         {
             AreOptionsEnabled = true;
 
-            LoadStats();
+            RefreshHeroStats(true);
             _gameTickService.Subscribe(PlayerTick);
             _pauseUpdates = false;
 //            IsDlcAvailable = _dlcService.IsDlcAvailable;
@@ -890,6 +946,7 @@ namespace NightfarerTool.ViewModels
             _gameTickService.Unsubscribe(PlayerTick);
             CurrentHeroId = default;
             ClearRevenantSummons();
+            RefreshMixcraft();
         }
 
         private void RegisterHotkeys()
@@ -967,6 +1024,7 @@ namespace NightfarerTool.ViewModels
             if (IsNoUltimateCooldownEnabled) TryApplyNoUltimateCooldown();
             RefreshHeroStats();
             RefreshRevenantSummons();
+            RefreshMixcraft();
         }
 
         private void ChangeHero()
@@ -974,7 +1032,7 @@ namespace NightfarerTool.ViewModels
             if (!AreOptionsEnabled || _pauseUpdates) return;
 
             _playerService.ChangeHero(SelectedHeroId, SelectedOutfit);
-            RefreshHeroStats();
+            RefreshHeroStats(true);
         }
 
         public KeyValuePair<Heroes.Outfit, string>[] OutfitOptions =>
@@ -1032,17 +1090,15 @@ namespace NightfarerTool.ViewModels
             _playerService.SetCurrentUltimateTimer(maxUltimateCooldown);
         }
 
-        private void RefreshHeroStats()
+        private void RefreshHeroStats(bool refresh = false)
         {
             var heroId = _playerService.GetHeroId();
             int runeLevel = _playerService.GetRuneLevel();
 
-            if (CurrentHeroId == heroId && _currentRuneLevel == runeLevel) return;
+            if (!refresh && CurrentHeroId == heroId && RuneLevel == runeLevel) return;
 
             CurrentHeroId = heroId;
             RuneLevel = runeLevel;
-            _currentRuneLevel = runeLevel;
-
             LoadStats();
         }
 
@@ -1082,6 +1138,36 @@ namespace NightfarerTool.ViewModels
                 summon.Clear();
         }
 
+        private void SetMixcraftIngredient(ref Ingredient field,
+            Ingredient value, int slot, string propertyName)
+        {
+            if (!SetProperty(ref field, value, propertyName)) return;
+            if (!CanEditMixcraft) return;
+
+            _playerService.SetMixcraftIngredient(slot, value);
+            RefreshMixcraft();
+        }
+
+        private void RefreshMixcraft()
+        {
+            var ingredients = IsRecluse
+                ? _playerService.GetMixcraftIngredients()
+                : null;
+
+            Ingredient first = ingredients?[0] ?? Ingredient.Empty;
+            Ingredient second = ingredients?[1] ?? Ingredient.Empty;
+            Ingredient third = ingredients?[2] ?? Ingredient.Empty;
+
+            Cocktail? cocktail = ingredients == null
+                ? null
+                : RecluseMixcraft.GetCocktail(first, second, third);
+
+            SetProperty(ref _mixcraftIngredient1, first, nameof(MixcraftIngredient1));
+            SetProperty(ref _mixcraftIngredient2, second, nameof(MixcraftIngredient2));
+            SetProperty(ref _mixcraftIngredient3, third, nameof(MixcraftIngredient3));
+            SetProperty(ref _currentCocktail, cocktail, nameof(CurrentCocktail));
+        }
+
         private void LoadStats()
         {
             Stats stats = _playerService.GetStats();
@@ -1093,7 +1179,6 @@ namespace NightfarerTool.ViewModels
             Intelligence = stats.Intelligence;
             Faith = stats.Faith;
             Arcane = stats.Arcane;
-            RuneLevel = _playerService.GetRuneLevel();
         }
 
         private ChrInsEntry GetRevenantSummon(RevenantSummonViewModel summon)

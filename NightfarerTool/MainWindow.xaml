@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:NightfarerTool.Controls"
         Title="Nightfarer Tool"
-        Height="740"
+        Height="720"
         Width="600"
         Background="{StaticResource BackgroundBrush}"
         Foreground="{StaticResource TextBrush}"

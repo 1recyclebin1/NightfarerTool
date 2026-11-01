@@ -25,8 +25,8 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
-                <RowDefinition />
-                <RowDefinition />
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             <Grid Grid.Row="0">
                 <Grid.ColumnDefinitions>
@@ -282,9 +282,7 @@
                     <CheckBox Content="Infinite Poise"
                               IsChecked="{Binding IsInfinitePoiseEnabled}"
                               Margin="0,2" />
-                    <CheckBox Content="No Skill Cooldown"
-                              IsChecked="{Binding IsNoSkillCooldownEnabled}"
-                              Margin="0,2" />
+                    
 
                 </StackPanel>
 
@@ -307,9 +305,7 @@
                               ToolTip="Regenerate 3.3% of max FP per tick"
                               IsChecked="{Binding IsFpRegenEnabled}"
                               Margin="0,2" />
-                    <CheckBox Content="No Ultimate Cooldown"
-                              IsChecked="{Binding IsNoUltimateCooldownEnabled}"
-                              Margin="0,2" />
+                    
                 </StackPanel>
 
                 <StackPanel Grid.Column="2" Margin="5, 0, 0, 0">
@@ -319,15 +315,16 @@
                     <CheckBox Content="One Shot"
                               IsChecked="{Binding IsOneShotEnabled}"
                               Margin="0,2" />
-                    <CheckBox Content="No Runes from Enemies"
-                              IsChecked="{Binding IsNoRuneGainEnabled}"
-                              Margin="0,2" />
                     <CheckBox Content="No Rune Loss on Death"
                               IsChecked="{Binding IsNoRuneLossEnabled}"
                               Margin="0,2" />
-                    <CheckBox Content="Faster Death"
-                              IsChecked="{Binding IsFasterDeathEnabled}"
+                    <CheckBox Content="No Skill Cooldown"
+                              IsChecked="{Binding IsNoSkillCooldownEnabled}"
                               Margin="0,2" />
+                    <CheckBox Content="No Ultimate Cooldown"
+                              IsChecked="{Binding IsNoUltimateCooldownEnabled}"
+                              Margin="0,2" />
+                    
                 </StackPanel>
             </Grid>
 
@@ -383,7 +380,7 @@
 
             </Grid>
 
-            <Grid Grid.Row="5" Margin="0,0,0,5">
+            <Grid Grid.Row="5" Margin="0,0,0,3">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
@@ -667,6 +664,64 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
+
+                <!-- Recluse Cocktails -->
+                <Grid Grid.Column="2" Margin="10,0,5,0">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding AreOptionsEnabled}" Value="True" />
+                                        <Condition Binding="{Binding IsRecluse}" Value="True" />
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="Cocktail" FontWeight="SemiBold"
+                               VerticalAlignment="Center" Margin="0,0,8,4" />
+                    <ComboBox Grid.Row="0" Grid.Column="1"
+                              ItemsSource="{Binding MixcraftCocktailOptions}"
+                              DisplayMemberPath="Value"
+                              SelectedValuePath="Key"
+                              SelectedValue="{Binding CurrentCocktail, Mode=TwoWay}"
+                              Height="24" Margin="0,0,0,4" />
+
+                    <TextBlock Grid.Row="1" Text="Ingredient 1" FontWeight="SemiBold"
+                               VerticalAlignment="Center" Margin="0,0,8,4" />
+                    <ComboBox Grid.Row="1" Grid.Column="1"
+                              ItemsSource="{Binding MixcraftIngredientOptions}"
+                              SelectedItem="{Binding MixcraftIngredient1, Mode=TwoWay}"
+                              Height="24" Margin="0,0,0,4" />
+
+                    <TextBlock Grid.Row="2" Text="Ingredient 2" FontWeight="SemiBold"
+                               VerticalAlignment="Center" Margin="0,0,8,4" />
+                    <ComboBox Grid.Row="2" Grid.Column="1"
+                              ItemsSource="{Binding MixcraftIngredientOptions}"
+                              SelectedItem="{Binding MixcraftIngredient2, Mode=TwoWay}"
+                              Height="24" Margin="0,0,0,4" />
+
+                    <TextBlock Grid.Row="3" Text="Ingredient 3" FontWeight="SemiBold"
+                               VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <ComboBox Grid.Row="3" Grid.Column="1"
+                              ItemsSource="{Binding MixcraftIngredientOptions}"
+                              SelectedItem="{Binding MixcraftIngredient3, Mode=TwoWay}"
+                              Height="24" />
+                </Grid>
             </Grid>
 
 
