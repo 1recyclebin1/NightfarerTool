@@ -51,5 +51,7 @@ public enum AsmScript
     SpeedBuff,
     LevelUp,
     PoiseMultiplier,
-    AiRequestAttackCooldown
+    AiRequestAttackCooldown,
+    MatrixVectorProduct,
+    ChangeHero
 }

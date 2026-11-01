@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Input;
@@ -26,6 +27,8 @@ namespace NightfarerTool.ViewModels
 
         private bool _pauseUpdates = true;
 
+        private Heroes.HeroId _currentHeroId;
+
         private readonly IPlayerService _playerService;
         private readonly IParamService _paramService;
 
@@ -40,14 +43,22 @@ namespace NightfarerTool.ViewModels
         private readonly IEzStateService _ezStateService;
         private readonly IGameTickService _gameTickService;
         private readonly IDamageService _damageService;
+        private readonly IChrInsService _chrInsService;
 
         public static readonly long[] NewGameEventIds = [50, 51, 52, 53, 54, 55, 56, 57];
 
-        
+        public RevenantSummonViewModel[] RevenantSummons { get; } =
+        [
+            new("Helen", 137030000),
+            new("Fredrick", 143400000),
+            new("Sebastian", 149610000)
+        ];
+
+
         public PlayerViewModel(IPlayerService playerService, IStateService stateService, HotkeyManager hotkeyManager,
             IEventService eventService, ISpEffectService spEffectService, IEmevdService emevdService,
             IDlcService dlcService, IEzStateService ezStateService, IGameTickService gameTickService,
-            IParamService paramService, IDamageService damageService)
+            IParamService paramService, IDamageService damageService, IChrInsService chrInsService)
         {
             _playerService = playerService;
             _hotkeyManager = hotkeyManager;
@@ -59,6 +70,7 @@ namespace NightfarerTool.ViewModels
             _gameTickService = gameTickService;
             _paramService = paramService;
             _damageService = damageService;
+            _chrInsService = chrInsService;
 
             RegisterHotkeys();
 
@@ -87,6 +99,7 @@ namespace NightfarerTool.ViewModels
             SetRuneLevelOneCommand = new DelegateCommand(SetRuneLevelOne);
             LevelUpCommand = new DelegateCommand(LevelUp);
             GetPlayerInsCommand = new DelegateCommand(GetPlayerIns);
+            ChangeHeroCommand = new DelegateCommand(ChangeHero);
 
             ApplyPrefs();
         }
@@ -135,8 +148,8 @@ namespace NightfarerTool.ViewModels
                 }
             }
         }
-        
-        
+
+
         private bool _isPoiseDamageMultiplierEnabled;
 
         public bool IsPoiseDamageMultiplierEnabled
@@ -146,7 +159,8 @@ namespace NightfarerTool.ViewModels
             {
                 if (SetProperty(ref _isPoiseDamageMultiplierEnabled, value))
                 {
-                    _damageService.TogglePoiseDamageMultiplier(_isPoiseDamageMultiplierEnabled, OutgoingPoiseDamageMultiplier, IncomingDamageMultiplier);
+                    _damageService.TogglePoiseDamageMultiplier(_isPoiseDamageMultiplierEnabled,
+                        OutgoingPoiseDamageMultiplier, IncomingDamageMultiplier);
                 }
             }
         }
@@ -165,7 +179,7 @@ namespace NightfarerTool.ViewModels
                 }
             }
         }
-        
+
         private float _incomingPoiseDamageMultiplier = 1f;
 
         public float IncomingPoiseDamageMultiplier
@@ -180,7 +194,7 @@ namespace NightfarerTool.ViewModels
                 }
             }
         }
-        
+
 
         #region Commands
 
@@ -201,8 +215,9 @@ namespace NightfarerTool.ViewModels
         public ICommand SetMaxLevelCommand { get; set; }
         public ICommand SetRuneLevelOneCommand { get; set; }
         public ICommand LevelUpCommand { get; set; }
-        
+
         public ICommand GetPlayerInsCommand { get; set; }
+        public ICommand ChangeHeroCommand { get; set; }
 
         #endregion
 
@@ -307,11 +322,11 @@ namespace NightfarerTool.ViewModels
             get => _isNoSkillCooldownEnabled;
             set
             {
-               if (SetProperty(ref _isNoSkillCooldownEnabled, value))
-               {
-                   TryApplyNoSkillCooldown();
-                   _playerService.NoSkillCooldown(_isNoSkillCooldownEnabled);
-               }
+                if (SetProperty(ref _isNoSkillCooldownEnabled, value))
+                {
+                    TryApplyNoSkillCooldown();
+                    _playerService.NoSkillCooldown(_isNoSkillCooldownEnabled);
+                }
             }
         }
 
@@ -320,12 +335,28 @@ namespace NightfarerTool.ViewModels
         public bool IsNoUltimateCooldownEnabled
         {
             get => _isNoUltimateCooldownEnabled;
-            set {
-               if (SetProperty(ref _isNoUltimateCooldownEnabled, value))
-               {
-                   TryApplyNoUltimateCooldown();
-                   _playerService.NoUltimateCooldown(_isNoUltimateCooldownEnabled);
-               }
+            set
+            {
+                if (SetProperty(ref _isNoUltimateCooldownEnabled, value))
+                {
+                    TryApplyNoUltimateCooldown();
+                    _playerService.NoUltimateCooldown(_isNoUltimateCooldownEnabled);
+                }
+            }
+        }
+
+        public Heroes.HeroId[] HeroOptions { get; } =
+            (Heroes.HeroId[])Enum.GetValues(typeof(Heroes.HeroId));
+
+        private Heroes.HeroId _selectedHeroId = Heroes.HeroId.Wylder;
+
+        public Heroes.HeroId SelectedHeroId
+        {
+            get => _selectedHeroId;
+            set
+            {
+                if (SetProperty(ref _selectedHeroId, value))
+                    OnPropertyChanged(nameof(OutfitOptions));
             }
         }
 
@@ -488,7 +519,7 @@ namespace NightfarerTool.ViewModels
                 }
             }
         }
-        
+
 
         private bool _isInfiniteFpEnabled;
 
@@ -588,6 +619,23 @@ namespace NightfarerTool.ViewModels
                 }
             }
         }
+
+        public Heroes.HeroId CurrentHeroId
+        {
+            get => _currentHeroId;
+            private set
+            {
+                if (SetProperty(ref _currentHeroId, value))
+                {
+                    OnPropertyChanged(nameof(CurrentHeroName));
+                    OnPropertyChanged(nameof(IsRevenant));
+                }
+            }
+        }
+
+        public string CurrentHeroName => Heroes.GetName(CurrentHeroId);
+
+        public bool IsRevenant => CurrentHeroId == Heroes.HeroId.Revenant;
 
         private int _runeLevel;
 
@@ -771,7 +819,6 @@ namespace NightfarerTool.ViewModels
             get => _showPlayerLocation;
             set => SetProperty(ref _showPlayerLocation, value);
         }
-        
 
         #endregion
 
@@ -831,7 +878,8 @@ namespace NightfarerTool.ViewModels
             if (IsDamageMultiplierEnabled)
                 _damageService.ToggleDamageMultiplier(true, OutgoingDamageMultiplier, IncomingDamageMultiplier);
             if (IsPoiseDamageMultiplierEnabled)
-                _damageService.TogglePoiseDamageMultiplier(true, OutgoingPoiseDamageMultiplier, IncomingDamageMultiplier);
+                _damageService.TogglePoiseDamageMultiplier(true, OutgoingPoiseDamageMultiplier,
+                    IncomingDamageMultiplier);
             _pauseUpdates = false;
         }
 
@@ -840,6 +888,8 @@ namespace NightfarerTool.ViewModels
             AreOptionsEnabled = false;
             _pauseUpdates = true;
             _gameTickService.Unsubscribe(PlayerTick);
+            CurrentHeroId = default;
+            ClearRevenantSummons();
         }
 
         private void RegisterHotkeys()
@@ -911,14 +961,37 @@ namespace NightfarerTool.ViewModels
             CurrentFp = _playerService.GetCurrentFp();
             CurrentMaxFp = _playerService.GetMaxFp();
             PlayerSpeed = _playerService.GetSpeed();
-            int newRuneLevel = _playerService.GetRuneLevel();
             CurrentAnimation = _playerService.GetCurrentAnimation();
             if (ShowPlayerLocation) MapLocation = _playerService.GetMapLocation();
+            if (IsNoSkillCooldownEnabled) TryApplyNoSkillCooldown();
+            if (IsNoUltimateCooldownEnabled) TryApplyNoUltimateCooldown();
+            RefreshHeroStats();
+            RefreshRevenantSummons();
+        }
 
-            if (_currentRuneLevel == newRuneLevel) return;
-            RuneLevel = newRuneLevel;
-            _currentRuneLevel = newRuneLevel;
-            LoadStats();
+        private void ChangeHero()
+        {
+            if (!AreOptionsEnabled || _pauseUpdates) return;
+
+            _playerService.ChangeHero(SelectedHeroId, SelectedOutfit);
+            RefreshHeroStats();
+        }
+
+        public KeyValuePair<Heroes.Outfit, string>[] OutfitOptions =>
+            Enum.GetValues(typeof(Heroes.Outfit))
+                .Cast<Heroes.Outfit>()
+                .OrderBy(outfit => (int)outfit)
+                .Select(outfit => new KeyValuePair<Heroes.Outfit, string>(
+                    outfit, Heroes.GetOutfitName(SelectedHeroId, outfit)))
+                .ToArray();
+
+
+        private Heroes.Outfit _selectedOutfit = Heroes.Outfit.LastEquipped;
+
+        public Heroes.Outfit SelectedOutfit
+        {
+            get => _selectedOutfit;
+            set => SetProperty(ref _selectedOutfit, value);
         }
 
         private void TryApplyHot()
@@ -946,19 +1019,68 @@ namespace NightfarerTool.ViewModels
             float currentSkillCooldown = _playerService.GetCurrentSkillTimer();
             float maxSkillCooldown = _playerService.GetMaxSkillTimer();
 
-            if (currentSkillCooldown == 0f) return; 
-                _playerService.SetCurrentSkillTimer(maxSkillCooldown);
+            if (currentSkillCooldown == 0f) return;
+            _playerService.SetCurrentSkillTimer(maxSkillCooldown);
         }
-        
+
         private void TryApplyNoUltimateCooldown()
         {
             float currentUltimateCooldown = _playerService.GetCurrentUltimateTimer();
             float maxUltimateCooldown = _playerService.GetMaxUltimateTimer();
 
-            if (currentUltimateCooldown >= maxUltimateCooldown) return; 
-                _playerService.SetCurrentUltimateTimer(maxUltimateCooldown);
+            if (currentUltimateCooldown >= maxUltimateCooldown) return;
+            _playerService.SetCurrentUltimateTimer(maxUltimateCooldown);
         }
 
+        private void RefreshHeroStats()
+        {
+            var heroId = _playerService.GetHeroId();
+            int runeLevel = _playerService.GetRuneLevel();
+
+            if (CurrentHeroId == heroId && _currentRuneLevel == runeLevel) return;
+
+            CurrentHeroId = heroId;
+            RuneLevel = runeLevel;
+            _currentRuneLevel = runeLevel;
+
+            LoadStats();
+        }
+
+        private void RefreshRevenantSummons()
+        {
+            if (!IsRevenant)
+            {
+                ClearRevenantSummons();
+                return;
+            }
+
+            var entries = _chrInsService.GetNearbyChrInsEntries();
+
+            foreach (var summon in RevenantSummons)
+            {
+                var entry = entries.FirstOrDefault(entry =>
+                    entry.ChrIns != 0 &&
+                    _chrInsService.GetNpcParamId(entry.ChrIns) == summon.NpcParamId);
+
+                if (entry == null)
+                {
+                    summon.Clear();
+                    continue;
+                }
+
+                summon.Update(
+                    _chrInsService.GetCurrentHp(entry.ChrIns),
+                    _chrInsService.GetMaxHp(entry.ChrIns));
+
+                summon.OnHeal = HealRevenantSummon;
+            }
+        }
+
+        private void ClearRevenantSummons()
+        {
+            foreach (var summon in RevenantSummons)
+                summon.Clear();
+        }
 
         private void LoadStats()
         {
@@ -972,6 +1094,35 @@ namespace NightfarerTool.ViewModels
             Faith = stats.Faith;
             Arcane = stats.Arcane;
             RuneLevel = _playerService.GetRuneLevel();
+        }
+
+        private ChrInsEntry GetRevenantSummon(RevenantSummonViewModel summon)
+        {
+            if (!AreOptionsEnabled || _pauseUpdates || !IsRevenant)
+                return null;
+
+            var entries = _chrInsService.GetNearbyChrInsEntries()
+                .Where(entry =>
+                    entry.ChrIns != 0 &&
+                    _chrInsService.GetNpcParamId(entry.ChrIns) == summon.NpcParamId)
+                .Take(2)
+                .ToArray();
+
+            return entries.Length == 1 ? entries[0] : null;
+        }
+
+        private void HealRevenantSummon(RevenantSummonViewModel summon)
+        {
+            var entry = GetRevenantSummon(summon);
+            if (entry == null) return;
+
+            int currentHp = _chrInsService.GetCurrentHp(entry.ChrIns);
+            int maxHp = _chrInsService.GetMaxHp(entry.ChrIns);
+
+            if (currentHp <= 0 || maxHp <= 0) return;
+
+            _chrInsService.SetHp(entry.ChrIns, maxHp);
+            summon.Update(_chrInsService.GetCurrentHp(entry.ChrIns), maxHp);
         }
 
         private void SetRfbs() => _playerService.SetRfbs();
@@ -1078,7 +1229,11 @@ namespace NightfarerTool.ViewModels
             _spEffectService.ApplySpEffect(playerIns, SpEffect.RuneArc);
         }
 
-        private void GiveRunes() => _playerService.GiveRunes(Runes);
+
+        private void GiveRunes()
+        {
+            //    _playerService.GiveRunes(Runes);
+        }
 
         private void ToggleSpeed()
         {
@@ -1119,7 +1274,7 @@ namespace NightfarerTool.ViewModels
         {
             _playerService.SetRuneLevel(1);
         }
-        
+
         private void LevelUp()
         {
             var currentLevel = _playerService.GetRuneLevel();
@@ -1129,7 +1284,7 @@ namespace NightfarerTool.ViewModels
 
         private void SetMaxLevel()
         {
-                _playerService.SetRuneLevel(15);
+            _playerService.SetRuneLevel(15);
         }
 
 

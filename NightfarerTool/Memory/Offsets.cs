@@ -614,6 +614,7 @@ namespace NightfarerTool.Memory
                 RuneLevel = 0x68,
                 Runes = 0x6C,
                 RuneMemory = 0x70,
+                HeroId = 0xC7,
             }
 
             public const int Options = 0;
@@ -792,6 +793,9 @@ namespace NightfarerTool.Memory
             public static nint LuaDoString;
             public static nint RefreshFromStorage;
             public static nint LevelUp; // 40 53 48 83 EC 40 89 51 68 44 8B C2 48 8D 54 24 20
+            public static nint ChangeHero; // CharaInit stuff
+            public static nint ChangePlayerStats; // This only updates level and attributes
+            public static nint ReflectChangedPlayerstats; // This tells the game to reflect the changes of the new stats
             public static nint AiRequestAttackCooldown; 
         }
 
@@ -1055,7 +1059,7 @@ namespace NightfarerTool.Memory
 
             Functions.GetMovement = moduleBase + Version switch
             {
-                Version1_3_3 => 0x27eb8e0, // not 100% certain
+                Version1_3_3 => 0x27eb8e0, 
                 _ => 0
             };
 
@@ -1104,6 +1108,24 @@ namespace NightfarerTool.Memory
             Functions.LevelUp = moduleBase + Version switch
             {
                 Version1_3_3 => 0x7ECD70,
+                _ => 0
+            };
+            
+            Functions.ChangeHero = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x202AA0,
+                _ => 0
+            };
+            
+            Functions.ChangePlayerStats = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x209E20,
+                _ => 0
+            };
+            
+            Functions.ReflectChangedPlayerstats = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x20DCD0,
                 _ => 0
             };
             
@@ -1199,8 +1221,10 @@ namespace NightfarerTool.Memory
                 _ => 0
             };
 
-            Hooks.SetActionRequested = moduleBase + Version switch
+            Hooks.SetActionRequested = moduleBase + Version switch 
+                // 3 weapon art, 5 backstep, 6 jump, 12 backstep again?, 13 is roll so it moved 2 from er | surely don't need extra stuff for other nightfarers :hu:
             {
+                Version1_3_3 => 0x3E9849,
                 _ => 0
             };
 

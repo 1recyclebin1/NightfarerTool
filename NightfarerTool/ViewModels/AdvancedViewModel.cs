@@ -52,7 +52,7 @@ public class AdvancedViewModel : BaseViewModel
         _playerService = playerService;
         _hotkeyManager = hotkeyManager;
         _gameTickService = gameTickService;
-        
+
         _aiService = aiService;
         _utilityService = utilityService;
         _hotkeyManager = hotkeyManager;
@@ -64,6 +64,7 @@ public class AdvancedViewModel : BaseViewModel
         stateService.Subscribe(State.NotLoaded, OnGameNotLoaded);
 
         SpawnWithEquipIdCommand = new DelegateCommand(SpawnWithEquipId);
+        SwapCharaInitParamIdCommand = new DelegateCommand(SwapCharaInitParamId);
         OpenParamEditorCommand = new DelegateCommand(OpenParamEditor);
         ApplySpEffectCommand = new DelegateCommand(ApplySpEffect);
         RemoveSpEffectCommand = new DelegateCommand(RemoveSpEffect);
@@ -74,13 +75,15 @@ public class AdvancedViewModel : BaseViewModel
         SelectedEquipType = EquipTypes[0].Value;
 
         _paramEditorViewModel = new ParamEditorViewModel(paramRepository, paramService);
-        _chrInsWindowViewModel = new ChrInsWindowViewModel(stateService, gameTickService, playerService, chrInsService, aiWindowService);
+        _chrInsWindowViewModel =
+            new ChrInsWindowViewModel(stateService, gameTickService, playerService, chrInsService, aiWindowService);
     }
 
 
     #region Commands
 
     public ICommand SpawnWithEquipIdCommand { get; set; }
+    public ICommand SwapCharaInitParamIdCommand { get; set; }
     public ICommand OpenParamEditorCommand { get; set; }
     public ICommand ApplySpEffectCommand { get; set; }
     public ICommand RemoveSpEffectCommand { get; set; }
@@ -169,6 +172,14 @@ public class AdvancedViewModel : BaseViewModel
     {
         get => _equipId;
         set => SetProperty(ref _equipId, value);
+    }
+    
+    private string _CharaInitId;
+
+    public string CharaInitId
+    {
+        get => _CharaInitId;
+        set => SetProperty(ref _CharaInitId, value);
     }
 
     private bool _areOptionsEnabled;
@@ -259,6 +270,20 @@ public class AdvancedViewModel : BaseViewModel
 
         uint itemId = equipId + SelectedEquipType;
         _itemService.SpawnItem((int)itemId, 1, -1, false, 1);
+    }
+
+    private void SwapCharaInitParamId()
+    {
+        if (!AreOptionsEnabled) return;
+        if (!uint.TryParse(CharaInitId?.Trim(), NumberStyles.Integer,
+                CultureInfo.InvariantCulture, out uint charaInitId))
+        {
+            MsgBox.Show("Invalid CharaInitParam ID");
+            return;
+        }
+
+
+        _playerService.ChangeCharaInit(charaInitId);
     }
 
     private void OpenParamEditor()
@@ -356,7 +381,7 @@ public class AdvancedViewModel : BaseViewModel
         };
 
         _utilityService.PatchDebugFont();
-        
+
         _chrInsWindow.Show();
         _chrInsWindowViewModel.NotifyWindowOpen();
 
@@ -383,7 +408,7 @@ public class AdvancedViewModel : BaseViewModel
         var content = File.ReadAllText(dialog.FileName).Replace("\r\n", "\n");
         var scriptWithNullTermination = Encoding.UTF8.GetBytes(content + '\0');
 
-        
+
         _aiService.InjectAiScript(scriptWithNullTermination);
     }
 
@@ -396,7 +421,7 @@ public class AdvancedViewModel : BaseViewModel
 
         return (chrTypeInvalid, characterTypeInvalid, teamTypeInvalid);
     }
-    
+
 
     private bool HasRegisterTableGoal(IEnumerable<string> firstLines) =>
         firstLines.Any(line => line.Contains("RegisterTableGoal"));

@@ -54,4 +54,7 @@ public interface IPlayerService
     float GetMaxUltimateTimer();
     void NoSkillCooldown(bool isNoSkillCooldownEnabled);
     void NoUltimateCooldown(bool isNoUltimateCooldownEnabled);
+    Heroes.HeroId GetHeroId();
+    void ChangeHero(Heroes.HeroId hero, Heroes.Outfit outfit);
+    void ChangeCharaInit(uint charaInitParamId);
 }

@@ -141,6 +141,7 @@
         <Compile Include="Enums\Affinity.cs" />
         <Compile Include="Enums\AsmScript.cs" />
         <Compile Include="Enums\GameVersion.cs" />
+        <Compile Include="Enums\Heroes.cs" />
         <Compile Include="Enums\HotkeyActions.cs" />
         <Compile Include="Enums\IdentityTypes.cs" />
         <Compile Include="Enums\ParamEnums\AtkParam\AtkParamAtkAttrType.cs" />
@@ -389,6 +390,7 @@
         <Compile Include="ViewModels\LuaNumberViewModel.cs" />
         <Compile Include="ViewModels\LuaTimerViewModel.cs" />
         <Compile Include="ViewModels\ParamEditorViewModel.cs" />
+        <Compile Include="ViewModels\RevenantSummonViewModel.cs" />
         <Compile Include="ViewModels\SearchableGroupedCollection.cs" />
         <Compile Include="ViewModels\SettingsViewModel.cs" />
         <Compile Include="ViewModels\SpEffectViewModel.cs" />

@@ -60,18 +60,18 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 83 fa 11                cmp    edx,0x11
+        ///   Looks up a localized string similar to 83 f9 13                cmp    ecx,0x13
         ///75 0b                   jne    10 &lt;check_jump&gt;
         ///80 3d 1a 00 00 00 01    cmp    BYTE PTR [rip+0x1a],0x1        # 26 &lt;rollFlag&gt;
         ///74 12                   je     20 &lt;block&gt;
         ///eb 11                   jmp    21 &lt;normal&gt;
         ///
         ///000000000010 &lt;check_jump&gt;:
-        ///83 fa 06                cmp    edx,0x6
+        ///83 f9 06                cmp    ecx,0x6
         ///75 0c                   jne    21 &lt;normal&gt;
-        ///80 3d 0b 00 00 00 01    cmp    BYTE PTR [rip+0xb],0x1        # 27 &lt;jumpFlag&gt;
+        ///80 3d 0b 00 00 00 01    cmp    BYTE PTR [rip+0xb],0x1         # 27 &lt;jumpFlag&gt;
         ///74 02                   je     20 &lt;block&gt;
-        ///eb 01                  [rest of string was truncated]&quot;;.
+        ///eb 01                 [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ActionRequestIntercept {
             get {
@@ -552,6 +552,25 @@ namespace NightfarerTool.Properties {
         internal static string CancelSpeedBuff {
             get {
                 return ResourceManager.GetString("CancelSpeedBuff", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 48 83 EC 48                      sub rsp,0x48
+        ///48 B9 00 00 00 00 00 00 00 00    mov rcx,GameDataManAddress
+        ///48 8B 09                         mov rcx,[rcx]
+        ///48 85 C9                         test rcx,rcx
+        ///74 69                            jz done
+        ///48 8B 51 08                      mov rdx,[rcx+0x8]
+        ///48 85 D2                         test rdx,rdx
+        ///74 60                            jz done
+        ///48 89 54 24 28                   mov [rsp+0x28],rdx
+        ///8B 42 68                         mov eax,[rdx+0x68]
+        ///89 44 24 20          [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string ChangeHero {
+            get {
+                return ResourceManager.GetString("ChangeHero", resourceCulture);
             }
         }
         
@@ -1293,6 +1312,25 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to 0F 10 12                      XMM2,xmmword ptr [RDX]
+        ///48 8B C1                      rax,rcx
+        ///0F 28 DA                      XMM3,XMM2
+        ///0F 28 C2                      XMM0,XMM2
+        ///0F C6 DA FF                   XMM3,XMM2,0xff
+        ///0F 28 CA                      XMM1,XMM2
+        ///41 0F 59 58 30                XMM3,xmmword ptr [R8 + 0x30]
+        ///0F C6 CA 55                   XMM1,XMM2,0x55
+        ///41 0F 59 48 10                XMM1,xmmword ptr [R8 + 0x10]
+        ///0F C6 C2 AA                   XMM0,XMM2,0xaa
+        ///41 0F 59 40 20                XMM0,xmm [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string MatrixVectorProduct {
+            get {
+                return ResourceManager.GetString("MatrixVectorProduct", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 51                      push   rcx
         ///52                      push   rdx
         ///41 50                   push   r8
@@ -1314,17 +1352,17 @@ namespace NightfarerTool.Properties {
         
         /// <summary>
         ///   Looks up a localized string similar to 50                      push   rax
-        ///48 a1 00 00 00 00 00    movabs rax,ds:0x0
+        ///48 a1 00 00 00 00 00    movabs rax,ds:0x0                     # WorldChrMan
         ///00 00 00
-        ///48 8b 80 08 e5 01 00    mov    rax,QWORD PTR [rax+0x1e508]
-        ///48 8b 80 90 01 00 00    mov    rax,QWORD PTR [rax+0x190]
-        ///48 3b 58 70             cmp    rbx,QWORD PTR [rax+0x70]
+        ///48 8b 80 e8 74 01 00    mov    rax,QWORD PTR [rax+0x174e8]
+        ///48 8b 80 b8 01 00 00    mov    rax,QWORD PTR [rax+0x1b8]
+        ///48 3b 78 70             cmp    rdi,QWORD PTR [rax+0x70]
         ///75 03                   jne    22 &lt;normal&gt;
         ///0f 57 c0                xorps  xmm0,xmm0
         ///000000000022 &lt;normal&gt;:
-        ///f3 0f 11 43 18          movss  DWORD PTR [rbx+0x18],xmm0
+        ///f3 0f 11 47 18          movss  DWORD PTR [rdi+0x18],xmm0
         ///58                      pop    rax
-        ///e9 00 00 00 00          jmp    2d &lt;normal+0x [rest of string was truncated]&quot;;.
+        ///e9 00 00 0 [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string NoClip_InAirTimer {
             get {
@@ -1333,19 +1371,19 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 48 83 f8 39             cmp    rax,0x39
+        ///   Looks up a localized string similar to 48 83 fa 39             cmp    rdx,0x39
         ///75 13                   jne    19 &lt;check_ctrl&gt;
-        ///f6 84 08 e8 07 00 00    test   BYTE PTR [rax+rcx*1+0x7e8],0x80
+        ///f6 84 0a e8 07 00 00    test   BYTE PTR [rdx+rcx*1+0x7e8],0x80
         ///80
         ///76 09                   jbe    19 &lt;check_ctrl&gt;
-        ///c6 05 00 00 00 00 02    mov    BYTE PTR [rip+0x0],0x2        # 17 &lt;_main+0x17&gt;
+        ///c6 05 00 00 00 00 02    mov    BYTE PTR [rip+0x0],0x2        # ZDirection
         ///eb 17                   jmp    30 &lt;xor_exit&gt;
         ///000000000019 &lt;check_ctrl&gt;:
-        ///48 83 f8 1d             cmp    rax,0x1d
+        ///48 83 fa 1d             cmp    rdx,0x1d
         ///75 1a                   jne    39 &lt;normal&gt;
-        ///f6 84 08 e8 07 00 00    test   BYTE PTR [rax+rcx*1+0x7e8],0x80
+        ///f6 84 0a e8 07 00 00    test   BYTE PTR [rdx+rcx*1+0x7e8],0x80
         ///80
-        /// [rest of string was truncated]&quot;;.
+        ///76 10 [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string NoClip_Keyboard {
             get {
@@ -1354,16 +1392,16 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 80 7c 24 36 4b          cmp    BYTE PTR [rsp+0x36],0x4b
+        ///   Looks up a localized string similar to 80 7c 24 26 4b          cmp    BYTE PTR [rsp+0x26],0x4b
         ///72 0e                   jb     15 &lt;check_up&gt;
-        ///c6 05 00 00 00 00 01    mov    BYTE PTR [rip+0x0],0x1        # e &lt;_main+0xe&gt;
-        ///c6 44 24 36 00          mov    BYTE PTR [rsp+0x36],0x0
+        ///c6 05 00 00 00 00 01    mov    BYTE PTR [rip+0x0],0x1        # ZDirection
+        ///c6 44 24 26 00          mov    BYTE PTR [rsp+0x26],0x0
         ///eb 13                   jmp    28 &lt;exit&gt;
         ///000000000015 &lt;check_up&gt;:
-        ///80 7c 24 37 4b          cmp    BYTE PTR [rsp+0x37],0x4b
+        ///80 7c 24 27 4b          cmp    BYTE PTR [rsp+0x27],0x4b
         ///72 0c                   jb     28 &lt;exit&gt;
-        ///c6 05 00 00 00 00 02    mov    BYTE PTR [rip+0x0],0x2        # 23 &lt;check_up+0xe&gt;
-        ///c6 44 24 37 00          mo [rest of string was truncated]&quot;;.
+        ///c6 05 00 00 00 00 02    mov    BYTE PTR [rip+0x0],0x2        # ZDirection
+        ///c6 44 24 27 00          mov    BYTE  [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string NoClip_Triggers {
             get {
@@ -1372,18 +1410,18 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 50                      push   rax
+        ///   Looks up a localized string similar to 55                      push   rbp
+        ///50                      push   rax
         ///51                      push   rcx
-        ///41 51                   push   r9
-        ///41 50                   push   r8
         ///52                      push   rdx
+        ///41 50                   push   r8
+        ///41 51                   push   r9
         ///57                      push   rdi
-        ///48 8b 15 00 00 00 00    mov    rdx,QWORD PTR [rip+0x0]        # f &lt;_main+0xf&gt;
-        ///48 8b 82 08 e5 01 00    mov    rax,QWORD PTR [rdx+0x1e508]
-        ///48 8b 80 90 01 00 00    mov    rax,QWORD PTR [rax+0x190]
+        ///48 8b 15 00 00 00 00    mov    rdx,QWORD PTR [rip+0x0]        # WorldChrMan
+        ///48 8b 82 e8 74 01 00    mov    rax,QWORD PTR [rdx+0x174e8]
+        ///48 8b 80 b8 01 00 00    mov    rax,QWORD PTR [rax+0x1b8]
         ///48 3b 58 68             cmp    rbx,QWORD PTR [rax+0x68]
-        ///74 3d                   je     60 &lt;start&gt;
-        ///4 [rest of string was truncated]&quot;;.
+        ///0f 85 52 0 [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string NoClip_UpdateCoords {
             get {

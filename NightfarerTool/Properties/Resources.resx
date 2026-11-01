@@ -120,163 +120,158 @@
         </value>
     </resheader>
     <data name="NoClip_UpdateCoords" xml:space="preserve">
-    <value>50                      push   rax
+        <value>55                      push   rbp
+50                      push   rax
 51                      push   rcx
-41 51                   push   r9
-41 50                   push   r8
 52                      push   rdx
+41 50                   push   r8
+41 51                   push   r9
 57                      push   rdi
-48 8b 15 00 00 00 00    mov    rdx,QWORD PTR [rip+0x0]        # f &lt;_main+0xf&gt;
-48 8b 82 08 e5 01 00    mov    rax,QWORD PTR [rdx+0x1e508]
-48 8b 80 90 01 00 00    mov    rax,QWORD PTR [rax+0x190]
+48 8b 15 00 00 00 00    mov    rdx,QWORD PTR [rip+0x0]        # WorldChrMan
+48 8b 82 e8 74 01 00    mov    rax,QWORD PTR [rdx+0x174e8]
+48 8b 80 b8 01 00 00    mov    rax,QWORD PTR [rax+0x1b8]
 48 3b 58 68             cmp    rbx,QWORD PTR [rax+0x68]
-74 3d                   je     60 &lt;start&gt;
-48 8b 88 e8 00 00 00    mov    rcx,QWORD PTR [rax+0xe8]
-48 8b 41 10             mov    rax,QWORD PTR [rcx+0x10]
-83 78 50 00             cmp    DWORD PTR [rax+0x50],0x0
-0f 84 5f 01 00 00       je     197 &lt;skip&gt;
-48 89 d1                mov    rcx,rdx
-48 8d 50 18             lea    rdx,[rax+0x18]
-48 83 ec 18             sub    rsp,0x18
-e8 00 00 00 00          call   48 &lt;_main+0x48&gt;
-48 83 c4 18             add    rsp,0x18
-48 8b 00                mov    rax,QWORD PTR [rax]
-48 8b 80 90 01 00 00    mov    rax,QWORD PTR [rax+0x190]
-48 3b 58 68             cmp    rbx,QWORD PTR [rax+0x68]
-0f 85 37 01 00 00       jne    197 &lt;skip&gt;
-000000000060 &lt;start&gt;:
-0f 10 43 70             movups xmm0,XMMWORD PTR [rbx+0x70]
-48 81 ec 90 00 00 00    sub    rsp,0x90
-0f 11 44 24 40          movups XMMWORD PTR [rsp+0x40],xmm0
-0f 11 4c 24 50          movups XMMWORD PTR [rsp+0x50],xmm1
-0f 11 54 24 60          movups XMMWORD PTR [rsp+0x60],xmm2
-0f 11 5c 24 70          movups XMMWORD PTR [rsp+0x70],xmm3
-48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # 86 &lt;start+0x26&gt;
-48 8b 80 e0 00 00 00    mov    rax,QWORD PTR [rax+0xe0]
-48 8b 38                mov    rdi,QWORD PTR [rax]
+0f 85 52 01 00 00       jne    17a &lt;skip&gt;
+48 89 e5                mov    rbp,rsp
+48 83 e4 f0             and    rsp,0xfffffffffffffff0
+48 81 ec a0 00 00 00    sub    rsp,0xa0
+0f 29 44 24 40          movaps XMMWORD PTR [rsp+0x40],xmm0
+0f 29 4c 24 50          movaps XMMWORD PTR [rsp+0x50],xmm1
+0f 29 54 24 60          movaps XMMWORD PTR [rsp+0x60],xmm2
+0f 29 5c 24 70          movaps XMMWORD PTR [rsp+0x70],xmm3
+0f 29 a4 24 80 00 00 00 movaps XMMWORD PTR [rsp+0x80],xmm4
+0f 29 ac 24 90 00 00 00 movaps XMMWORD PTR [rsp+0x90],xmm5
+48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # FD4PadManager
+48 8b 40 30             mov    rax,QWORD PTR [rax+0x30]       # group 0
+48 8b 40 08             mov    rax,QWORD PTR [rax+0x8]        # map head
+48 8b 00                mov    rax,QWORD PTR [rax]            # leftmost node
+48 8b 78 28             mov    rdi,QWORD PTR [rax+0x28]       # device
 48 89 f9                mov    rcx,rdi
-ba f8 02 00 00          mov    edx,0x2f8
-e8 00 00 00 00          call   9d &lt;start+0x3d&gt;
-f3 44 0f 10 f8          movss  xmm15,xmm0
+ba fb 03 00 00          mov    edx,0x3fb                      # W
+e8 00 00 00 00          call   GetMovement
+f3 0f 11 44 24 28       movss  DWORD PTR [rsp+0x28],xmm0
 48 89 f9                mov    rcx,rdi
-ba f9 02 00 00          mov    edx,0x2f9
-e8 00 00 00 00          call   af &lt;start+0x4f&gt;
-f3 44 0f 58 f8          addss  xmm15,xmm0
+ba fc 03 00 00          mov    edx,0x3fc                      # S
+e8 00 00 00 00          call   GetMovement
+f3 0f 58 44 24 28       addss  xmm0,DWORD PTR [rsp+0x28]
+f3 0f 11 44 24 28       movss  DWORD PTR [rsp+0x28],xmm0
 48 89 f9                mov    rcx,rdi
-ba fa 02 00 00          mov    edx,0x2fa
-e8 00 00 00 00          call   c1 &lt;start+0x61&gt;
-f3 44 0f 10 e8          movss  xmm13,xmm0
+ba fd 03 00 00          mov    edx,0x3fd                      # A
+e8 00 00 00 00          call   GetMovement
+f3 0f 11 44 24 20       movss  DWORD PTR [rsp+0x20],xmm0
 48 89 f9                mov    rcx,rdi
-ba fb 02 00 00          mov    edx,0x2fb
-e8 00 00 00 00          call   d3 &lt;start+0x73&gt;
-f3 44 0f 58 e8          addss  xmm13,xmm0
-45 0f 57 f6             xorps  xmm14,xmm14
-f3 44 0f 11 2c 24       movss  DWORD PTR [rsp],xmm13
-f3 44 0f 11 74 24 04    movss  DWORD PTR [rsp+0x4],xmm14
-f3 44 0f 11 7c 24 08    movss  DWORD PTR [rsp+0x8],xmm15
-f3 44 0f 11 74 24 0c    movss  DWORD PTR [rsp+0xc],xmm14
-4c 8b 05 00 00 00 00    mov    r8,QWORD PTR [rip+0x0]        # fe &lt;start+0x9e&gt;
-4d 8b 40 20             mov    r8,QWORD PTR [r8+0x20]
-4d 8b 40 18             mov    r8,QWORD PTR [r8+0x18]
+ba fe 03 00 00          mov    edx,0x3fe                      # D
+e8 00 00 00 00          call   GetMovement
+f3 0f 58 44 24 20       addss  xmm0,DWORD PTR [rsp+0x20]
+f3 0f 11 44 24 20       movss  DWORD PTR [rsp+0x20],xmm0
+31 c0                   xor    eax,eax
+89 44 24 24             mov    DWORD PTR [rsp+0x24],eax
+89 44 24 2c             mov    DWORD PTR [rsp+0x2c],eax
+4c 8b 05 00 00 00 00    mov    r8,QWORD PTR [rip+0x0]         # FieldArea
+4d 8b 40 68             mov    r8,QWORD PTR [r8+0x68]
 4d 8d 40 10             lea    r8,[r8+0x10]
-48 8d 4c 24 10          lea    rcx,[rsp+0x10]
-48 8d 14 24             lea    rdx,[rsp]
-e8 00 00 00 00          call   118 &lt;start+0xb8&gt;
-0f 10 44 24 40          movups xmm0,XMMWORD PTR [rsp+0x40]
-0f 10 4c 24 50          movups xmm1,XMMWORD PTR [rsp+0x50]
-0f 10 54 24 60          movups xmm2,XMMWORD PTR [rsp+0x60]
-0f 10 5c 24 70          movups xmm3,XMMWORD PTR [rsp+0x70]
-44 0f 10 74 24 10       movups xmm14,XMMWORD PTR [rsp+0x10]
-f3 44 0f 10 25 00 00    movss  xmm12,DWORD PTR [rip+0x0]        # 13b &lt;start+0xdb&gt;
-00 00
-45 0f c6 e4 00          shufps xmm12,xmm12,0x0
-45 0f 59 f4             mulps  xmm14,xmm12
-41 0f 58 c6             addps  xmm0,xmm14
-8a 15 00 00 00 00       mov    dl,BYTE PTR [rip+0x0]        # 14e &lt;start+0xee&gt;
+48 8d 4c 24 30          lea    rcx,[rsp+0x30]
+48 8d 54 24 20          lea    rdx,[rsp+0x20]
+e8 00 00 00 00          call   MatrixVectorProduct
+0f 10 43 70             movups xmm0,XMMWORD PTR [rbx+0x70]
+0f 10 64 24 30          movups xmm4,XMMWORD PTR [rsp+0x30]
+f3 0f 10 2d 00 00 00 00 movss  xmm5,DWORD PTR [rip+0x0]        # SpeedScale
+0f c6 ed 00             shufps xmm5,xmm5,0x0
+0f 59 e5                mulps  xmm4,xmm5
+0f 58 c4                addps  xmm0,xmm4
+8a 15 00 00 00 00       mov    dl,BYTE PTR [rip+0x0]          # ZDirection
 80 fa 01                cmp    dl,0x1
-75 07                   jne    15a &lt;check_up&gt;
+75 07                   jne    118 &lt;check_up&gt;
 b8 cd cc 4c be          mov    eax,0xbe4ccccd
-eb 0a                   jmp    164 &lt;add_z&gt;
-0000015a &lt;check_up&gt;:
+eb 0a                   jmp    122 &lt;add_z&gt;
+000000000118 &lt;check_up&gt;:
 80 fa 02                cmp    dl,0x2
-75 1a                   jne    179 &lt;coord_update&gt;
+75 17                   jne    134 &lt;coord_update&gt;
 b8 cd cc 4c 3e          mov    eax,0x3e4ccccd
-00000164 &lt;add_z&gt;:
-66 44 0f 6e f8          movd   xmm15,eax
-45 0f c6 ff e1          shufps xmm15,xmm15,0xe1
-41 0f 58 c7             addps  xmm0,xmm15
-c6 05 00 00 00 00 00    mov    BYTE PTR [rip+0x0],0x0        # 179 &lt;coord_update&gt;
-00000179 &lt;coord_update&gt;:
-c6 83 d6 01 00 00 01    mov    BYTE PTR [rbx+0x1d6],0x1
-45 0f 57 e4             xorps  xmm12,xmm12
-45 0f 57 ed             xorps  xmm13,xmm13
-45 0f 57 f6             xorps  xmm14,xmm14
-45 0f 57 ff             xorps  xmm15,xmm15
-48 81 c4 90 00 00 00    add    rsp,0x90
-00000197 &lt;skip&gt;:
-0f 11 43 70             movups XMMWORD PTR [rbx+0x70],xmm0
+000000000122 &lt;add_z&gt;:
+66 0f 6e e0             movd   xmm4,eax
+0f c6 e4 e1             shufps xmm4,xmm4,0xe1
+0f 58 c4                addps  xmm0,xmm4
+c6 05 00 00 00 00 00    mov    BYTE PTR [rip+0x0],0x0         # ZDirection
+000000000134 &lt;coord_update&gt;:
+c6 83 e6 01 00 00 01    mov    BYTE PTR [rbx+0x1e6],0x1
+0f 28 f0                movaps xmm6,xmm0
+0f 28 f8                movaps xmm7,xmm0
+0f c6 ff 55             shufps xmm7,xmm7,0x55
+44 0f 28 c0             movaps xmm8,xmm0
+45 0f c6 c0 aa          shufps xmm8,xmm8,0xaa
+0f 28 44 24 40          movaps xmm0,XMMWORD PTR [rsp+0x40]
+0f 28 4c 24 50          movaps xmm1,XMMWORD PTR [rsp+0x50]
+0f 28 54 24 60          movaps xmm2,XMMWORD PTR [rsp+0x60]
+0f 28 5c 24 70          movaps xmm3,XMMWORD PTR [rsp+0x70]
+0f 28 a4 24 80 00 00 00 movaps xmm4,XMMWORD PTR [rsp+0x80]
+0f 28 ac 24 90 00 00 00 movaps xmm5,XMMWORD PTR [rsp+0x90]
+48 89 ec                mov    rsp,rbp
+000000000175 &lt;skip&gt;:
+f3 0f 11 73 70          movss  DWORD PTR [rbx+0x70],xmm6
+f3 0f 11 7b 74          movss  DWORD PTR [rbx+0x74],xmm7
 5f                      pop    rdi
-5a                      pop    rdx
-41 58                   pop    r8
 41 59                   pop    r9
+41 58                   pop    r8
+5a                      pop    rdx
 59                      pop    rcx
 58                      pop    rax
-c7 43 7c 00 00 80 3f    mov    DWORD PTR [rbx+0x7c],0x3f800000
-e9 00 00 00 00          jmp    1af &lt;skip+0x18&gt;</value>
-  </data>
+5d                      pop    rbp
+e9 00 00 00 00          jmp    Hooks.UpdateCoords+0xA</value>
+    </data>
     <data name="NoClip_InAirTimer" xml:space="preserve">
-    <value>50                      push   rax
-48 a1 00 00 00 00 00    movabs rax,ds:0x0
+        <value>50                      push   rax
+48 a1 00 00 00 00 00    movabs rax,ds:0x0                     # WorldChrMan
 00 00 00
-48 8b 80 08 e5 01 00    mov    rax,QWORD PTR [rax+0x1e508]
-48 8b 80 90 01 00 00    mov    rax,QWORD PTR [rax+0x190]
-48 3b 58 70             cmp    rbx,QWORD PTR [rax+0x70]
+48 8b 80 e8 74 01 00    mov    rax,QWORD PTR [rax+0x174e8]
+48 8b 80 b8 01 00 00    mov    rax,QWORD PTR [rax+0x1b8]
+48 3b 78 70             cmp    rdi,QWORD PTR [rax+0x70]
 75 03                   jne    22 &lt;normal&gt;
 0f 57 c0                xorps  xmm0,xmm0
 000000000022 &lt;normal&gt;:
-f3 0f 11 43 18          movss  DWORD PTR [rbx+0x18],xmm0
+f3 0f 11 47 18          movss  DWORD PTR [rdi+0x18],xmm0
 58                      pop    rax
-e9 00 00 00 00          jmp    2d &lt;normal+0xb&gt;</value>
-  </data>
+e9 00 00 00 00          jmp    Hooks.InAirTimer+0x5</value>
+    </data>
     <data name="NoClip_Keyboard" xml:space="preserve">
-    <value>48 83 f8 39             cmp    rax,0x39
+        <value>48 83 fa 39             cmp    rdx,0x39
 75 13                   jne    19 &lt;check_ctrl&gt;
-f6 84 08 e8 07 00 00    test   BYTE PTR [rax+rcx*1+0x7e8],0x80
+f6 84 0a e8 07 00 00    test   BYTE PTR [rdx+rcx*1+0x7e8],0x80
 80
 76 09                   jbe    19 &lt;check_ctrl&gt;
-c6 05 00 00 00 00 02    mov    BYTE PTR [rip+0x0],0x2        # 17 &lt;_main+0x17&gt;
+c6 05 00 00 00 00 02    mov    BYTE PTR [rip+0x0],0x2        # ZDirection
 eb 17                   jmp    30 &lt;xor_exit&gt;
 000000000019 &lt;check_ctrl&gt;:
-48 83 f8 1d             cmp    rax,0x1d
+48 83 fa 1d             cmp    rdx,0x1d
 75 1a                   jne    39 &lt;normal&gt;
-f6 84 08 e8 07 00 00    test   BYTE PTR [rax+rcx*1+0x7e8],0x80
+f6 84 0a e8 07 00 00    test   BYTE PTR [rdx+rcx*1+0x7e8],0x80
 80
 76 10                   jbe    39 &lt;normal&gt;
-c6 05 00 00 00 00 01    mov    BYTE PTR [rip+0x0],0x1        # 30 &lt;xor_exit&gt;
+c6 05 00 00 00 00 01    mov    BYTE PTR [rip+0x0],0x1        # ZDirection
 000000000030 &lt;xor_exit&gt;:
 31 c0                   xor    eax,eax
 85 c0                   test   eax,eax
-e9 00 00 00 00          jmp    39 &lt;normal&gt;
+e9 00 00 00 00          jmp    Hooks.NoClipKb+0x8
 000000000039 &lt;normal&gt;:
-f6 84 08 e8 07 00 00    test   BYTE PTR [rax+rcx*1+0x7e8],0x80
+f6 84 0a e8 07 00 00    test   BYTE PTR [rdx+rcx*1+0x7e8],0x80
 80
-e9 00 00 00 00          jmp    46 &lt;normal+0xd&gt;</value>
-  </data>
+e9 00 00 00 00          jmp    Hooks.NoClipKb+0x8</value>
+    </data>
     <data name="NoClip_Triggers" xml:space="preserve">
-    <value>80 7c 24 36 4b          cmp    BYTE PTR [rsp+0x36],0x4b
+        <value>80 7c 24 26 4b          cmp    BYTE PTR [rsp+0x26],0x4b
 72 0e                   jb     15 &lt;check_up&gt;
-c6 05 00 00 00 00 01    mov    BYTE PTR [rip+0x0],0x1        # e &lt;_main+0xe&gt;
-c6 44 24 36 00          mov    BYTE PTR [rsp+0x36],0x0
+c6 05 00 00 00 00 01    mov    BYTE PTR [rip+0x0],0x1        # ZDirection
+c6 44 24 26 00          mov    BYTE PTR [rsp+0x26],0x0
 eb 13                   jmp    28 &lt;exit&gt;
 000000000015 &lt;check_up&gt;:
-80 7c 24 37 4b          cmp    BYTE PTR [rsp+0x37],0x4b
+80 7c 24 27 4b          cmp    BYTE PTR [rsp+0x27],0x4b
 72 0c                   jb     28 &lt;exit&gt;
-c6 05 00 00 00 00 02    mov    BYTE PTR [rip+0x0],0x2        # 23 &lt;check_up+0xe&gt;
-c6 44 24 37 00          mov    BYTE PTR [rsp+0x37],0x0
+c6 05 00 00 00 00 02    mov    BYTE PTR [rip+0x0],0x2        # ZDirection
+c6 44 24 27 00          mov    BYTE PTR [rsp+0x27],0x0
 000000000028 &lt;exit&gt;:
-0f b6 44 24 36          movzx  eax,BYTE PTR [rsp+0x36]
-e9 00 00 00 00          jmp    32 &lt;exit+0xa&gt;</value>
-  </data>
+0f b6 44 24 26          movzx  eax,BYTE PTR [rsp+0x26]
+e9 00 00 00 00          jmp    Hooks.NoClipTriggers+0x5</value>
+    </data>
     <data name="Graces" xml:space="preserve">
     <value>0,Roundtable Hold,Table of Lost Grace,11101950,71190
 0,Limgrave,The First Step,1042361951,76101
@@ -122489,16 +122484,16 @@ ff d0                   call   rax
 c3                      ret</value>
     </data>
     <data name="ActionRequestIntercept" xml:space="preserve">
-        <value>83 fa 11                cmp    edx,0x11
+        <value>83 f9 13                cmp    ecx,0x13
 75 0b                   jne    10 &lt;check_jump&gt;
 80 3d 1a 00 00 00 01    cmp    BYTE PTR [rip+0x1a],0x1        # 26 &lt;rollFlag&gt;
 74 12                   je     20 &lt;block&gt;
 eb 11                   jmp    21 &lt;normal&gt;
 
 000000000010 &lt;check_jump&gt;:
-83 fa 06                cmp    edx,0x6
+83 f9 06                cmp    ecx,0x6
 75 0c                   jne    21 &lt;normal&gt;
-80 3d 0b 00 00 00 01    cmp    BYTE PTR [rip+0xb],0x1        # 27 &lt;jumpFlag&gt;
+80 3d 0b 00 00 00 01    cmp    BYTE PTR [rip+0xb],0x1         # 27 &lt;jumpFlag&gt;
 74 02                   je     20 &lt;block&gt;
 eb 01                   jmp    21 &lt;normal&gt;
 
@@ -122506,7 +122501,7 @@ eb 01                   jmp    21 &lt;normal&gt;
 c3                      ret
 
 000000000021 &lt;normal&gt;:
-49 09 41 10             or     QWORD PTR [r9+0x10],rax
+49 89 51 10             mov    QWORD PTR [r9+0x10],rdx
 c3                      ret
 
 000000000026 &lt;rollFlag&gt;:
@@ -122708,5 +122703,58 @@ F3 0F 59 35 00 00 00 00         mulss xmm6,[rip+inFactor]
 59                              pop rcx
 58                              pop rax
 E9 00 00 00 00                  jmp hookLoc+6</value>
+    </data>
+    <data name="MatrixVectorProduct" xml:space="preserve">
+        <value>0F 10 12                      XMM2,xmmword ptr [RDX]
+48 8B C1                      rax,rcx
+0F 28 DA                      XMM3,XMM2
+0F 28 C2                      XMM0,XMM2
+0F C6 DA FF                   XMM3,XMM2,0xff
+0F 28 CA                      XMM1,XMM2
+41 0F 59 58 30                XMM3,xmmword ptr [R8 + 0x30]
+0F C6 CA 55                   XMM1,XMM2,0x55
+41 0F 59 48 10                XMM1,xmmword ptr [R8 + 0x10]
+0F C6 C2 AA                   XMM0,XMM2,0xaa
+41 0F 59 40 20                XMM0,xmmword ptr [R8 + 0x20]
+0F C6 D2 00                   XMM2,XMM2,0x0
+41 0F 59 10                   XMM2,xmmword ptr [R8]
+0F 58 D8                      XMM3,XMM0
+0F 58 CA                      XMM1,XMM2
+0F 58 D9                      XMM3,XMM1
+0F 29 19                      xmmword ptr [RCX],XMM3
+C3                            ret</value>
+    </data>
+    <data name="ChangeHero" xml:space="preserve">
+        <value>48 83 EC 48                      sub rsp,0x48
+48 B9 00 00 00 00 00 00 00 00    mov rcx,GameDataManAddress
+48 8B 09                         mov rcx,[rcx]
+48 85 C9                         test rcx,rcx
+74 69                            jz done
+48 8B 51 08                      mov rdx,[rcx+0x8]
+48 85 D2                         test rdx,rdx
+74 60                            jz done
+48 89 54 24 28                   mov [rsp+0x28],rdx
+8B 42 68                         mov eax,[rdx+0x68]
+89 44 24 20                      mov [rsp+0x20],eax
+8B 42 6C                         mov eax,[rdx+0x6c]
+89 44 24 24                      mov [rsp+0x24],eax
+41 B8 00 00 00 00                mov r8d,ModelId
+48 B8 00 00 00 00 00 00 00 00    mov rax,ChangeHero
+FF D0                            call rax
+48 8B 4C 24 28                   mov rcx,[rsp+0x28]
+8B 54 24 20                      mov edx,[rsp+0x20]
+48 B8 00 00 00 00 00 00 00 00    mov rax,ChangePlayerStats
+FF D0                            call rax
+48 8B 4C 24 28                   mov rcx,[rsp+0x28]
+8B 41 68                         mov eax,[rcx+0x68]
+89 81 0C 01 00 00                mov [rcx+0x10c],eax
+48 B8 00 00 00 00 00 00 00 00    mov rax,ReflectChangedPlayerstats
+FF D0                            call rax
+48 8B 4C 24 28                   mov rcx,[rsp+0x28]
+8B 44 24 24                      mov eax,[rsp+0x24]
+89 41 6C                         mov [rcx+0x6c],eax
+33 C0                            xor eax,eax
+48 83 C4 48                      add rsp,0x48
+C3                               ret</value>
     </data>
 </root>

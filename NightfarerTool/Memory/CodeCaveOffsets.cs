@@ -14,7 +14,8 @@ namespace NightfarerTool.Memory
             SpeedScale = 0x54,
             Kb = 0x60,
             Triggers = 0xB0,
-            UpdateCoords = 0x100
+            UpdateCoords = 0x100,
+            MatrixVectorProduct = 0x2C0
         }
 
 

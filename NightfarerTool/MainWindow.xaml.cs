@@ -80,7 +80,7 @@ namespace NightfarerTool
             PlayerViewModel playerViewModel = new PlayerViewModel(
                 playerService, _stateService, hotkeyManager,
                 eventService, spEffectService, emevdService,
-                _dlcService, ezStateService, gameTickService, paramService, damageService
+                _dlcService, ezStateService, gameTickService, paramService, damageService, chrInsService
             );
 
             TravelViewModel travelViewModel = new TravelViewModel(

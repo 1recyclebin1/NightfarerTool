@@ -20,7 +20,7 @@ namespace NightfarerTool.Services
         public void Quitout() =>
             memoryService.Write(memoryService.Read<nint>(Offsets.GameMan.Base) + Offsets.GameMan.ShouldQuitout,
                 (byte)1);
-        
+
         public void EndExpedition() =>
             memoryService.Write(memoryService.Read<nint>(Offsets.GameMan.Base) + Offsets.GameMan.EndExpedition,
                 (byte)1);
@@ -41,19 +41,21 @@ namespace NightfarerTool.Services
                 WriteTriggerCode(triggersCode);
                 WriteUpdateCoords(updateCoordsCode);
                 actionRequestService.ToggleNoJump(true);
+                var matrixCode = CodeCaveOffsets.Base + (int)CodeCaveOffsets.NoClip.MatrixVectorProduct;
+                WriteMatrixVectorProduct(matrixCode);
 
                 hookManager.InstallHook(inAirTimerCode, Offsets.Hooks.InAirTimer, new byte[]
-                    { 0xF3, 0x0F, 0x11, 0x43, 0x18 });
+                    { 0xF3, 0x0F, 0x11, 0x47, 0x18 });
                 if (!isKeyboardHookDisabled)
                 {
                     hookManager.InstallHook(kbCode, Offsets.Hooks.NoClipKb, new byte[]
-                        { 0xF6, 0x84, 0x08, 0xE8, 0x07, 0x00, 0x00, 0x80 });
+                        { 0xF6, 0x84, 0x0A, 0xE8, 0x07, 0x00, 0x00, 0x80 });
                 }
 
                 hookManager.InstallHook(triggersCode, Offsets.Hooks.NoClipTriggers, new byte[]
-                    { 0x0F, 0xB6, 0x44, 0x24, 0x36 });
+                    { 0x0F, 0xB6, 0x44, 0x24, 0x26 });
                 hookManager.InstallHook(updateCoordsCode, Offsets.Hooks.UpdateCoords, new byte[]
-                    { 0x0F, 0x11, 0x43, 0x70, 0xC7, 0x43, 0x7C, 0x00, 0x00, 0x80, 0x3F });
+                    { 0xF3, 0x0F, 0x11, 0x73, 0x70, 0xF3, 0x0F, 0x11, 0x7B, 0x74 });
             }
             else
             {
@@ -116,26 +118,31 @@ namespace NightfarerTool.Services
             var codeBytes = AsmLoader.GetAsmBytes(AsmScript.NoClip_UpdateCoords);
             var zDirection = CodeCaveOffsets.Base + (int)CodeCaveOffsets.NoClip.ZDirection;
             var speedScale = CodeCaveOffsets.Base + (int)CodeCaveOffsets.NoClip.SpeedScale;
+            var matrixCode = CodeCaveOffsets.Base + (int)CodeCaveOffsets.NoClip.MatrixVectorProduct;
 
-            AsmHelper.WriteImmediateDwords(codeBytes, new[] { (Offsets.WorldChrMan.PlayerIns, 0xF + 3) });
+            AsmHelper.WriteImmediateDwords(codeBytes, new[] { (WorldChrMan.PlayerIns, 0x10 + 3) });
 
             AsmHelper.WriteRelativeOffsets(codeBytes, new[]
             {
-                (updateCoordsCode + 0x8, Offsets.WorldChrMan.Base, 7, 0x8 + 3),
-                (updateCoordsCode + 0x43, Offsets.Functions.ChrInsByHandle, 5, 0x43 + 1),
-                (updateCoordsCode + 0x7F, Offsets.FD4PadManager.Base, 7, 0x7F + 3),
-                (updateCoordsCode + 0x98, Offsets.Functions.GetMovement, 5, 0x98 + 1),
-                (updateCoordsCode + 0xAA, Offsets.Functions.GetMovement, 5, 0xAA + 1),
-                (updateCoordsCode + 0xBC, Offsets.Functions.GetMovement, 5, 0xBC + 1),
-                (updateCoordsCode + 0xCE, Offsets.Functions.GetMovement, 5, 0xCE + 1),
-                (updateCoordsCode + 0xF7, Offsets.FieldArea.Base, 7, 0xF7 + 3),
-                (updateCoordsCode + 0x113, Offsets.Functions.MatrixVectorProduct, 5, 0x113 + 1),
-                (updateCoordsCode + 0x132, speedScale, 9, 0x132 + 5),
-                (updateCoordsCode + 0x148, zDirection, 6, 0x148 + 2),
-                (updateCoordsCode + 0x172, zDirection, 7, 0x172 + 2),
-                (updateCoordsCode + 0x1AA, Offsets.Hooks.UpdateCoords + 0xB, 5, 0x1AA + 1)
+                (updateCoordsCode + 0x9, WorldChrMan.Base, 7, 0x9 + 3),
+                (updateCoordsCode + 0x5A, FD4PadManager.Base, 7, 0x5A + 3),
+                (updateCoordsCode + 0x78, Functions.GetMovement, 5, 0x78 + 1),
+                (updateCoordsCode + 0x8B, Functions.GetMovement, 5, 0x8B + 1),
+                (updateCoordsCode + 0xA4, Functions.GetMovement, 5, 0xA4 + 1),
+                (updateCoordsCode + 0xB7, Functions.GetMovement, 5, 0xB7 + 1),
+                (updateCoordsCode + 0xD2, FieldArea.Base, 7, 0xD2 + 3),
+                (updateCoordsCode + 0xEB, matrixCode, 5, 0xEB + 1),
+                (updateCoordsCode + 0xF9, speedScale, 8, 0xF9 + 4),
+                (updateCoordsCode + 0x10B, zDirection, 6, 0x10B + 2),
+                (updateCoordsCode + 0x132, zDirection, 7, 0x132 + 2),
+                (updateCoordsCode + 0x18D, Hooks.UpdateCoords + 0xA, 5, 0x18D + 1)
             });
             memoryService.WriteBytes(updateCoordsCode, codeBytes);
+        }
+
+        private void WriteMatrixVectorProduct(nint matrixCode)
+        {
+            memoryService.WriteBytes(matrixCode, AsmLoader.GetAsmBytes(AsmScript.MatrixVectorProduct));
         }
 
         public void ToggleNoclipKeyboardHook(bool isEnabled)
@@ -145,7 +152,7 @@ namespace NightfarerTool.Services
             {
                 WriteKbCode(kbCode);
                 hookManager.InstallHook(kbCode, Offsets.Hooks.NoClipKb, new byte[]
-                    { 0xF6, 0x84, 0x08, 0xE8, 0x07, 0x00, 0x00, 0x80 });
+                    { 0xF6, 0x84, 0x0A, 0xE8, 0x07, 0x00, 0x00, 0x80 });
             }
             else
             {
@@ -278,21 +285,18 @@ namespace NightfarerTool.Services
             memoryService.Write(Offsets.GroupMask.Base + (int)Offsets.GroupMask.GroupMasks.ShouldShowMap2,
                 isEnabled ? (byte)0 : (byte)1);
         }
-        
+
         public void ToggleRain(bool isEnabled)
         {
             memoryService.Write(Patches.ToggleRain,
                 isEnabled ? (byte)1 : (byte)0);
         }
 
-        public bool IsToggleRainEnabled () => memoryService.Read<byte>(Patches.ToggleRain) == 1;
-        
-
+        public bool IsToggleRainEnabled() => memoryService.Read<byte>(Patches.ToggleRain) == 1;
 
 
         private nint GetDbgCamCoordsPtr() =>
             memoryService.FollowPointers(Offsets.FieldArea.Base,
                 [Offsets.FieldArea.GameRend, Offsets.FieldArea.CSDebugCam, Offsets.FieldArea.CamCoords], false);
     }
-    
 }

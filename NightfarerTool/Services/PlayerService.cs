@@ -119,7 +119,7 @@ namespace NightfarerTool.Services
 
         public void MoveToPosition(Position targetPosition) => TeleportTo(targetPosition, protectPlayer: true);
 
-        private const float LongMoveHeightMargin = 2.35f; // probably good enough from the little testing I've done
+        private const float LongMoveHeightMargin = 3f; // probably would need to rework this save restore shit again, or maybe mess around with no gravity more idk 
         private const int LongMoveMaxWaitMs = 4000;
 
         private void TeleportTo(Position target, bool protectPlayer)
@@ -133,7 +133,8 @@ namespace NightfarerTool.Services
             var noGravityPtr = GetPlayerIns() + Offsets.WorldChrMan.PlayerInsOffsets.NoGravity;
             var noGravityBit = memoryService.Read<byte>(noGravityPtr);
             if ((noGravityBit & Offsets.WorldChrMan.PlayerInsOffsets.NoGravity) == 0)
-                memoryService.Write(noGravityPtr, (byte)(noGravityBit | Offsets.WorldChrMan.PlayerInsOffsets.NoGravityBit));
+                memoryService.Write(noGravityPtr,
+                    (byte)(noGravityBit | Offsets.WorldChrMan.PlayerInsOffsets.NoGravityBit));
 
             var delta = target.WorldCoords - ReadWorldCoords(playerIns, physicsPtr);
             var isLongDistance = delta.Length() > LongDistanceRestore || Math.Abs(delta.Y) > 20f;
@@ -161,21 +162,22 @@ namespace NightfarerTool.Services
 
             _ = Task.Run(async () =>
             {
-                    await Task.Delay(isLongDistance ? 300 : 1500);
-                    if (isLongDistance)
-                    {
-                        var timer = System.Diagnostics.Stopwatch.StartNew();
-                        while (timer.ElapsedMilliseconds < LongMoveMaxWaitMs && GetBlockId() != target.BlockId)
-                            await Task.Delay(50);
-                        await Task.Delay(250);
-                        memoryService.Write(GetChrPhysicsPtr() + (int)Offsets.ChrIns.ChrPhysicsOffsets.NoGravity,
-                            false);
-                    }
-                    if (protectPlayer)
-                    {
-                        ToggleDebugFlag(Offsets.ChrDbgFlags.PlayerNoDeath, wasNoDeath);
-                        chrInsService.ToggleNoDamage(GetPlayerIns(), wasNoDamage);
-                    }
+                await Task.Delay(isLongDistance ? 300 : 2000);
+                if (isLongDistance)
+                {
+                    var timer = System.Diagnostics.Stopwatch.StartNew();
+                    while (timer.ElapsedMilliseconds < LongMoveMaxWaitMs && GetBlockId() != target.BlockId)
+                        await Task.Delay(50);
+                    await Task.Delay(250);
+                    memoryService.Write(GetChrPhysicsPtr() + (int)Offsets.ChrIns.ChrPhysicsOffsets.NoGravity,
+                        false);
+                }
+
+                if (protectPlayer)
+                {
+                    ToggleDebugFlag(Offsets.ChrDbgFlags.PlayerNoDeath, wasNoDeath);
+                    chrInsService.ToggleNoDamage(GetPlayerIns(), wasNoDamage);
+                }
             });
         }
 
@@ -264,14 +266,23 @@ namespace NightfarerTool.Services
 
         public float GetCurrentSkillTimer() =>
             memoryService.Read<float>(GetChrSkillModulePtr() + (int)Offsets.ChrIns.ChrSkillOffsets.CurrentSkillTimer);
+
         public void SetCurrentSkillTimer(float skillTimer) =>
-        memoryService.Write(GetChrSkillModulePtr() + (int)Offsets.ChrIns.ChrSkillOffsets.CurrentSkillTimer, skillTimer);
+            memoryService.Write(GetChrSkillModulePtr() + (int)Offsets.ChrIns.ChrSkillOffsets.CurrentSkillTimer,
+                skillTimer);
+
         public float GetMaxSkillTimer() =>
-            memoryService.Read<float>(GetChrSkillModulePtr() + (int)Offsets.ChrIns.ChrSkillOffsets.MaxSkillCooldownMultiplier);
+            memoryService.Read<float>(GetChrSkillModulePtr() +
+                                      (int)Offsets.ChrIns.ChrSkillOffsets.MaxSkillCooldownMultiplier);
+
         public float GetCurrentUltimateTimer() =>
-            memoryService.Read<float>(GetChrSkillModulePtr() + (int)Offsets.ChrIns.ChrSkillOffsets.CurrentUltimateGauge);
+            memoryService.Read<float>(GetChrSkillModulePtr() +
+                                      (int)Offsets.ChrIns.ChrSkillOffsets.CurrentUltimateGauge);
+
         public void SetCurrentUltimateTimer(float ultTimer) =>
-        memoryService.Write(GetChrSkillModulePtr() + (int)Offsets.ChrIns.ChrSkillOffsets.CurrentUltimateGauge, ultTimer);
+            memoryService.Write(GetChrSkillModulePtr() + (int)Offsets.ChrIns.ChrSkillOffsets.CurrentUltimateGauge,
+                ultTimer);
+
         public float GetMaxUltimateTimer() =>
             memoryService.Read<float>(GetChrSkillModulePtr() + (int)Offsets.ChrIns.ChrSkillOffsets.MaxUltimateGauge);
 
@@ -351,7 +362,7 @@ namespace NightfarerTool.Services
         {
             chrInsService.ToggleNoDamage(GetPlayerIns(), isNoDamageEnabled);
         }
-        
+
 
         public void ToggleNoHit(bool isNoHitEnabled)
         {
@@ -397,12 +408,12 @@ namespace NightfarerTool.Services
                 ? [0x90, 0x90, 0x90, 0x90, 0x90]
                 : [0xE8, 0xA0, 0x58, 0x16, 0x00]);
 
-        
+
         public void NoSkillCooldown(bool isNoSkillCooldownEnabled) =>
             memoryService.WriteBytes(Offsets.Patches.NoSkillCooldown, isNoSkillCooldownEnabled
                 ? [0x90, 0x90, 0x90]
                 : [0xfe, 0x49, 0x20]);
-        
+
         public void NoUltimateCooldown(bool isNoUltimateCooldownEnabled) =>
             memoryService.WriteBytes(Offsets.Patches.NoUltimateCooldown, isNoUltimateCooldownEnabled
                 ? [0x90, 0x90, 0x90, 0x90]
@@ -426,6 +437,10 @@ namespace NightfarerTool.Services
 
         public int GetRuneLevel() =>
             memoryService.Read<int>(GetGameDataPtr() + (int)Offsets.GameDataMan.PlayerGameDataOffsets.RuneLevel);
+
+        public Heroes.HeroId GetHeroId() =>
+            (Heroes.HeroId)memoryService.Read<byte>(
+                GetGameDataPtr() + (int)Offsets.GameDataMan.PlayerGameDataOffsets.HeroId);
 
         public void SetRuneLevel(int level)
         {
@@ -489,6 +504,55 @@ namespace NightfarerTool.Services
 
             memoryService.Write(levelPtr, currentLevel + diff);
             memoryService.Write(gameData + offset, newValue);
+        }
+
+        public void ChangeCharaInit(uint charaInitParamId)
+        {
+            var bytes = AsmLoader.GetAsmBytes(AsmScript.ChangeHero);
+
+            AsmHelper.WriteAbsoluteAddress(bytes, Offsets.GameDataMan.Base, 0x06);
+            AsmHelper.WriteAbsoluteAddress(bytes, Offsets.Functions.ChangeHero, 0x3A);
+            AsmHelper.WriteAbsoluteAddress(bytes, Offsets.Functions.ChangePlayerStats, 0x4F);
+            AsmHelper.WriteAbsoluteAddress(bytes, Offsets.Functions.ReflectChangedPlayerstats, 0x69);
+
+            AsmHelper.WriteImmediateDwords(bytes, new[]
+            {
+                (unchecked((int)charaInitParamId), 0x34)
+            });
+
+            memoryService.AllocateAndExecute(bytes);
+        }
+
+        public void ChangeHero(Heroes.HeroId hero, Heroes.Outfit outfit)
+        {
+            int presetId = outfit == Heroes.Outfit.LastEquipped
+                ? GetHeroPresetId(hero)
+                : (int)Heroes.GetCharaInitParamId(hero) + (int)outfit;
+
+            if (presetId < 0) return;
+
+            ChangeCharaInit((uint)presetId);
+        }
+
+        public int GetHeroPresetId(Heroes.HeroId hero)
+        {
+            var gameDataMan = memoryService.Read<nint>(Offsets.GameDataMan.Base);
+            var selectionData = memoryService.Read<nint>(gameDataMan + 0x60);; // Hero Preset
+            var header = memoryService.Read<nint>(selectionData + 0x08);
+            var node = memoryService.Read<nint>(header + 0x08);
+
+            for (int i = 0; i < 64 && node != 0 && node != header; i++)
+            {
+                if (memoryService.Read<byte>(node + 0x19) != 0) break;
+
+                byte key = memoryService.Read<byte>(node + 0x1C); // hero key
+                if (key == (byte)hero)
+                    return memoryService.Read<int>(node + 0x24); // saved preset
+                node = memoryService.Read<nint>(
+                    node + ((byte)hero < key ? 0x00 : 0x10));
+            }
+
+            return -1;
         }
 
         public long GetHandle() =>
