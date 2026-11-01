@@ -1006,6 +1006,7 @@ namespace NightfarerTool.Memory
 
             Functions.GiveRunes = moduleBase + Version switch
             {
+                Version1_3_3 => 0x2098C0,
                 _ => 0
             };
 

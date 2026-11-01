@@ -37,7 +37,7 @@ public interface IPlayerService
     void ToggleLockHp(bool isEnabled);
     void ToggleNoRuneGain(bool isNoRuneGainEnabled);
     void ToggleNoRuneLoss(bool isNoRuneLossEnabled);
-    void GiveRunes(int runes);
+    void GiveRunes(nint runes);
     int GetRuneLevel();
     Stats GetStats();
     void SetStat(int offset, int newValue);

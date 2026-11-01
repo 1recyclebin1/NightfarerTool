@@ -362,7 +362,6 @@
                         Value="{Binding Runes}"
                         TextAlignment="Center"
                         Width="100"
-                        Minimum="0"
                         Maximum="999999999"
                         DefaultValue="10000"
 

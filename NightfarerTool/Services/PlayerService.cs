@@ -419,17 +419,15 @@ namespace NightfarerTool.Services
                 ? [0x90, 0x90, 0x90, 0x90]
                 : [0x0f, 0xb6, 0x41, 0x30]);
 
-        public void GiveRunes(int runes)
+        public void GiveRunes(nint runes)
         {
             var bytes = AsmLoader.GetAsmBytes(AsmScript.GiveRunes);
-            var playerGameData =
-                memoryService.Read<nint>(memoryService.Read<nint>(Offsets.GameDataMan.Base) +
-                                         Offsets.GameDataMan.PlayerGameData);
+            var playerGameData = GetGameDataPtr();
             AsmHelper.WriteAbsoluteAddresses(bytes, new[]
             {
-                (playerGameData, 0x0 + 2),
-                (runes, 0xA + 2),
-                (Offsets.Functions.GiveRunes, 0x14 + 2)
+                (playerGameData, 0x02),
+                (runes, 0x0C),
+                (Offsets.Functions.GiveRunes, 0x16)
             });
 
             memoryService.AllocateAndExecute(bytes);

@@ -1317,7 +1317,7 @@ namespace NightfarerTool.ViewModels
 
         private void GiveRunes()
         {
-            //    _playerService.GiveRunes(Runes);
+            _playerService.GiveRunes(Runes);
         }
 
         private void ToggleSpeed()
