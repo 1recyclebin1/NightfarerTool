@@ -432,6 +432,34 @@ namespace NightfarerTool.Services
 
             memoryService.AllocateAndExecute(bytes);
         }
+        
+        public void GiveMurks(nint murks)
+        {
+            var bytes = AsmLoader.GetAsmBytes(AsmScript.GiveRunes);
+            var playerGameData = GetGameDataPtr();
+            AsmHelper.WriteAbsoluteAddresses(bytes, new[]
+            {
+                (playerGameData, 0x02),
+                (murks, 0x0C),
+                (Offsets.Functions.GiveMurks, 0x16)
+            });
+
+            memoryService.AllocateAndExecute(bytes);
+        }
+        
+        public void GiveSovereignSigils(nint sigils)
+        {
+            var bytes = AsmLoader.GetAsmBytes(AsmScript.GiveRunes);
+            var playerGameData = GetGameDataPtr();
+            AsmHelper.WriteAbsoluteAddresses(bytes, new[]
+            {
+                (playerGameData, 0x02),
+                (sigils, 0x0C),
+                (Offsets.Functions.GiveSovereignSigils, 0x16)
+            });
+
+            memoryService.AllocateAndExecute(bytes);
+        }
 
         public int GetRuneLevel() =>
             memoryService.Read<int>(GetGameDataPtr() + (int)Offsets.GameDataMan.PlayerGameDataOffsets.RuneLevel);

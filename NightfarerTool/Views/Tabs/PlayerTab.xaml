@@ -25,8 +25,8 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <Grid Grid.Row="0">
                 <Grid.ColumnDefinitions>
@@ -282,7 +282,7 @@
                     <CheckBox Content="Infinite Poise"
                               IsChecked="{Binding IsInfinitePoiseEnabled}"
                               Margin="0,2" />
-                    
+
 
                 </StackPanel>
 
@@ -305,7 +305,7 @@
                               ToolTip="Regenerate 3.3% of max FP per tick"
                               IsChecked="{Binding IsFpRegenEnabled}"
                               Margin="0,2" />
-                    
+
                 </StackPanel>
 
                 <StackPanel Grid.Column="2" Margin="5, 0, 0, 0">
@@ -324,7 +324,7 @@
                     <CheckBox Content="No Ultimate Cooldown"
                               IsChecked="{Binding IsNoUltimateCooldownEnabled}"
                               Margin="0,2" />
-                    
+
                 </StackPanel>
             </Grid>
 
@@ -357,26 +357,43 @@
                                        BorderBrush="#3F3F46" />
                 </StackPanel>
 
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="66,0,0,0">
-                    <xctk:IntegerUpDown
-                        Value="{Binding Runes}"
-                        TextAlignment="Center"
-                        Width="100"
-                        Maximum="999999999"
-                        DefaultValue="10000"
 
-                        IsEnabled="{Binding AreOptionsEnabled}"
-                        BorderBrush="#3F3F46" />
+            </Grid>
+            <Grid Grid.Row="4"
+                  Grid.RowSpan="2"
+                  HorizontalAlignment="Right"
+                  Width="210"
+                  IsEnabled="{Binding AreOptionsEnabled}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-                    <Button Content="Give Runes"
-                            Command="{Binding GiveRunesCommand}"
-                            IsEnabled="{Binding AreOptionsEnabled}"
-                            Margin="10,0,0,0"
-                            Width="100"
+                <ComboBox ItemsSource="{Binding CurrencyOptions}"
+                          DisplayMemberPath="Value"
+                          SelectedValuePath="Key"
+                          SelectedValue="{Binding SelectedCurrency, Mode=TwoWay}"
+                          Height="25"
+                          Margin="0,0,0,5" />
+
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="70" />
+                    </Grid.ColumnDefinitions>
+
+                    <xctk:IntegerUpDown Value="{Binding CurrencyAmount}"
+                                        Maximum="999999999"
+                                        TextAlignment="Center"
+                                        Height="25"
+                                        Margin="0,0,6,0"
+                                        BorderBrush="#3F3F46" />
+
+                    <Button Grid.Column="1"
+                            Content="Give"
+                            Command="{Binding GiveCurrencyCommand}"
                             Height="25" />
-                </StackPanel>
-
-
+                </Grid>
             </Grid>
 
             <Grid Grid.Row="5" Margin="0,0,0,3">
@@ -407,13 +424,6 @@
                                        Background="{StaticResource ControlBackgroundBrush}"
                                        BorderBrush="#3F3F46" />
                 </StackPanel>
-                <Button Grid.Column="2" Content="Level Up"
-                        Width="210"
-                        Margin="67, 2, 0,0"
-                        Command="{Binding LevelUpCommand}"
-                        IsEnabled="{Binding AreOptionsEnabled}">
-                </Button>
-
             </Grid>
 
             <Grid Grid.Row="6" Grid.Column="0" Margin="0,5,0,5">
@@ -808,24 +818,30 @@
                     </Grid.ColumnDefinitions>
 
                     <!-- Level -->
-                    <StackPanel Margin="0,0,15,0">
+                    <StackPanel Margin="0,0,12,0">
                         <TextBlock Text="Set Level"
                                    FontWeight="SemiBold"
                                    Margin="0,0,0,7" />
-
-                        <StackPanel Orientation="Horizontal"
-                                    IsEnabled="{Binding AreOptionsEnabled}">
+                        <Button Content="Level Up"
+                                    Command="{Binding LevelUpCommand}"
+                                    Width="115"
+                                    Height="25"
+                                    Margin="0,0,0,7" />
+                        <StackPanel Orientation="Horizontal">
                             <Button Content="Level 1"
                                     Command="{Binding SetRuneLevelOneCommand}"
-                                    Width="65"
+                                    Width="56"
                                     Height="25" />
 
                             <Button Content="Level 15"
                                     Command="{Binding SetMaxLevelCommand}"
-                                    Width="65"
+                                    Width="56"
                                     Height="25"
-                                    Margin="6,0,0,0" />
+                                    Margin="5,0,0,0" />
+
+                           
                         </StackPanel>
+                         
                     </StackPanel>
 
                     <!-- Divider -->

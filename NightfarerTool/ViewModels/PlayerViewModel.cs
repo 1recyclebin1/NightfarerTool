@@ -90,7 +90,7 @@ namespace NightfarerTool.ViewModels
             SavePositionCommand = new DelegateCommand(SavePosition);
             RestorePositionCommand = new DelegateCommand(RestorePosition);
 
-            GiveRunesCommand = new DelegateCommand(GiveRunes);
+            GiveCurrencyCommand = new DelegateCommand(GiveCurrency);
             ApplyRuneArcCommand = new DelegateCommand(ApplyRuneArc);
             RestCommand = new DelegateCommand(Rest);
 
@@ -207,7 +207,7 @@ namespace NightfarerTool.ViewModels
         public ICommand SavePositionCommand { get; set; }
         public ICommand RestorePositionCommand { get; set; }
 
-        public ICommand GiveRunesCommand { get; set; }
+        public ICommand GiveCurrencyCommand { get; set; }
         public ICommand ApplyRuneArcCommand { get; set; }
         public ICommand RestCommand { get; set; }
 
@@ -781,12 +781,27 @@ namespace NightfarerTool.ViewModels
             set => SetProperty(ref _spiritAsh, value);
         }
 
-        private int _runes = 10000;
+        public KeyValuePair<Currency, string>[] CurrencyOptions { get; } =
+        [
+            new(Currency.Runes, "Runes"),
+            new(Currency.Murk, "Murk"),
+            new(Currency.SovereignSigils, "Sovereign Sigils")
+        ];
 
-        public int Runes
+        private Currency _selectedCurrency = Currency.Runes;
+
+        public Currency SelectedCurrency
         {
-            get => _runes;
-            set => SetProperty(ref _runes, value);
+            get => _selectedCurrency;
+            set => SetProperty(ref _selectedCurrency, value);
+        }
+
+        private int _currencyAmount = 10000;
+
+        public int CurrencyAmount
+        {
+            get => _currencyAmount;
+            set => SetProperty(ref _currencyAmount, value);
         }
 
 
@@ -1315,9 +1330,24 @@ namespace NightfarerTool.ViewModels
         }
 
 
-        private void GiveRunes()
+        private void GiveCurrency()
         {
-            _playerService.GiveRunes(Runes);
+            if (!AreOptionsEnabled || _pauseUpdates) return;
+
+            switch (SelectedCurrency)
+            {
+                case Currency.Runes:
+                    _playerService.GiveRunes(CurrencyAmount);
+                    break;
+
+                case Currency.Murk:
+                    _playerService.GiveMurks(CurrencyAmount);
+                    break;
+
+                case Currency.SovereignSigils:
+                    _playerService.GiveSovereignSigils(CurrencyAmount);
+                    break;
+            }
         }
 
         private void ToggleSpeed()

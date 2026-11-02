@@ -38,6 +38,8 @@ public interface IPlayerService
     void ToggleNoRuneGain(bool isNoRuneGainEnabled);
     void ToggleNoRuneLoss(bool isNoRuneLossEnabled);
     void GiveRunes(nint runes);
+    void GiveMurks(nint murks);
+    void GiveSovereignSigils(nint sigils);
     int GetRuneLevel();
     Stats GetStats();
     void SetStat(int offset, int newValue);

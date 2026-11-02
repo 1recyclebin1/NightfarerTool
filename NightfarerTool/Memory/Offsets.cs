@@ -621,6 +621,7 @@ namespace NightfarerTool.Memory
                 Arcane = 0x50,
                 RuneLevel = 0x68,
                 Runes = 0x6C,
+                Murk = 0xD0,
                 RuneMemory = 0x70,
                 HeroId = 0xC7,
             }
@@ -781,6 +782,8 @@ namespace NightfarerTool.Memory
             public static nint SetEvent;
             public static nint SetSpEffect;
             public static nint GiveRunes;
+            public static nint GiveMurks;
+            public static nint GiveSovereignSigils;
             public static nint LookupByFieldInsHandle;
             public static nint WarpToBlock;
             public static nint ExternalEventTempCtor;
@@ -900,9 +903,9 @@ namespace NightfarerTool.Memory
                 _ => 0
             };
 
-            CsDlcImp.Base = moduleBase + Version switch
+            CsDlcImp.Base = moduleBase + Version switch // Global CSDlc
             {
-                Version1_3_3 => 0x2CC3D10,
+                Version1_3_3 => 0x3C2D218,
                 _ => 0
             };
 
@@ -1007,6 +1010,18 @@ namespace NightfarerTool.Memory
             Functions.GiveRunes = moduleBase + Version switch
             {
                 Version1_3_3 => 0x2098C0,
+                _ => 0
+            };
+            
+            Functions.GiveMurks = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x209730,
+                _ => 0
+            };
+            
+            Functions.GiveSovereignSigils = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x209970,
                 _ => 0
             };
 

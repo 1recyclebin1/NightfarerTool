@@ -73,6 +73,8 @@ public static class Emevd
         public static EmevdCommand WarpPlayerWithPlayerNo(byte areaId, byte blockId, byte regionId, byte indexId,
             uint initialAreaBaseEntityId) => new(2003, 93, areaId, blockId, regionId, indexId, initialAreaBaseEntityId);
         
+        public static EmevdCommand WarpPlayerToScenarioBattle(byte areaId, byte blockId, byte regionId, byte indexId, uint entityId,
+            int unknown) => new(2003, 113, areaId, blockId, regionId, indexId, entityId, unknown);
         public static EmevdCommand SetCharacterGravity(uint entityId, bool enabled) => new(2004, 10, entityId, enabled);
 
     }
