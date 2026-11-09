@@ -62,19 +62,13 @@
                                 Padding="5,3"
                                 Command="{Binding EndExpeditionCommand}"
                                 Margin="0,0,20,0" />
-                        <CheckBox
-                            Content="No Upgrade Cost"
-                            IsEnabled="{Binding AreOptionsEnabled}"
-                            IsChecked="{Binding IsNoUpgradeCostEnabled}"
-                            Margin="10,0,0,0" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,10,0,3" VerticalAlignment="Center">
-                        <ToggleButton Style="{StaticResource GlowToggleButtonStyle}"
+                         <ToggleButton Style="{StaticResource GlowToggleButtonStyle}"
                                       IsChecked="{Binding IsRainToggleEnabled}"
                                       Content="{Binding IsRainToggleEnabled,
                                       Converter={StaticResource BoolToTextConverter}, ConverterParameter='Stop Waves|Waves Stopped'}"
-                                      Width="100"/>
+                                      Width="100" />
                     </StackPanel>
+
                 </StackPanel>
             </StackPanel>
         </Border>
@@ -360,6 +354,110 @@
 
                 </Grid>
             </StackPanel>
+        </Border>
+
+        <Border Grid.Row="4"
+                BorderThickness="1"
+                BorderBrush="#333"
+                CornerRadius="3"
+                Margin="0,0,0,5">
+            <TabControl Padding="10">
+                <TabItem Header="Menus">
+                    <WrapPanel>
+                        <Button
+                            Content="Expedition"
+                            Command="{Binding OpenCommenceExpeditionMenuCommand}"
+                            IsEnabled="{Binding AreOptionsEnabled}"
+                            Margin="0,0,10,0" />
+                        <Button
+                            Content="Sparring Equipment"
+                            Command="{Binding OpenSparringEquipmentMenuCommand}"
+                            IsEnabled="{Binding AreOptionsEnabled}"
+                            Margin="0,0,10,0" />
+                        <Button
+                            Content="Sparring Settings"
+                            Command="{Binding OpenSparringSettingsMenuCommand}"
+                            IsEnabled="{Binding AreOptionsEnabled}"
+                            Margin="0,0,10,0" />
+                        <Button
+                            Content="Garb Shop"
+                            Command="{Binding OpenGarbShopCommand}"
+                            IsEnabled="{Binding AreOptionsEnabled}"
+                            Margin="0,0,10,0" />
+                        <Button
+                            Content="Collector's Catalog"
+                            Command="{Binding OpenCatalogShopCommand}"
+                            IsEnabled="{Binding AreOptionsEnabled}"
+                            Margin="0,0,10,0" />
+                        <Button Content="Crater"
+                                Command="{Binding ConjureShiftingEarthCommand}"
+                                CommandParameter="0"
+                                IsEnabled="{Binding AreOptionsEnabled}"
+                                Margin="0,5,10,0" />
+                        <Button Content="Mountaintop"
+                                Command="{Binding ConjureShiftingEarthCommand}"
+                                IsEnabled="{Binding AreOptionsEnabled}"
+                                Margin="0,5,10,0"
+                                CommandParameter="1" />
+                        <Button Content="Rotted Woods"
+                                Command="{Binding ConjureShiftingEarthCommand}"
+                                IsEnabled="{Binding AreOptionsEnabled}"
+                                Margin="0,5,10,0"
+                                CommandParameter="2" />
+                        <Button Content="Noklateo"
+                                Command="{Binding ConjureShiftingEarthCommand}"
+                                CommandParameter="3"
+                                IsEnabled="{Binding AreOptionsEnabled}"
+                                Margin="0,5,10,0" />
+                        <Button Content="Great Hollow"
+                                Command="{Binding ConjureShiftingEarthCommand}"
+                                CommandParameter="4"
+                                Margin="0,5,10,0">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                    <Setter Property="IsEnabled" Value="False" />
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding AreOptionsEnabled}" Value="True" />
+                                                <Condition Binding="{Binding IsDlcAvailable}" Value="True" />
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="IsEnabled" Value="True" />
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Button Content="Pass Time"
+                                Command="{Binding PassTimeCommand}"
+                                IsEnabled="{Binding AreOptionsEnabled}"
+                                Margin="0,5,10,0" />
+                        <Button Content="Upgrade"
+                                Command="{Binding OpenUpgradeCommand}"
+                                IsEnabled="{Binding AreOptionsEnabled}"
+                                Margin="0,5,10,0" />
+                        <Button Content="Legendary Upgrade"
+                                Command="{Binding OpenLegendaryEnhanceShopCommand}"
+                                IsEnabled="{Binding AreOptionsEnabled}"
+                                Margin="0,5,10,0" />
+                        <Button Content="Duplicate Item"
+                                Command="{Binding OpenReplicateArmamentMenuCommand}"
+                                IsEnabled="{Binding AreOptionsEnabled}"
+                                Margin="0,5,10,0" />
+                        <Button Content="Jar Shop"
+                                Command="{Binding OpenJarShopCommand}"
+                                IsEnabled="{Binding AreOptionsEnabled}"
+                                Margin="0,5,10,0" />
+                        <Button Content="Relic Rites"
+                                Command="{Binding OpenRelicMenuCommand}"
+                                IsEnabled="{Binding AreOptionsEnabled}"
+                                Margin="0,5,10,0" />
+
+                    </WrapPanel>
+                </TabItem>
+
+
+            </TabControl>
         </Border>
 
     </Grid>

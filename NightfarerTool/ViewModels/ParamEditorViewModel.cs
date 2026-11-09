@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
-using System.Reflection;
 using System.Windows.Data;
 using System.Windows.Input;
 using NightfarerTool.Core;
@@ -22,7 +21,6 @@ public sealed class ParamEditorViewModel : BaseViewModel
 {
     private readonly IParamRepository _paramRepository;
     private readonly IParamService _paramService;
-    private readonly Dictionary<string, Type> _enumTypes = new();
     private readonly Dictionary<(Param, uint), byte[]> _vanillaData = new();
     private readonly HashSet<(Param, uint)> _modifiedEntries = new();
     private LoadedParam _currentParam;
@@ -82,7 +80,6 @@ public sealed class ParamEditorViewModel : BaseViewModel
         RenameRowCommand = new DelegateCommand<ParamEntry>(RenameRow);
         ToggleVanillaValuesCommand = new DelegateCommand(ToggleVanillaValues);
         CycleParamFieldDisplayModeCommand = new DelegateCommand(CycleParamFieldDisplayMode);
-        PopulateEnumTypes();
 
         ParamEntries.SetSearchScope(SearchScopes.SelectedGroup);
 
@@ -237,27 +234,7 @@ public sealed class ParamEditorViewModel : BaseViewModel
 
         _fields = _currentParam.Fields
             .Where(field => !field.InternalName.ToLower().Contains("pad"))
-            .Select(f =>
-            {
-                var vm = new FieldValueViewModel(f, this);
-
-                if (!string.IsNullOrEmpty(f.EnumType) && _enumTypes.TryGetValue(f.EnumType, out var enumType))
-                {
-                    var enumValues = new List<EnumValueItem>();
-                    foreach (var enumValue in Enum.GetValues(enumType))
-                    {
-                        enumValues.Add(new EnumValueItem
-                        {
-                            Name = enumValue.ToString(),
-                            Value = Convert.ChangeType(enumValue, Enum.GetUnderlyingType(enumType))
-                        });
-                    }
-
-                    vm.SetEnumValues(enumValues);
-                }
-
-                return vm;
-            })
+            .Select(field => new FieldValueViewModel(field, this))
             .ToList();
 
         _fieldsView = CollectionViewSource.GetDefaultView(_fields);
@@ -402,17 +379,6 @@ public sealed class ParamEditorViewModel : BaseViewModel
 
         ParamEntries.SelectedGroup = entry.Parent;
         ParamEntries.SelectedItem = ParamEntries.Items.FirstOrDefault(e => e.Id == entry.Id);
-    }
-
-    private void PopulateEnumTypes()
-    {
-        var enumTypes = Assembly.GetExecutingAssembly()
-            .GetTypes()
-            .Where(t => t.IsEnum && t.Namespace?.StartsWith("NightfarerTool.Enums.ParamEnums") == true);
-
-
-        foreach (var type in enumTypes)
-            _enumTypes.Add(type.Name, type);
     }
 
     private void NavigateBack()

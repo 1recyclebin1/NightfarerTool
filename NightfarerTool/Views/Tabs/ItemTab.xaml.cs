@@ -31,4 +31,14 @@ public partial class ItemTab
             vm.ItemSelection.SelectedItems = lv.SelectedItems.Cast<Item>().ToList();
         }
     }
+    #region Custom Items Scrolling
+
+    private void CustomOptions_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        var scrollViewer = (ScrollViewer)sender;
+        scrollViewer.ScrollToVerticalOffset(scrollViewer.VerticalOffset - e.Delta / 120.0 * 18);
+        e.Handled = true;
+    }
+
+    #endregion
 }

@@ -50,7 +50,9 @@ public interface ITargetService
     nint GetAiThinkPtr();
     void SetDrawCritView(bool enabled);
     void SetDrawBackstabView(bool enabled);
+    void SetDrawNavigationPath(bool enabled);
     bool IsDrawCritViewEnabled();
     bool IsDrawBackstabViewEnabled();
-    
+    bool IsDrawNavigationPathEnabled();
+
 }

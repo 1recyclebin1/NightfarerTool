@@ -855,14 +855,6 @@ namespace NightfarerTool.Memory
             anchorOffset: 2
         );
 
-        public static readonly Pattern NoRunesFromEnemies = new(
-            [0x7E, 0x7D, 0x85, 0xC0, 0x7E, 0x12, 0x4C, 0x8B, 0x0F, 0x41, 0xB0, 0x01, 0x8B, 0xD0, 0x48, 0x8B, 0xCF],
-            "xxxxxxxxxxxxxxxxx",
-            0x11,
-            AddressingMode.Absolute,
-            anchorOffset: 0
-        );
-
         public static readonly Pattern NoRuneArcLoss = new(
             [0x74, 0x09, 0x66, 0xC7, 0x81, 0xFF],
             "xxxxxx",

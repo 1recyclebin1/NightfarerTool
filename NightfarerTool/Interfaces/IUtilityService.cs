@@ -19,7 +19,6 @@ public interface IUtilityService
     void ToggleDrawRagdolls(bool isEnabled);
     void ToggleDrawLowHit(bool isEnabled);
     void ToggleDrawHighHit(bool isEnabled);
-    void ToggleFullShopLineup(bool isEnabled);
     void SetColDrawMode(int val);
     void PatchDebugFont();
     void TogglePlayerSound(bool isEnabled);

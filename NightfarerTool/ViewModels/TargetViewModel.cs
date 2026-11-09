@@ -139,6 +139,7 @@ namespace NightfarerTool.ViewModels
                     IsNoStaggerEnabled = false;
                     IsDrawCritViewEnabled = false;
                     IsDrawBackstabViewEnabled = false;
+                    IsDrawNavigationPathEnabled = false;
                     _targetService.ToggleTargetHook(false);
                 }
 
@@ -851,6 +852,18 @@ namespace NightfarerTool.ViewModels
                 _targetService.SetDrawBackstabView(_isDrawBackstabViewEnabled);
             }
         }
+        
+        private bool _isDrawNavigationPathEnabled;
+
+        public bool IsDrawNavigationPathEnabled
+        {
+            get => _isDrawNavigationPathEnabled;
+            set
+            {
+                if (!SetProperty(ref _isDrawNavigationPathEnabled, value)) return;
+                _targetService.SetDrawNavigationPath(_isDrawNavigationPathEnabled);
+            }
+        }
 
         private float _dist;
 
@@ -1133,6 +1146,7 @@ namespace NightfarerTool.ViewModels
                 if (IsShowAiInfoEnabled) UpdateAiWindow(_currentTargetChrIns, chrIns);
                 IsDrawCritViewEnabled = _targetService.IsDrawCritViewEnabled();
                 IsDrawBackstabViewEnabled = _targetService.IsDrawBackstabViewEnabled();
+                IsDrawNavigationPathEnabled =  _targetService.IsDrawNavigationPathEnabled();
 
                 _currentTargetChrIns = chrIns;
                 MaxPoise = _targetService.GetMaxPoise();
@@ -1155,7 +1169,7 @@ namespace NightfarerTool.ViewModels
 
             UpdateResistances();
 
-            /*
+            
             if (IsShowAttackInfoEnabled)
             {
                 var attackInfo = _attackInfoService.PollAttackInfo();
@@ -1164,7 +1178,7 @@ namespace NightfarerTool.ViewModels
                     _attackInfoViewModel.AddAttacks(attackInfo);
                 }
             }
-            */
+            
             if (IsShowSpEffectEnabled)
             {
                 var spEffects = _spEffectService.GetActiveSpEffectList(_targetService.GetTargetChrIns());

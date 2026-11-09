@@ -13,10 +13,10 @@ public class DlcService(IMemoryService memoryService) : IDlcService
     public void CheckDlc()
     {
         var flags = memoryService.Read<nint>(Offsets.CsDlcImp.Base) + Offsets.CsDlcImp.ByteFlags;
+        IsPreOrderGestureAvailable = memoryService.Read<byte>(flags + (int)Offsets.CsDlcImp.Flags.PreOrderGestureCheck) == 1;
         IsDlcAvailable = memoryService.Read<byte>(flags + (int)Offsets.CsDlcImp.Flags.DlcCheck) == 1;
- //       PreOrderBaseGesture = memoryService.Read<byte>(flags + (int)Offsets.CsDlcImp.Flags.DlcCheck) == 0; didn't actually confirm the id so leave for later
     }
 
+    public bool IsPreOrderGestureAvailable { get; private set; }
     public bool IsDlcAvailable { get; private set; }
- //   public bool PreOrderBaseGesture { get; private set; }
 }

@@ -16,7 +16,7 @@ public interface IChrInsService
     long GetHandleByChrIns(nint chrIns);
     int GetChrInstanceId(nint chrIns);
     void SetSelected(nint chrIns, bool isSelected);
-    Position GetChrInsMapCoords(nint chrIns);
+    Position GetChrInsMapCoords(nint chrIns, uint? referenceMap = null);
     Vector3 GetLocalCoords(nint chrIns);
     void ToggleTargetAi(nint chrIns, bool isDisableTargetAiEnabled);
     bool IsAiDisabled(nint chrIns);
@@ -53,8 +53,10 @@ public interface IChrInsService
     void ToggleNoGravity(nint chrIns, bool isEnabled);
     void SetDrawCritView(nint chrIns, bool enabled);
     void SetDrawBackstabView(nint chrIns, bool enabled);
+    void SetDrawNavigationPath(nint chrIns, bool enabled);
     bool IsDrawCritViewEnabled(nint chrIns);
     bool IsDrawBackstabViewEnabled(nint chrIns);
+    bool IsDrawNavigationPathEnabled(nint chrIns);
     int GetChrType(nint chrIns);
     void SetChrType(nint chrIns, int value);
     int GetCharacterType(nint chrIns);

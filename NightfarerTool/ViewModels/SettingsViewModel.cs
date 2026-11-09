@@ -41,7 +41,6 @@ public class SettingsViewModel : BaseViewModel
         stateService.Subscribe(State.Loaded, OnGameLoaded);
         stateService.Subscribe(State.NotLoaded, OnGameNotLoaded);
         stateService.Subscribe(State.Attached, OnGameAttached);
-//        stateService.Subscribe(State.OnNewGameStart, OnNewGameStart);
 
 
         var groupedHotkeys = new Dictionary<string, List<HotkeyBindingViewModel>>
@@ -59,10 +58,8 @@ public class SettingsViewModel : BaseViewModel
                 new("No Death", HotkeyActions.NoDeath),
                 new("No Damage", HotkeyActions.NoDamage),
                 new("No Hit", HotkeyActions.NoHit),
-                new("No Roll", HotkeyActions.NoRoll),
                 new("Infinite Stamina", HotkeyActions.InfiniteStamina),
                 new("Infinite Consumables", HotkeyActions.InfiniteConsumables),
-                new("Infinite Arrows", HotkeyActions.InfiniteArrows),
                 new("Infinite FP", HotkeyActions.InfiniteFp),
                 new("One Shot", HotkeyActions.OneShot),
                 new("Infinite Poise", HotkeyActions.InfinitePoise),
@@ -71,32 +68,20 @@ public class SettingsViewModel : BaseViewModel
                 new("Toggle Speed", HotkeyActions.TogglePlayerSpeed),
                 new("Increase Speed", HotkeyActions.IncreasePlayerSpeed),
                 new("Decrease Speed", HotkeyActions.DecreasePlayerSpeed),
-                new("Rune Arc", HotkeyActions.RuneArc),
-                new("Rest Character", HotkeyActions.Rest),
                 new("RFBS On Load", HotkeyActions.RfbsOnLoad),
-                new("No Runes From Enemies", HotkeyActions.NoRunesFromEnemies),
                 new("No Rune Loss On Death", HotkeyActions.NoRuneLossOnDeath),
                 new("Rune Level 1", HotkeyActions.Level1),
                 new("Max Rune Level", HotkeyActions.MaxLevel),
                 new("HP Regen", HotkeyActions.HealOverTime),
                 new("FP Regen", HotkeyActions.FpRegen),
-            ],
-            ["Travel"] =
-            [
-                new("Unlock All Main Maps", HotkeyActions.UnlockMainGameMaps),
-                new("Unlock All DLC Maps", HotkeyActions.UnlockDlcMaps),
-                new("Unlock All Main Graces", HotkeyActions.UnlockAllMainGameGraces),
-                new("Unlock All DLC Graces", HotkeyActions.UnlockAllDlcGraces),
-                new("Unlock Main AR Graces", HotkeyActions.UnlockAllMainRemembrancesGraces),
-                new("Unlock DLC AR Graces", HotkeyActions.UnlockAllDlcRemembrancesGraces),
-                new("Unlock Preset Graces", HotkeyActions.UnlockPresetGraces),
-                new("Toggle All Graces", HotkeyActions.ShowAllGraces),
-                new("Toggle All Maps", HotkeyActions.ShowAllMaps),
-                new("Toggle Map Popup", HotkeyActions.NoMapAcquiredPopup),
-                new("Warp To Grace", HotkeyActions.WarpToGrace),
-                new("Warp To Boss", HotkeyActions.WarpToBoss),
-                new("Warp To Custom Location", HotkeyActions.WarpToCustomLocation),
-                new("Rest On Boss Warp", HotkeyActions.RestOnWarp),
+                new("Set Max FP", HotkeyActions.SetMaxFp),
+                new("Empty FP", HotkeyActions.EmptyFp),
+                new("Set Custom FP", HotkeyActions.PlayerSetCustomFp),
+                new("Level Up Player", HotkeyActions.PlayerLevelUp),
+                new("Give Currency", HotkeyActions.GiveCurrency),
+                new("Change Hero", HotkeyActions.ChangeHero),
+                new("No Skill Cd", HotkeyActions.NoSkillCooldown),
+                new("No Ultimate Cd", HotkeyActions.NoUltimateCooldown),
             ],
             ["Enemies"] =
             [
@@ -111,9 +96,11 @@ public class SettingsViewModel : BaseViewModel
                 new("Lion Lightning Phase", HotkeyActions.LionLightning),
                 new("Lion Frost Phase", HotkeyActions.LionFrost),
                 new("Lion Wind Phase", HotkeyActions.LionWind),
-                new("Lion Deathblight", HotkeyActions.LionDeathblight),
                 new("Lion Lock Phase", HotkeyActions.LionLockPhase),
-
+                new("Lock Gladius Phase", HotkeyActions.GladiusLockPhase),
+                new("Lock Ed Gladius Phase", HotkeyActions.EverdarkGladiusLockPhase),
+                new("Toggle Gladius Phase", HotkeyActions.GladiusTogglePhase),
+                new("Toggle Ed Gladius Phase", HotkeyActions.EverdarkTogglePhase),
             ],
 
             ["Target"] =
@@ -142,7 +129,7 @@ public class SettingsViewModel : BaseViewModel
                 new("No Move", HotkeyActions.TargetNoMove),
                 new("No Attack", HotkeyActions.TargetNoAttack),
                 new("Force Act Sequence", HotkeyActions.ForceActSequence),
-                new("Play Animation",  HotkeyActions.PlayAnimation),
+                new("Play Animation", HotkeyActions.PlayAnimation),
                 new("Toggle Target Poise", HotkeyActions.TogglePoise),
                 new("Toggle Target Sleep", HotkeyActions.ToggleSleep),
                 new("Toggle Target Poison", HotkeyActions.TogglePoison),
@@ -152,12 +139,15 @@ public class SettingsViewModel : BaseViewModel
                 new("Open Target AI Window", HotkeyActions.AiInfo),
                 new("Draw Stance Crit", HotkeyActions.DrawStance),
                 new("Draw Backstab", HotkeyActions.DrawBackstab),
+                new("Kill All Except Target", HotkeyActions.KillAllExceptTarget),
+                new("Reset Target Position", HotkeyActions.ResetTargetPosition),
+                new("Toggle Target Madness", HotkeyActions.ToggleMadness),
+                new("Toggle Target Death Blight", HotkeyActions.ToggleDeathblight),
             ],
             ["Utility"] =
             [
                 new("Quitout", HotkeyActions.Quitout),
                 new("End Expedition", HotkeyActions.EndExpedition),
-                new("Force Save", HotkeyActions.ForceSave),
                 new("Noclip", HotkeyActions.Noclip),
                 new("Increase Game Speed", HotkeyActions.IncreaseGameSpeed),
                 new("Decrease Game Speed", HotkeyActions.DecreaseGameSpeed),
@@ -176,20 +166,7 @@ public class SettingsViewModel : BaseViewModel
                 new("Draw Poise Bars", HotkeyActions.DrawPoiseBars),
                 new("Draw Low Hit", HotkeyActions.DrawLowHit),
                 new("Draw High Hit", HotkeyActions.DrawHighHit),
-                new("Level Up", HotkeyActions.LevelUp),
-                new("Allot Flasks", HotkeyActions.AllotFlasks),
-                new("Memorize Spells", HotkeyActions.MemorizeSpells),
-                new("Mix Physick", HotkeyActions.MixPhysick),
-                new("Open Chest", HotkeyActions.OpenChest),
-                new("Great Runes", HotkeyActions.GreatRunes),
-                new("Ashes of War", HotkeyActions.AshesOfWar),
-                new("Alter Garments", HotkeyActions.AlterGarments),
                 new("Upgrade", HotkeyActions.Upgrade),
-                new("Sell", HotkeyActions.Sell),
-                new("Rebirth", HotkeyActions.Rebirth),
-                new("Upgrade Flask", HotkeyActions.UpgradeFlask),
-                new("Increase Flask Charges", HotkeyActions.IncreaseFlaskCharges),
-                new("Open Shop Window", HotkeyActions.OpenShopWindow),
                 new("Set 20 FPS", HotkeyActions.Set20Fps),
                 new("Set 30 FPS", HotkeyActions.Set30Fps),
                 new("Set 60 FPS", HotkeyActions.Set60Fps),
@@ -197,21 +174,25 @@ public class SettingsViewModel : BaseViewModel
                 new("Set 120 FPS", HotkeyActions.Set120Fps),
                 new("Set 180 FPS", HotkeyActions.Set180Fps),
                 new("Set 240 FPS", HotkeyActions.Set240Fps),
-                new("No Upgrades Cost", HotkeyActions.NoUpgradeCost),
-                new("Open Mirror", HotkeyActions.OpenMirror),
-                new("Spirit Tuning", HotkeyActions.OpenSpiritTuning),
-                new("Open Map In Combat", HotkeyActions.OpenMapInCombat),
-                new("Warp In Dungeons", HotkeyActions.WarpInDungeons),
-                new("Toggle Next NG Cycle", HotkeyActions.ToggleNextNgCycle),
-                new("Toggle 100% Drop Rate", HotkeyActions.DropRate),
-                new("Draw Map Tiles 1", HotkeyActions.DrawMapTiles1),
-                new("Draw Map Tiles 2", HotkeyActions.DrawMapTiles2),
-                new("Draw Mini Map", HotkeyActions.DrawMiniMap),
-                new("Draw Tiles On World Map", HotkeyActions.DrawTilesOnWorldMap),
+                new("Change Garb", HotkeyActions.OpenGarbShop),
                 new("Hide Map", HotkeyActions.HideMap),
                 new("Hide Characters", HotkeyActions.HideCharacters),
-                new("Full Shop Lineup", HotkeyActions.FullShopLineup),
                 new("Disable KB for No Clip", HotkeyActions.DisableKbForNoClip),
+                new("Toggle Rain", HotkeyActions.ToggleRain),
+                new("Expedition Menu", HotkeyActions.OpenCommenceExpeditionMenu),
+                new("Collector's Catalogue", HotkeyActions.OpenCatalogShop),
+                new("Small Jar Bazaar", HotkeyActions.OpenJarShop),
+                new("Open Relic Rites", HotkeyActions.OpenRelicMenu),
+                new("Crater", HotkeyActions.Crater),
+                new("Mountaintop", HotkeyActions.Mountaintop),
+                new("Rotted Woods", HotkeyActions.RottedWoods),
+                new("Noklateo", HotkeyActions.Noklateo),
+                new("Great Hollow", HotkeyActions.GreatHollow),
+                new("Pass Time", HotkeyActions.PassTime),
+                new("Legendary Smithing", HotkeyActions.OpenLegendaryEnhanceShop),
+                new("Replicate Armament", HotkeyActions.OpenReplicateArmamentMenu),
+                new("Sparring Equipment", HotkeyActions.OpenSparringEquipmentMenu),
+                new("Sparring Settings", HotkeyActions.OpenSparringSettingsMenu),
             ],
 
             ["Event"] =
@@ -219,43 +200,31 @@ public class SettingsViewModel : BaseViewModel
                 new("Draw Events", HotkeyActions.DrawEvents),
                 new("Get Event State", HotkeyActions.GetEvent),
                 new("Set Event State", HotkeyActions.SetEvent),
-                new("Unlock Affinites", HotkeyActions.UnlockAffinites),
-                new("Unlock Gestures", HotkeyActions.UnlockGestures),
-                new("Fight Elden Beast", HotkeyActions.FightEldenBeast),
-                new("Fight Fortissax", HotkeyActions.FightFortissax),
-                new("Unlock Metyr", HotkeyActions.UnlockMetyr),
+                new("Unlock All Gestures", HotkeyActions.UnlockGestures),
                 new("Disable Events", HotkeyActions.DisableEvents),
                 new("Open Event Logger", HotkeyActions.OpenEventLogger),
-                new("Set Morning", HotkeyActions.SetMorning),
-                new("Set Noon", HotkeyActions.SetNoon),
-                new("Set Dusk", HotkeyActions.SetDusk),
-                new("Set Night", HotkeyActions.SetNight),
-                new("Default Weather", HotkeyActions.DefaultWeather),
-                new("Rainy Weather", HotkeyActions.RainyWeather),
-                new("Snowy Weather", HotkeyActions.SnowyWeather),
-                new("Windy Rain Weather", HotkeyActions.WindyRainWeather),
-                new("Foggy Weather", HotkeyActions.FoggyWeather),
-                new("Flat Clouds Weather", HotkeyActions.FlatCloudsWeather),
-                new("Windy Puffy Clouds", HotkeyActions.WindyPuffyClouds),
-                new("Rainy Heavy Fog", HotkeyActions.RainyHeavyFog),
-                new("Scattered Rain", HotkeyActions.ScatteredRain),
+                new("Warp to Roundtable Hold", HotkeyActions.WarpToRoundtable),
+                new("Warp to Spirit Shelter", HotkeyActions.WarpToSpiritShelter),
+                new("Apply Selected Weather", HotkeyActions.SetSelectedWeather),
+                new("Unlock All Heroes", HotkeyActions.UnlockAllHeroes),
+                new("Unlock All Hero Outfits", HotkeyActions.UnlockAllHeroSkins),
+                new("Unlock All Expeditions", HotkeyActions.UnlockAllExpeditions),
+                new("Unlock All Shifting Earths", HotkeyActions.UnlockAllShiftingEarths),
             ],
 
             ["Items"] =
             [
                 new("Spawn Selected Item", HotkeyActions.SpawnItem),
-                new("Spawn Selected Loadout", HotkeyActions.SpawnSelectedLoadout),
-                new("Mass Spawn Category", HotkeyActions.MassSpawn),
-                new("Create Loadout", HotkeyActions.CreateLoadout),
+                new("Spawn Selected Custom Item", HotkeyActions.SpawnSelectedCustomItem),
             ],
             ["Advanced"] =
             [
                 new("Apply Player SpEffect", HotkeyActions.ApplySpEffect),
                 new("Remove Player SpEffect", HotkeyActions.RemoveSpEffect),
-                new("Spawn Custom Item", HotkeyActions.SpawnCustomItem),
-                new("Open Param Patcher", HotkeyActions.OpenParamPatcher),
+                new("Open Param Editor", HotkeyActions.OpenParamPatcher),
                 new("Open Characters List", HotkeyActions.OpenCharactersList),
                 new("Inject AI Script", HotkeyActions.InjectAiScript),
+                new("Apply CharaInitParam ID", HotkeyActions.SwapCharaInitParamId),
             ],
         };
 
@@ -447,7 +416,7 @@ public class SettingsViewModel : BaseViewModel
             if (AreOptionsEnabled) _settingsService.ToggleMuteMusic(_isMuteMusicEnabled);
         }
     }
-    
+
     private bool _isNoQuitMessageEnabled;
 
     public bool IsNoQuitMessageEnabled
@@ -463,7 +432,7 @@ public class SettingsViewModel : BaseViewModel
             }
         }
     }
-    
+
     #endregion
 
     #region Public Methods
@@ -552,10 +521,10 @@ public class SettingsViewModel : BaseViewModel
 
     private void OnGameLoaded()
     {
-   //     AreOptionsEnabled = true;
-   //     if (IsStutterFixEnabled) _settingsService.ToggleStutterFix(true);
-   //     if (IsDisableAchievementsEnabled) _settingsService.ToggleDisableAchievements(true);
-   //     if (IsMuteMusicEnabled) _settingsService.ToggleMuteMusic(true);
+        //     AreOptionsEnabled = true;
+        //     if (IsStutterFixEnabled) _settingsService.ToggleStutterFix(true);
+        //     if (IsDisableAchievementsEnabled) _settingsService.ToggleDisableAchievements(true);
+        //     if (IsMuteMusicEnabled) _settingsService.ToggleMuteMusic(true);
     }
 
     private void OnGameNotLoaded()
@@ -567,13 +536,6 @@ public class SettingsViewModel : BaseViewModel
     {
         if (IsNoLogoEnabled) _settingsService.ToggleNoLogo(true);
         if (IsNoQuitMessageEnabled) _settingsService.ToggleQuitMessage(true);
-    }
-
-    private void OnNewGameStart()
-    {
-    //    if (!IsHotkeyReminderEnabled) return;
-    //    if (!IsEnableHotkeysEnabled) return;
-        MsgBox.Show("Hotkeys are enabled");
     }
 
     private void LoadHotkeyDisplays()

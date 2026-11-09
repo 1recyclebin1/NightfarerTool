@@ -120,6 +120,7 @@ public class SettingsManager
 
     public double ParamEditorWindowWidth { get; set; }
     public double ParamEditorWindowHeight { get; set; }
+    public string CustomItemsDirectory { get; set; } = "";
 
     // Activate on Launch
 

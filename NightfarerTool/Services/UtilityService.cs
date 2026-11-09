@@ -259,17 +259,13 @@ namespace NightfarerTool.Services
                 isEnabled ? (byte)0 : (byte)1);
         }
 
-        public void ToggleFullShopLineup(bool isEnabled) =>
-            memoryService.WriteBytes(Offsets.Patches.GetShopEvent,
-                isEnabled ? [0xB0, 0x01, 0xC3, 0x90, 0x90, 0x90] : [0x40, 0x53, 0x48, 0x83, 0xEC, 0x40]);
-
         public void SetColDrawMode(int val) =>
             memoryService.Write(Offsets.WorldHitMan.Base + Offsets.WorldHitMan.Mode, (byte)val);
 
         public void PatchDebugFont() => memoryService.Write(Offsets.Patches.DebugFont, (byte)0xC3);
 
         public void TogglePlayerSound(bool isEnabled) =>
-            memoryService.Write(Offsets.Patches.PlayerSound, isEnabled ? (byte)0x75 : (byte)0x74);
+            memoryService.Write(Offsets.Patches.PlayerSound, isEnabled ? (byte)0x85 : (byte)0x84);
 
 
         public void ToggleHideChr(bool isEnabled) =>

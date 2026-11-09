@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Numerics;
+using System.Threading;
 using System.Threading.Tasks;
 using NightfarerTool.Enums;
 using NightfarerTool.GameIds;
@@ -17,12 +18,10 @@ namespace NightfarerTool.Services
     public class PlayerService(
         IMemoryService memoryService,
         HookManager hookManager,
-        ITravelService travelService,
         IParamService paramService,
         IChrInsService chrInsService,
         IActionRequestService actionRequestService) : IPlayerService
     {
-        private const float LongDistanceRestore = 100f;
 
         private const float InitialLevelUpCost = 0.1f;
         private const float InitialLevelUpOffset = 1f;
@@ -105,80 +104,149 @@ namespace NightfarerTool.Services
 
         public void SavePos(int index)
         {
-            var pos = _positions[index];
-            var playerIns = GetPlayerIns();
-            var physicsPtr = GetChrPhysicsPtr();
-
-            pos.BlockId = memoryService.Read<uint>(playerIns + Offsets.WorldChrMan.PlayerInsOffsets.CurrentBlockId);
-            pos.WorldCoords = ReadWorldCoords(playerIns, physicsPtr);
-            pos.Orientation =
-                memoryService.Read<Vector4>(physicsPtr + (int)Offsets.ChrIns.ChrPhysicsOffsets.Orientation);
+            var position = GetPlayerPosition();
+            _positions[index] = position;
+#if debug
+            Console.WriteLine(
+                $"Save[{index}] Block: {position.BlockId:X8}, " +
+                $"Coords: {position.Coords}, Angle: {position.Angle}");
+#endif
         }
 
-        public void RestorePos(int index) => TeleportTo(_positions[index], protectPlayer: false);
 
-        public void MoveToPosition(Position targetPosition) => TeleportTo(targetPosition, protectPlayer: true);
+        private nint NearbyRestoreCode =>
+            CodeCaveOffsets.Base + (int)CodeCaveOffsets.NearbyRestore.Code;
 
-        private const float LongMoveHeightMargin = 3f; // probably would need to rework this save restore shit again, or maybe mess around with no gravity more idk 
-        private const int LongMoveMaxWaitMs = 4000;
+        private nint NearbyRestoreRequest =>
+            CodeCaveOffsets.Base + (int)CodeCaveOffsets.NearbyRestore.Request;
 
-        private void TeleportTo(Position target, bool protectPlayer)
+
+        private bool EnsureNearbyRestoreHookInstalled()
         {
-            if (target.WorldCoords == Vector3.Zero || target.Orientation == Vector4.Zero)
-                return;
+            var code = NearbyRestoreCode;
+            var request = NearbyRestoreRequest;
+            var origin = Offsets.Hooks.ProcessNearbyRestore;
+
+            if (hookManager.IsHookInstalled(code))
+                return true;
+
+            if (CodeCaveOffsets.Base == 0 || origin == 0)
+                return false;
+
+            var bytes = AsmLoader.GetAsmBytes(AsmScript.WarpPlayer);
+
+            AsmHelper.WriteAbsoluteAddresses(bytes, new[]
+            {
+                (request, 0x238),
+                (Offsets.FieldArea.Base, 0x240),
+                (Offsets.WorldChrMan.Base, 0x248),
+                (Offsets.Functions.MapToSceneCoords, 0x250),
+                (Offsets.Functions.WarpPlayer, 0x258),
+                (memoryService.BaseAddress + 0x3C1E028, 0x260), // CSHavokMan global
+                (memoryService.BaseAddress + 0xDAC2B0, 0x268) // TestFloor
+            });
+
+            AsmHelper.WriteRelativeOffset(
+                bytes, code + 0x231, origin + 5, 5, 0x232);
+
+            memoryService.WriteBytes(request, new byte[0x100]);
+            memoryService.WriteBytes(code, bytes);
+
+            hookManager.InstallHook(
+                code,
+                origin,
+                [0x90, 0x48, 0x89, 0x5D, 0xD7]);
+
+
+            return true;
+        }
+
+        public bool
+            MoveToPositionNearby(Position position,
+                bool snapToGround =
+                    false) // it's called "nearby" but it's basically a warp anywhere on the overworld/expedition map 
+        {
+            if (!EnsureNearbyRestoreHookInstalled())
+                return false;
+
+            var request = NearbyRestoreRequest;
 
             var playerIns = GetPlayerIns();
-            var physicsPtr = GetChrPhysicsPtr();
-            var coordsPtr = physicsPtr + (int)Offsets.ChrIns.ChrPhysicsOffsets.Coords;
-            var noGravityPtr = GetPlayerIns() + Offsets.WorldChrMan.PlayerInsOffsets.NoGravity;
-            var noGravityBit = memoryService.Read<byte>(noGravityPtr);
-            if ((noGravityBit & Offsets.WorldChrMan.PlayerInsOffsets.NoGravity) == 0)
-                memoryService.Write(noGravityPtr,
-                    (byte)(noGravityBit | Offsets.WorldChrMan.PlayerInsOffsets.NoGravityBit));
+            var fieldArea = memoryService.Read<nint>(Offsets.FieldArea.Base);
 
-            var delta = target.WorldCoords - ReadWorldCoords(playerIns, physicsPtr);
-            var isLongDistance = delta.Length() > LongDistanceRestore || Math.Abs(delta.Y) > 20f;
-            var needsFallGuard = protectPlayer || isLongDistance;
+            if (playerIns == 0 || fieldArea == 0)
+                return false;
 
-            bool wasNoDeath = false, wasNoDamage = false;
-            if (protectPlayer)
+            memoryService.Write(request + 0x04, snapToGround ? (byte)1 : (byte)0);
+            memoryService.Write(request + 0x0C, 5f); // probe origin
+            memoryService.Write(request + 0x10, position.BlockId);
+            memoryService.Write(request + 0x14, position.Coords);
+            memoryService.Write(request + 0x20, new Vector4(0f, position.Angle, 0f, 0f));
+            memoryService.Write(request + 0x40, playerIns);
+            memoryService.Write(request + 0x48, fieldArea);
+
+            memoryService.Write(request + 0x50, 200f); // downward probe
+            memoryService.Write(request + 0x54, 0.15f); // above ground hit
+            memoryService.Write(request + 0x58, 0x04000016); // floor-query
+
+            memoryService.Write(request, 1); // 1 = pending warp state
+            return true;
+        }
+
+        private bool RequiresLoadingWarp(uint currentMap, uint destinationMap)
+        {
+            int currentArea = (int)(currentMap >> 24);
+            int destinationArea = (int)(destinationMap >> 24);
+
+            return currentMap != destinationMap &&
+                   (currentArea < 20 || destinationArea < 20);
+        }
+
+        public bool RestorePos(int index, out bool requiresLoading)
+        {
+            var position = _positions[index];
+            requiresLoading = RequiresLoadingWarp(GetBlockId(), position.BlockId);
+
+            if (requiresLoading)
             {
-                wasNoDeath = IsChrDbgFlagEnabled(Offsets.ChrDbgFlags.PlayerNoDeath);
-                wasNoDamage = chrInsService.IsNoDamageEnabled(playerIns);
-                ToggleDebugFlag(Offsets.ChrDbgFlags.PlayerNoDeath, true);
-                chrInsService.ToggleNoDamage(playerIns, true);
+                MoveToPosition(position);
+                return true;
             }
 
-            if (needsFallGuard)
-                memoryService.Write(noGravityPtr, true);
+            return MoveToPositionNearby(position);
+        }
 
-            var arrival = memoryService.Read<Vector3>(coordsPtr) + delta;
-            if (isLongDistance) arrival.Y += LongMoveHeightMargin;
-            memoryService.Write(coordsPtr, arrival);
-            memoryService.Write(physicsPtr + (int)Offsets.ChrIns.ChrPhysicsOffsets.Orientation, target.Orientation);
+        public void MoveToPosition(Position position)
+        {
+            var gameMan = memoryService.Read<nint>(Offsets.GameMan.Base);
 
-            if (!needsFallGuard)
-                return;
+            memoryService.Write(
+                gameMan + Offsets.GameMan.WarpPositionBlockId,
+                position.BlockId);
 
-            _ = Task.Run(async () =>
-            {
-                await Task.Delay(isLongDistance ? 300 : 2000);
-                if (isLongDistance)
-                {
-                    var timer = System.Diagnostics.Stopwatch.StartNew();
-                    while (timer.ElapsedMilliseconds < LongMoveMaxWaitMs && GetBlockId() != target.BlockId)
-                        await Task.Delay(50);
-                    await Task.Delay(250);
-                    memoryService.Write(GetChrPhysicsPtr() + (int)Offsets.ChrIns.ChrPhysicsOffsets.NoGravity,
-                        false);
-                }
+            memoryService.Write(
+                gameMan + Offsets.GameMan.WarpPosition,
+                position.Coords);
 
-                if (protectPlayer)
-                {
-                    ToggleDebugFlag(Offsets.ChrDbgFlags.PlayerNoDeath, wasNoDeath);
-                    chrInsService.ToggleNoDamage(GetPlayerIns(), wasNoDamage);
-                }
-            });
+            memoryService.Write(
+                gameMan + Offsets.GameMan.WarpRotation,
+                new Vector4(0f, position.Angle, 0f, 0f));
+
+            memoryService.Write(
+                gameMan + Offsets.GameMan.WarpSpawnId,
+                0);
+
+            memoryService.Write(
+                gameMan + Offsets.GameMan.UseWarpPosition,
+                (byte)1);
+
+            memoryService.Write(
+                gameMan + Offsets.GameMan.WarpBlockId,
+                position.BlockId);
+
+            memoryService.Write(
+                gameMan + Offsets.GameMan.RequestWarp,
+                (byte)1);
         }
 
         private bool IsChrDbgFlagEnabled(int offset) =>
@@ -395,14 +463,8 @@ namespace NightfarerTool.Services
             hookManager.InstallHook(code, Offsets.Hooks.PlayerLockHp, [0x48, 0x89, 0x5C, 0x24, 0x08]);
         }
 
-        public void ToggleNoRuneGain(bool isNoRuneGainEnabled) =>
-            memoryService.WriteBytes(Offsets.Patches.NoRunesFromEnemies,
-                isNoRuneGainEnabled
-                    ? [0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90]
-                    : OriginalBytesByPatch.NoRunesFromEnemies.GetOriginal());
 
-        private byte[] _originalRuneBytes;
-
+        
         public void ToggleNoRuneLoss(bool isEnabled) =>
             memoryService.WriteBytes(Patches.NoRuneLossOnDeath, isEnabled
                 ? [0x90, 0x90, 0x90, 0x90, 0x90]
@@ -432,7 +494,7 @@ namespace NightfarerTool.Services
 
             memoryService.AllocateAndExecute(bytes);
         }
-        
+
         public void GiveMurks(nint murks)
         {
             var bytes = AsmLoader.GetAsmBytes(AsmScript.GiveRunes);
@@ -446,7 +508,7 @@ namespace NightfarerTool.Services
 
             memoryService.AllocateAndExecute(bytes);
         }
-        
+
         public void GiveSovereignSigils(nint sigils)
         {
             var bytes = AsmLoader.GetAsmBytes(AsmScript.GiveRunes);
@@ -670,12 +732,21 @@ namespace NightfarerTool.Services
         {
             var playerIns = GetPlayerIns();
             var physicsPtr = GetChrPhysicsPtr();
-            return new Position(GetBlockId(), Vector3.Zero, 0f)
-            {
-                WorldCoords = ReadWorldCoords(playerIns, physicsPtr),
-                Orientation =
-                    memoryService.Read<Vector4>(physicsPtr + (int)Offsets.ChrIns.ChrPhysicsOffsets.Orientation)
-            };
+            var position = chrInsService.GetChrInsMapCoords(playerIns);
+
+            position.WorldCoords = ReadWorldCoords(playerIns, physicsPtr);
+
+            var orientation = memoryService.Read<Vector4>(
+                physicsPtr +
+                (int)Offsets.ChrIns.ChrPhysicsOffsets.Orientation);
+
+            position.Angle = -(float)System.Math.Atan2(
+                2f * (orientation.X * orientation.Z -
+                      orientation.W * orientation.Y),
+                1f - 2f * (orientation.Y * orientation.Y +
+                           orientation.Z * orientation.Z));
+
+            return position;
         }
 
         public void ToggleNoRoll(bool isEnabled)

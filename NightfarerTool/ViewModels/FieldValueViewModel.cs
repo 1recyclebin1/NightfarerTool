@@ -1,9 +1,6 @@
 ﻿// 
 
 using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Windows.Input;
 using NightfarerTool.Enums;
 using NightfarerTool.Models;
 using NightfarerTool.Core;
@@ -15,6 +12,7 @@ public class FieldValueViewModel(ParamFieldDef field, ParamEditorViewModel paren
     #region Properties
 
     public string DisplayName => field.DisplayName;
+    public string Description => string.IsNullOrWhiteSpace(field.Description) ? null : field.Description;
     public string InternalName => field.InternalName;
     public string DataType => field.DataType;
     public double? Minimum => field.Minimum;
@@ -37,16 +35,6 @@ public class FieldValueViewModel(ParamFieldDef field, ParamEditorViewModel paren
                 _ => $"0x{Offset:X}  {field.DisplayName} ({field.InternalName})"
             };
         }
-    }
-    
-    public bool HasEnum => field.EnumType != null && EnumValues != null;
-    
-    private IReadOnlyList<EnumValueItem> _enumValues;
-
-    public IReadOnlyList<EnumValueItem> EnumValues
-    {
-        get => _enumValues;
-        set => SetProperty(ref _enumValues, value);
     }
     
     private object _value;
@@ -152,11 +140,5 @@ public class FieldValueViewModel(ParamFieldDef field, ParamEditorViewModel paren
     }
     
     
-    public void SetEnumValues(IReadOnlyList<EnumValueItem> values)
-    {
-        EnumValues = values;
-        OnPropertyChanged(nameof(EnumValues)); 
-    }
-
     #endregion
 }

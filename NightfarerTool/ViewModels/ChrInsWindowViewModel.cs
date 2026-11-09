@@ -24,6 +24,7 @@ internal class ChrInsWindowViewModel : BaseViewModel
     private readonly IAiWindowService _aiWindowService;
 
     private readonly Dictionary<int, string> _chrNames;
+    private readonly Dictionary<uint, string> _npcParamNames;
 
     private readonly Dictionary<long, ChrInsEntry> _entriesByHandle = new();
 
@@ -39,16 +40,17 @@ internal class ChrInsWindowViewModel : BaseViewModel
         _aiWindowService = aiWindowService;
 
         _chrNames = DataLoader.GetSimpleDict("ChrNames", int.Parse, s => s);
+        _npcParamNames = DataLoader.GetSimpleDict("ParamEntries_NpcParam", uint.Parse, s => s);
 
         _chrInsView = (ListCollectionView)CollectionViewSource.GetDefaultView(ChrInsEntries);
         _chrInsView.Filter = ChrInsFilter;
         ClearSelectionCommand = new DelegateCommand(ClearSelection);
     }
-    
+
     #region Commands
-    
+
     public DelegateCommand ClearSelectionCommand { get; }
-    
+
     #endregion
 
     #region Properties
@@ -114,11 +116,15 @@ internal class ChrInsWindowViewModel : BaseViewModel
 
     private void ChrInsEntriesTick()
     {
+        var playerIns = _playerService.GetPlayerIns();
+        if (playerIns == 0) return;
+
         var entries = _chrInsService.GetNearbyChrInsEntries();
         var seenHandles = new HashSet<long>();
-        var playerBlockId = _playerService.GetBlockId();
-        byte playerArea = (byte)((playerBlockId >> 24) & 0xFF);
-        var playerAbsolute = PositionUtils.ToAbsolute(_playerService.GetPlayerPos(), playerBlockId);
+
+        var playerPosition = _chrInsService.GetLocalCoords(playerIns);
+        byte playerArea = (byte)((_playerService.GetBlockId() >> 24) & 0xFF);
+
 
         foreach (var entry in entries)
         {
@@ -135,19 +141,12 @@ internal class ChrInsWindowViewModel : BaseViewModel
 
                 if (existingEntry.IsExpanded)
                 {
-                    var entryBlockId = _chrInsService.GetBlockId(existingEntry.ChrIns);
-                    byte entryArea = (byte)((entryBlockId >> 24) & 0xFF);
+                    var pos = _chrInsService.GetChrInsMapCoords(existingEntry.ChrIns);
+                    byte entryArea = (byte)((_chrInsService.GetBlockId(existingEntry.ChrIns) >> 24) & 0xFF);
 
-                    if (playerArea != entryArea)
-                    {
-                        existingEntry.Distance = -1f;
-                    }
-                    else
-                    {
-                        var entryAbsolute =
-                            PositionUtils.ToAbsolute(_chrInsService.GetLocalCoords(existingEntry.ChrIns), entryBlockId);
-                        existingEntry.Distance = Vector3.Distance(playerAbsolute, entryAbsolute);
-                    }
+                    existingEntry.Distance = Vector3.Distance(
+                        playerPosition,
+                        _chrInsService.GetLocalCoords(existingEntry.ChrIns));
 
                     existingEntry.CurrentHp = _chrInsService.GetCurrentHp(existingEntry.ChrIns);
                     existingEntry.MaxHp = _chrInsService.GetMaxHp(existingEntry.ChrIns);
@@ -165,10 +164,14 @@ internal class ChrInsWindowViewModel : BaseViewModel
             entry.OnCommandExecuted = HandleEntryCommand;
             entry.OnExpanded = HandleEntryExpanded;
             entry.NpcThinkParamId = _chrInsService.GetNpcThinkParamId(entry.ChrIns);
-            entry.Name = _chrNames.TryGetValue(entry.ChrId, out var chrName) ? chrName : "Unknown";
+            entry.NpcParamId = _chrInsService.GetNpcParamId(entry.ChrIns);
+            entry.Name = _npcParamNames.TryGetValue(entry.NpcParamId, out var npcName)
+                ? npcName
+                : _chrNames.TryGetValue(entry.ChrId, out var chrName)
+                    ? chrName
+                    : "Unknown";
             entry.EntityId = _chrInsService.GetEntityId(entry.ChrIns);
             entry.Handle = handle;
-            entry.NpcParamId = _chrInsService.GetNpcParamId(entry.ChrIns);
             entry.CurrentHp = _chrInsService.GetCurrentHp(entry.ChrIns);
             entry.MaxHp = _chrInsService.GetMaxHp(entry.ChrIns);
 
@@ -210,7 +213,7 @@ internal class ChrInsWindowViewModel : BaseViewModel
                 break;
             case nameof(ChrInsEntry.IsDrawBackstabEnabled):
                 _chrInsService.SetDrawBackstabView(entry.ChrIns, value);
-                break;			
+                break;
         }
     }
 
@@ -220,7 +223,7 @@ internal class ChrInsWindowViewModel : BaseViewModel
         {
             case nameof(ChrInsEntry.WarpCommand):
                 var targetPosition = _chrInsService.GetChrInsMapCoords(entry.ChrIns);
-                _playerService.MoveToPosition(targetPosition);
+                _playerService.MoveToPositionNearby(targetPosition);
                 break;
             case nameof(ChrInsEntry.OpenAiWindowCommand):
                 _aiWindowService.OpenAiWindow(entry);
@@ -243,7 +246,6 @@ internal class ChrInsWindowViewModel : BaseViewModel
         entry.IsNoDamageEnabled = _chrInsService.IsNoDamageEnabled(entry.ChrIns);
         entry.IsDrawCritEnabled = false;
         entry.IsDrawBackstabEnabled = false;
-        
     }
 
     private void HandleSetHp(ChrInsEntry entry)

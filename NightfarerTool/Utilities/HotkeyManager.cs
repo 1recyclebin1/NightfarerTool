@@ -158,6 +158,7 @@ public class HotkeyManager
                     int separatorIndex = pair.IndexOf('=');
                     if (separatorIndex <= 0) continue;
                     string actionId = pair.Substring(0, separatorIndex);
+                    if (!Enum.IsDefined(typeof(HotkeyActions), actionId)) continue;
                     string keyValue = pair.Substring(separatorIndex + 1);
                     var keys = Keys.Parse(keyValue);
                     if (!_hotkeyMappings.TryGetValue(keys, out var actions))

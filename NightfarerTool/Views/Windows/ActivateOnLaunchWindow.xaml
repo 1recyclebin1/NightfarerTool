@@ -99,7 +99,7 @@
                             Height="12"
                             Margin="5,-3,0,0"
                             VerticalAlignment="Center"
-                            ToolTip="Features in this section will activate as soon as the tool launches."
+                            ToolTip="These options are applied when a character loads."
                             ToolTipService.InitialShowDelay='100'>
                             <TextBlock Text="i"
                                        Foreground="White"
@@ -116,84 +116,26 @@
                                   IsChecked="{Binding IsInfiniteStaminaChecked}" IsEnabled="{Binding IsEnabled}"/>
                         <CheckBox Content="Infinite Consumables" Margin="0,0,0,4"
                                   IsChecked="{Binding IsInfiniteConsumablesChecked}" IsEnabled="{Binding IsEnabled}"/>
-                        <CheckBox Content="Infinite Arrows" Margin="0,0,0,4"
-                                  IsChecked="{Binding IsInfiniteArrowsChecked}" IsEnabled="{Binding IsEnabled}"/>
                         <CheckBox Content="Infinite FP" Margin="0,0,0,4" IsChecked="{Binding IsInfiniteFpChecked}" IsEnabled="{Binding IsEnabled}"/>
                         <CheckBox Content="One Shot" Margin="0,0,0,4" IsChecked="{Binding IsOneShotChecked}" IsEnabled="{Binding IsEnabled}"/>
                         <CheckBox Content="Infinite Poise" Margin="0,0,0,4"
                                   IsChecked="{Binding IsInfinitePoiseChecked}" IsEnabled="{Binding IsEnabled}"/>
                         <CheckBox Content="Silent" Margin="0,0,0,4" IsChecked="{Binding IsSilentChecked}" IsEnabled="{Binding IsEnabled}"/>
                         <CheckBox Content="Hidden" Margin="0,0,0,4" IsChecked="{Binding IsHiddenChecked}" IsEnabled="{Binding IsEnabled}"/>
-                        <CheckBox Content="Faster Death" Margin="0,0,0,4" IsChecked="{Binding IsFasterDeathChecked}"  IsEnabled="{Binding IsEnabled}"/>
-                        <CheckBox Content="Torrent Anywhere" Margin="0,0,0,4"
-                                  IsChecked="{Binding IsTorrentAnywhereChecked}" IsEnabled="{Binding IsEnabled}"/>
-                        <CheckBox Content="Torrent No Death" Margin="0,0,0,4"
-                                  IsChecked="{Binding IsTorrentNoDeathChecked}" IsEnabled="{Binding IsEnabled}"/>
                         <CheckBox Content="RFBS On Load" Margin="0,0,0,4"
                                   IsChecked="{Binding IsRfbsOnLoadChecked}" IsEnabled="{Binding IsEnabled}"/>
-                        <CheckBox Content="No Runes From Enemies" Margin="0,0,0,4"
-                                  IsChecked="{Binding IsNoRunesFromEnemiesChecked}" IsEnabled="{Binding IsEnabled}" />
                         <CheckBox Content="No Rune Loss On Death" Margin="0,0,0,4"
                                   IsChecked="{Binding IsNoRuneLossChecked}" IsEnabled="{Binding IsEnabled}"/>
-                        <CheckBox Content="No Rune Arc Loss On Death" Margin="0,0,0,4"
-                                  IsChecked="{Binding IsNoRuneArcLossChecked}" IsEnabled="{Binding IsEnabled}"/>
-                        <CheckBox Content="No Time Change On Death" Margin="0,0,0,4"
-                                  IsChecked="{Binding IsNoTimeChangeOnDeathChecked}" IsEnabled="{Binding IsEnabled}"/>
                         <CheckBox Content="HP Regen" Margin="0,0,0,4" IsChecked="{Binding IsHpRegenChecked}" IsEnabled="{Binding IsEnabled}" />
                         <CheckBox Content="FP Regen" Margin="0,0,0,4" IsChecked="{Binding IsFpRegenChecked}" IsEnabled="{Binding IsEnabled}"/>
                         
-                        <!-- Travel -->
-                        <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Travel"
-                                   FontSize="13"
-                                   FontWeight="Bold"
-                                   Foreground="{StaticResource AccentBrush}"
-                                   Margin="0,14,0,6" />
-                        <Border
-                            Background="#3498db"
-                            CornerRadius="10"
-                            Width="12"
-                            Height="12"
-                            Margin="5,10,0,0"
-                            VerticalAlignment="Center"
-                            ToolTip="Features in this section will activate on New Game.&#x0a;Map Popups and Rest On Boss Warp will activate on tool launch."
-                            ToolTipService.InitialShowDelay='100'>
-                            <TextBlock Text="i"
-                                       Foreground="White"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       FontWeight="Bold"
-                                       FontSize="10" />
-                        </Border>
-                        </StackPanel>
-                        <CheckBox Content="No Map Acquired Popups" Margin="0,0,0,4"
-                                  IsChecked="{Binding IsNoMapAcquiredPopupsChecked}"
-                                  IsEnabled="{Binding IsEnabled}"/>
-                        <CheckBox Content="Rest On Boss Warp" Margin="0,0,0,4"
-                                  IsChecked="{Binding IsRestOnWarpChecked}"
-                                  IsEnabled="{Binding IsEnabled}"/>
-                        <CheckBox Content="Unlock Preset Graces On New Game Start" Margin="0,0,0,4"
-                                  IsChecked="{Binding IsUnlockPresetGracesOnStartChecked}"
-                                  IsEnabled="{Binding IsEnabled}"/>
-                        <CheckBox Content="Unlock Base Game Maps" Margin="0,0,0,4"
-                                  IsChecked="{Binding IsBaseGameMapsChecked}"
-                                  IsEnabled="{Binding IsEnabled}"/>
-                        <CheckBox Content="Unlock DLC Maps" Margin="0,0,0,4"
-                                  IsChecked="{Binding IsDlcMapsChecked}"
-                                  IsEnabled="{Binding IsEnabled}"/>			  
-						<CheckBox Content="Unlock Base Game Graces" Margin="0,0,0,4"
-                                  IsChecked="{Binding IsMainGracesChecked}"
-                                  IsEnabled="{Binding IsEnabled}"/>
-                        <CheckBox Content="Unlock DLC Graces" Margin="0,0,0,4"
-                                  IsChecked="{Binding IsDlcGracesChecked}"
-                                  IsEnabled="{Binding IsEnabled}"/>
-                        <CheckBox Content="Unlock Base Game AR Graces" Margin="0,0,0,4"
-                                  IsChecked="{Binding IsMainArGracesChecked}"
-                                  IsEnabled="{Binding IsEnabled}"/>
-                        <CheckBox Content="Unlock DLC AR Graces" Margin="0,0,0,4"
-                                  IsChecked="{Binding IsDlcArGracesChecked}"
-                                  IsEnabled="{Binding IsEnabled}"/>
-                        
+                        <CheckBox Content="No Roll" Margin="0,0,0,4"
+                                  IsChecked="{Binding IsNoRollChecked}" IsEnabled="{Binding IsEnabled}" />
+                        <CheckBox Content="No Skill Cooldown" Margin="0,0,0,4"
+                                  IsChecked="{Binding IsNoSkillCooldownChecked}" IsEnabled="{Binding IsEnabled}" />
+                        <CheckBox Content="No Ultimate Cooldown" Margin="0,0,0,4"
+                                  IsChecked="{Binding IsNoUltimateCooldownChecked}" IsEnabled="{Binding IsEnabled}" />
+
                         <!-- Enemies -->
                         <StackPanel Orientation="Horizontal">
                         <TextBlock Text="Enemies"
@@ -208,7 +150,7 @@
                             Height="12"
                             Margin="5,10,0,0"
                             VerticalAlignment="Center"
-                            ToolTip="Features in this section will activate as soon as the tool launches."
+                            ToolTip="These options are applied when a character loads."
                             ToolTipService.InitialShowDelay='100'>
                             <TextBlock Text="i"
                                        Foreground="White"
@@ -218,7 +160,6 @@
                                        FontSize="10" />
                         </Border>
                         </StackPanel>
-                        <CheckBox Content="Rest On Revive" Margin="0,0,0,4" IsChecked="{Binding IsRestOnReviveChecked}" IsEnabled="{Binding IsEnabled}"/>
                         <CheckBox Content="All No Death" Margin="0,0,0,4" IsChecked="{Binding IsAllNoDeathChecked}" IsEnabled="{Binding IsEnabled}"/>
                         <CheckBox Content="All No Damage" Margin="0,0,0,4" IsChecked="{Binding IsAllNoDamageChecked}" IsEnabled="{Binding IsEnabled}"/>
                         <CheckBox Content="All No Hit" Margin="0,0,0,4" IsChecked="{Binding IsAllNoHitChecked}" IsEnabled="{Binding IsEnabled}"/>
@@ -240,7 +181,7 @@
                             Height="12"
                             Margin="5,10,0,0"
                             VerticalAlignment="Center"
-                            ToolTip="Features in this section will activate as soon as the tool launches."
+                            ToolTip="These options are applied when a character loads."
                             ToolTipService.InitialShowDelay='100'>
                             <TextBlock Text="i"
                                        Foreground="White"
@@ -250,76 +191,15 @@
                                        FontSize="10" />
                         </Border>
                         </StackPanel>
-                        <CheckBox Content="Discard Anything" Margin="0,0,0,4"
-                                  IsChecked="{Binding IsAllDiscardableChecked}"
-                                  IsEnabled="{Binding IsEnabled}"/>
-                        <CheckBox Content="No Upgrade Cost" Margin="0,0,0,4"
-                                  IsChecked="{Binding IsNoUpgradeCostChecked}"
-                                  IsEnabled="{Binding IsEnabled}"/>
-                        <CheckBox Content="Open Map In Combat" Margin="0,0,0,4"
-                                  IsChecked="{Binding IsOpenMapInCombatChecked}"
-                                  IsEnabled="{Binding IsEnabled}"/>
-                        <CheckBox Content="Warp In Dungeons" Margin="0,0,0,4"
-                                  IsChecked="{Binding IsWarpInDungeonsChecked}"
-                                  IsEnabled="{Binding IsEnabled}"/>
-                        <CheckBox Content="Toggle 100% Drop Rate" Margin="0,0,0,4"
-                                  IsChecked="{Binding IsDropRateChecked}"
-                                  IsEnabled="{Binding IsEnabled}"/>
-                        
-                        <!-- Event -->
-                        <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Event"
-                                   FontSize="13"
-                                   FontWeight="Bold"
-                                   Foreground="{StaticResource AccentBrush}"
-                                   Margin="0,14,0,6" />
-                        <Border
-                            Background="#3498db"
-                            CornerRadius="10"
-                            Width="12"
-                            Height="12"
-                            Margin="5,10,0,0"
-                            VerticalAlignment="Center"
-                            ToolTip="Features in this section will activate on New Game."
-                            ToolTipService.InitialShowDelay='100'>
-                            <TextBlock Text="i"
-                                       Foreground="White"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       FontWeight="Bold"
-                                       FontSize="10" />
-                        </Border>
-                        </StackPanel>
-                        <CheckBox Content="Give Starting Flasks" Margin="0,0,0,4" IsChecked="{Binding IsStartingFlasksChecked}" IsEnabled="{Binding IsEnabled}"/>
-                        
-                        <!-- Item -->
-                        <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Item"
-                                   FontSize="13"
-                                   FontWeight="Bold"
-                                   Foreground="{StaticResource AccentBrush}"
-                                   Margin="0,14,0,6" />
-                        <Border
-                            Background="#3498db"
-                            CornerRadius="10"
-                            Width="12"
-                            Height="12"
-                            Margin="5,10,0,0"
-                            VerticalAlignment="Center"
-                            ToolTip="Features in this section will activate as soon as the tool launches."
-                            ToolTipService.InitialShowDelay='100'>
-                            <TextBlock Text="i"
-                                       Foreground="White"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       FontWeight="Bold"
-                                       FontSize="10" />
-                        </Border>
-                        </StackPanel>
-                        <CheckBox Content="Spawn Weapon At Start" Margin="0,0,0,4" IsChecked="{Binding IsUnlockWeaponOnStartChecked}" IsEnabled="{Binding IsEnabled}"/>
-                        <CheckBox Content="Spawn Loadout At Start" Margin="0,0,0,4" IsChecked="{Binding IsUnlockLoadoutOnStartChecked}" IsEnabled="{Binding IsEnabled}"/>
-                        
-                        
+                        <CheckBox Content="Draw Hitbox" Margin="0,0,0,4"
+                                  IsChecked="{Binding IsDrawHitboxChecked}" IsEnabled="{Binding IsEnabled}" />
+                        <CheckBox Content="Draw Poise Bars" Margin="0,0,0,4"
+                                  IsChecked="{Binding IsDrawPoiseBarsChecked}" IsEnabled="{Binding IsEnabled}" />
+                        <CheckBox Content="Draw Player Sound" Margin="0,0,0,4"
+                                  IsChecked="{Binding IsDrawPlayerSoundChecked}" IsEnabled="{Binding IsEnabled}" />
+                        <CheckBox Content="Draw Ragdolls" Margin="0,0,0,4"
+                                  IsChecked="{Binding IsDrawRagdollsChecked}" IsEnabled="{Binding IsEnabled}" />
+
                     </StackPanel>
                 </ScrollViewer>
             </Border>

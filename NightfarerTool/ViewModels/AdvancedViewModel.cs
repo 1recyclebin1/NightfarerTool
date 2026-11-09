@@ -240,6 +240,8 @@ public class AdvancedViewModel : BaseViewModel
 
     private void RegisterHotkeys()
     {
+        _hotkeyManager.RegisterAction(HotkeyActions.SwapCharaInitParamId,
+            () => SafeExecute(SwapCharaInitParamId));
         _hotkeyManager.RegisterAction(HotkeyActions.ApplySpEffect, () => SafeExecute(ApplySpEffect));
         _hotkeyManager.RegisterAction(HotkeyActions.RemoveSpEffect, () => SafeExecute(RemoveSpEffect));
         _hotkeyManager.RegisterAction(HotkeyActions.SpawnCustomItem, () => SafeExecute(SpawnWithEquipId));
@@ -269,7 +271,7 @@ public class AdvancedViewModel : BaseViewModel
         }
 
         uint itemId = equipId + SelectedEquipType;
-        _itemService.SpawnItem((int)itemId, 1, -1, false, 1);
+   //     _itemService.SpawnItem((int)itemId, 1, -1, false, 1);
     }
 
     private void SwapCharaInitParamId()

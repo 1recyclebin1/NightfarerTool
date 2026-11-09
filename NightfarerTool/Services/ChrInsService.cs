@@ -56,20 +56,22 @@ public class ChrInsService(IMemoryService memoryService) : IChrInsService
 
     public int GetChrInstanceId(nint chrIns)
     {
-        var instanceIdPtr = memoryService.FollowPointers(GetChrDataPtr(chrIns), Offsets.ChrIns.InstanceId, false, false);
+        var instanceIdPtr =
+            memoryService.FollowPointers(GetChrDataPtr(chrIns), Offsets.ChrIns.InstanceId, false, false);
         return memoryService.Read<int>(instanceIdPtr);
     }
 
     public void SetSelected(nint chrIns, bool isSelected) =>
-        memoryService.SetBitValue(GetChrInsFlagsPtr(chrIns), (int)Offsets.ChrIns.ChrInsFlags.SelectedEntity, isSelected);
+        memoryService.SetBitValue(GetChrInsFlagsPtr(chrIns), (int)Offsets.ChrIns.ChrInsFlags.SelectedEntity,
+            isSelected);
 
-    public Position GetChrInsMapCoords(nint chrIns)
+    public Position GetChrInsMapCoords(nint chrIns, uint? referenceMap = null)
     {
-        var blockId = memoryService.Read<uint>(chrIns + Offsets.ChrIns.BlockId);
+        var blockId = referenceMap ??
+                      memoryService.Read<uint>(chrIns + Offsets.ChrIns.BlockId);
 
-        Vector3 localPos = GetLocalCoords(chrIns);
-
-        Vector3 mapCoords = ConvertLocalCoordsToMapCoords(localPos, blockId);
+        var localPos = GetLocalCoords(chrIns);
+        var mapCoords = ConvertLocalCoordsToMapCoords(localPos, blockId);
 
         return new Position(blockId, mapCoords, 0);
     }
@@ -79,14 +81,15 @@ public class ChrInsService(IMemoryService memoryService) : IChrInsService
 
     public void ToggleTargetAi(nint chrIns, bool isDisableTargetAiEnabled)
     {
-        if (chrIns == IntPtr.Zero) return; 
+        if (chrIns == IntPtr.Zero) return;
         memoryService.SetBitValue(GetChrCtrlFlagsPtr(chrIns) + Offsets.ChrIns.DisableAi.Offset,
             Offsets.ChrIns.DisableAi.Bit,
             isDisableTargetAiEnabled);
     }
 
     public bool IsAiDisabled(nint chrIns) =>
-        memoryService.IsBitSet(GetChrCtrlFlagsPtr(chrIns) + Offsets.ChrIns.DisableAi.Offset, Offsets.ChrIns.DisableAi.Bit);
+        memoryService.IsBitSet(GetChrCtrlFlagsPtr(chrIns) + Offsets.ChrIns.DisableAi.Offset,
+            Offsets.ChrIns.DisableAi.Bit);
 
     public void ToggleTargetView(nint chrIns, bool isTargetViewEnabled)
     {
@@ -224,14 +227,15 @@ public class ChrInsService(IMemoryService memoryService) : IChrInsService
     }
 
     public int GetCurrentAnimation(nint chrIns) =>
-        memoryService.Read<int>(GetChrActionRequestPtr(chrIns) + (int)Offsets.ChrIns.ChrActionRequestOffsets.AnimationId);
+        memoryService.Read<int>(
+            GetChrActionRequestPtr(chrIns) + (int)Offsets.ChrIns.ChrActionRequestOffsets.AnimationId);
 
     public void SetLocalCoords(nint chrIns, Vector3 pos) =>
         memoryService.Write(GetChrPhysicsPtr(chrIns) + (int)Offsets.ChrIns.ChrPhysicsOffsets.Coords, pos);
 
     public bool IsNoDeathEnabled(nint chrIns) =>
         memoryService.IsBitSet(GetChrDataFlags(chrIns), (int)Offsets.ChrIns.ChrDataBitFlags.NoDeath);
-    
+
     public nint ChrInsByHandle(int handle)
     {
         int poolIndex = (handle >> 20) & 0xFF;
@@ -266,8 +270,8 @@ public class ChrInsService(IMemoryService memoryService) : IChrInsService
 
     public void ToggleNoDeath(nint chrIns, bool isEnabled) =>
         memoryService.SetBitValue(GetChrDataFlags(chrIns), (int)Offsets.ChrIns.ChrDataBitFlags.NoDeath, isEnabled);
-    
-    
+
+
     public uint GetBlockId(nint chrIns) =>
         memoryService.Read<uint>(chrIns + Offsets.ChrIns.BlockId);
 
@@ -276,6 +280,10 @@ public class ChrInsService(IMemoryService memoryService) : IChrInsService
 
     public void SetDrawCritView(nint chrIns, bool enabled) =>
         memoryService.Write(GetChrThrowNodePtr(chrIns) + Offsets.ChrIns.ChrThrowOffsets.Crit,
+            enabled ? (byte)1 : (byte)0);
+
+    public void SetDrawNavigationPath(nint chrIns, bool enabled) =>
+        memoryService.Write(GetNavigationStatePtr(chrIns) + Offsets.ChrIns.NavigationOffsets.DrawPath,
             enabled ? (byte)1 : (byte)0);
 
     public void SetDrawBackstabView(nint chrIns, bool enabled) =>
@@ -287,6 +295,9 @@ public class ChrInsService(IMemoryService memoryService) : IChrInsService
 
     public bool IsDrawBackstabViewEnabled(nint chrIns) =>
         memoryService.Read<byte>(GetChrThrowNodePtr(chrIns) + Offsets.ChrIns.ChrThrowOffsets.Backstab) == 1;
+
+    public bool IsDrawNavigationPathEnabled(nint chrIns) =>
+        memoryService.Read<byte>(GetNavigationStatePtr(chrIns) + Offsets.ChrIns.NavigationOffsets.DrawPath) == 1;
 
     #endregion
 
@@ -327,12 +338,15 @@ public class ChrInsService(IMemoryService memoryService) : IChrInsService
         memoryService.FollowPointers(chrIns, Offsets.ChrIns.ChrResistModule, true, false);
 
     private nint GetChrTimeActPtr(nint chrIns) =>
-        memoryService.FollowPointers(chrIns, Offsets.ChrIns.ChrTimeActModule, true, false); // leave this, maybe will be useful in the future
+        memoryService.FollowPointers(chrIns, Offsets.ChrIns.ChrTimeActModule, true,
+            false); // leave this, maybe will be useful in the future
+
     private nint GetChrActionRequestPtr(nint chrIns) =>
-    memoryService.FollowPointers(chrIns, Offsets.ChrIns.ChrActionRequestModule, true, false);
+        memoryService.FollowPointers(chrIns, Offsets.ChrIns.ChrActionRequestModule, true, false);
 
     private nint GetChrDataFlags(nint chrIns) =>
-        memoryService.FollowPointers(chrIns, [..Offsets.ChrIns.ChrDataModule, Offsets.ChrIns.ChrDataFlags], false, false);
+        memoryService.FollowPointers(chrIns, [..Offsets.ChrIns.ChrDataModule, Offsets.ChrIns.ChrDataFlags], false,
+            false);
 
     private nint GetPlayerNpcParamPtr(nint chrIns) =>
         memoryService.FollowPointers(chrIns, Offsets.WorldChrMan.PlayerInsOffsets.NpcParam, true, false);
@@ -343,11 +357,16 @@ public class ChrInsService(IMemoryService memoryService) : IChrInsService
         return memoryService.Read<nint>(throwModule + Offsets.ChrIns.ChrThrowOffsets.CsThrowNode);
     }
 
+    private nint GetNavigationStatePtr(nint chrIns) =>
+        memoryService.FollowPointers(chrIns, [..Offsets.ChrIns.AiThink, Offsets.ChrIns.AiThinkOffsets.Navigation, Offsets.ChrIns.NavigationOffsets.State], true, false);
+    
+
     private PosWithHurtbox GetPosWithHurtbox(nint chrIns)
     {
         var physPtr = GetChrPhysicsPtr(chrIns);
         var position = memoryService.Read<Vector3>(physPtr + (int)Offsets.ChrIns.ChrPhysicsOffsets.Coords);
-        var capsuleRadius = memoryService.Read<float>(physPtr + (int)Offsets.ChrIns.ChrPhysicsOffsets.HurtCapsuleRadius);
+        var capsuleRadius =
+            memoryService.Read<float>(physPtr + (int)Offsets.ChrIns.ChrPhysicsOffsets.HurtCapsuleRadius);
         return new PosWithHurtbox(position, capsuleRadius);
     }
 
@@ -380,23 +399,23 @@ public class ChrInsService(IMemoryService memoryService) : IChrInsService
         var chrManipulator = memoryService.Read<nint>(chrIns + Offsets.ChrIns.ChrManipulator);
         return memoryService.Read<int>(chrManipulator + Offsets.ChrIns.ChrManipulatorOffsets.ChrType);
     }
-    
+
     public void SetChrType(nint chrIns, int value)
     {
         var chrManipulator = memoryService.Read<nint>(chrIns + Offsets.ChrIns.ChrManipulator);
         memoryService.Write(chrManipulator + Offsets.ChrIns.ChrManipulatorOffsets.ChrType, value);
     }
-    
+
     public int GetCharacterType(nint chrIns) =>
         memoryService.Read<int>(chrIns + Offsets.ChrIns.CharacterType);
-    
-    
+
+
     public void SetCharacterType(nint chrIns, int value) =>
         memoryService.Write(chrIns + Offsets.ChrIns.CharacterType, value);
-    
+
     public int GetTeamType(nint chrIns) =>
         memoryService.Read<byte>(chrIns + Offsets.ChrIns.TeamType);
-    
+
     public void SetTeamType(nint chrIns, int value) =>
         memoryService.Write(chrIns + Offsets.ChrIns.TeamType, (byte)value);
 

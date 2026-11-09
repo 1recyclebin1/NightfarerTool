@@ -95,11 +95,11 @@
                 </Grid>
             </StackPanel>
         </Border>
+        
         <Border Grid.Row="1" BorderThickness="1"
                 BorderBrush="#333"
                 CornerRadius="3"
-                Padding="10"
-                Margin="0,10,0,10">
+                Padding="5">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -109,82 +109,7 @@
                 <StackPanel Grid.Row="0"
                             Orientation="Horizontal"
                             HorizontalAlignment="Left"
-                            Margin="0,0,0,15">
-                    <TextBlock Text="Spawn with Equip Param ID"
-                               FontWeight="SemiBold" />
-                    <Border Background="#3498db"
-                            CornerRadius="10"
-                            Width="12"
-                            Height="12"
-                            Margin="8,0,0,0"
-                            VerticalAlignment="Center"
-                            ToolTip="This is mostly for ease of testing custom/modded weapons, please use the normal item spawn if you are not into that"
-                            ToolTipService.InitialShowDelay="100">
-                        <TextBlock Text="i"
-                                   Foreground="White"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   FontWeight="Bold"
-                                   FontSize="10" />
-                    </Border>
-                </StackPanel>
-
-                <StackPanel Grid.Row="1"
-                            Orientation="Horizontal">
-                    <ComboBox ItemsSource="{Binding EquipTypes}"
-                              DisplayMemberPath="Key"
-                              SelectedValuePath="Value"
-                              Width="100"
-                              Height="35"
-                              VerticalContentAlignment="Center"
-                              HorizontalAlignment="Left"
-                              Margin="43,0,86.5,0"
-                              SelectedValue="{Binding SelectedEquipType}" />
-
-                    <TextBlock Text="Equip ID:"
-                               Height="20"
-                               Width="60"
-                               FontSize="14"
-                               Margin="15,0,5,0"
-                               VerticalAlignment="Center"
-                               HorizontalAlignment="Center"
-                               TextAlignment="Right" />
-
-                    <TextBox Text="{Binding EquipId}"
-                             Height="35"
-                             Width="100"
-                             FontSize="14"
-                             Margin="10,0,0,0"
-                             VerticalContentAlignment="Center"
-                             HorizontalAlignment="Center"
-                             MaxLength="8" />
-
-                    <Button Content="Spawn"
-                            Command="{Binding SpawnWithEquipIdCommand}"
-                            IsEnabled="{Binding AreOptionsEnabled}"
-                            Margin="15,0,0,0"
-                            HorizontalAlignment="Right"
-                            Height="35"
-                            Width="80" />
-                </StackPanel>
-            </Grid>
-        </Border>
-        
-        <Border Grid.Row="2" BorderThickness="1"
-                BorderBrush="#333"
-                CornerRadius="3"
-                Padding="10"
-                Margin="0,10,0,10">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-
-                <StackPanel Grid.Row="0"
-                            Orientation="Horizontal"
-                            HorizontalAlignment="Left"
-                            Margin="0,0,0,15">
+                            Margin="5,5,0,15">
                     <TextBlock Text="Swap Player's CharaInitParamId"
                                FontWeight="SemiBold" />
                 </StackPanel>
@@ -222,13 +147,13 @@
         </Border>
         
         <!-- Param Patcher -->
-        <Border Grid.Row="3"
+        <Border Grid.Row="2"
                 BorderThickness="1"
                 BorderBrush="#333"
                 CornerRadius="3"
 
                 Padding="5">
-            <StackPanel Grid.Row="2" Margin="5">
+            <StackPanel Margin="5">
                 <TextBlock
                     Text="Param Patcher"
                     FontWeight="SemiBold"
@@ -260,14 +185,14 @@
         </Border>
 
         <!-- Entities and Inject AI -->
-        <Border Grid.Row="4"
+        <Border Grid.Row="3"
                 BorderThickness="1"
                 BorderBrush="#333"
                 CornerRadius="3"
                 Height="100"
 
                 Padding="5">
-            <StackPanel Grid.Row="2" Margin="5">
+            <StackPanel Margin="5">
                 <TextBlock
                     Text="AI"
                     FontWeight="SemiBold"

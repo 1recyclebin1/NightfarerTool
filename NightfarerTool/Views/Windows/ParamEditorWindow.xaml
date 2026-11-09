@@ -12,7 +12,7 @@
                        WindowStyle="None"
                        AllowsTransparency="True"
                        MinHeight="640" MinWidth="1155"
-                       Height="700" Width="1600"
+                       Height="700" Width="1640"
                        ResizeMode="CanResize"
                        behaviors:WindowResizeBehavior.EnableCustomResize="True">
 
@@ -22,35 +22,8 @@
         <converters:ParamEntryToDisplayTextConverter x:Key="ParamEntryToDisplayTextConverter" />
         <converters:BoolToShowHideConverter x:Key="BoolToShowHideConverter" />
         <converters:BoolToGridLengthConverter x:Key="BoolToGridLengthConverter" />
-        
 
-        <Style x:Key="EnumMenuItemStyle" TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
-            <Setter Property="Header" Value="{Binding DisplayText}" />
-            <Setter Property="Padding" Value="20,6" />
-            <Setter Property="Tag" Value="{Binding Value}" />
 
-            <EventSetter Event="Click" Handler="EnumMenuItem_Click" />
-
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="MenuItem">
-                        <Border x:Name="Border"
-                                Background="{TemplateBinding Background}"
-                                Padding="{TemplateBinding Padding}"
-                                MinWidth="150">
-                            <ContentPresenter ContentSource="Header" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsHighlighted" Value="True">
-                                <Setter TargetName="Border"
-                                        Property="Background"
-                                        Value="{StaticResource AccentBrush}" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
     </windows:TopmostWindow.Resources>
     <Grid>
 
@@ -62,7 +35,7 @@
         <controls:TitleBarWithMaximize Title="Param Editor" />
         <Grid Grid.Row="1" Margin="10">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="147" MinWidth="147" /> <!-- Param Categories-->
+                <ColumnDefinition Width="170" MinWidth="170" /> <!-- Param Categories-->
                 <ColumnDefinition Width="*" MinWidth="420" /> <!-- Rows View -->
                 <ColumnDefinition Width="5" /> <!-- Splitter Column -->
                 <ColumnDefinition Width="1.05*" MinWidth="563" /> <!-- Fields View-->
@@ -100,7 +73,13 @@
                          ItemsSource="{Binding ParamEntries.Groups}"
                          SelectedItem="{Binding ParamEntries.SelectedGroup}"
                          BorderThickness="1"
-                         BorderBrush="#333">
+                         BorderBrush="#333"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
                     <ListBox.ItemContainerStyle>
                         <Style TargetType="ListBoxItem">
                             <Setter Property="Template">
@@ -126,6 +105,7 @@
                             </Setter>
                         </Style>
                     </ListBox.ItemContainerStyle>
+                    
                 </ListBox>
             </Grid>
 
@@ -254,7 +234,7 @@
                         </ListView.ItemTemplate>
                         <ListView.ContextMenu>
                             <ContextMenu>
-                                <MenuItem Header="Unpin" Click="UnpinMenuItem_Click"/>
+                                <MenuItem Header="Unpin" Click="UnpinMenuItem_Click" />
                             </ContextMenu>
                         </ListView.ContextMenu>
                     </ListView>
@@ -548,6 +528,7 @@
                                     <!-- Names Column -->
                                     <TextBlock Grid.Column="0"
                                                Text="{Binding FullName}"
+                                               ToolTip="{Binding Description}"
                                                VerticalAlignment="Center"
                                                HorizontalAlignment="Left"
                                                TextWrapping="Wrap"
@@ -584,30 +565,7 @@
                                                         <DataTemplate>
                                                             <TextBox MaxHeight="45"
                                                                      behaviors:TextBoxBehavior.CommitOnEnter="True"
-                                                                     Text="{Binding ValueText, UpdateSourceTrigger=LostFocus}">
-                                                                <TextBox.Style>
-                                                                    <Style TargetType="TextBox"
-                                                                           BasedOn="{StaticResource {x:Type TextBox}}">
-                                                                        <Style.Triggers>
-                                                                            <DataTrigger
-                                                                                Binding="{Binding HasEnum}"
-                                                                                Value="True">
-                                                                                <Setter Property="ContextMenu">
-                                                                                    <Setter.Value>
-                                                                                        <ContextMenu Height="360"
-                                                                                            ItemsSource="{Binding EnumValues}">
-                                                                                            <ContextMenu.ItemContainerStyle>
-                                                                                                <StaticResource
-                                                                                                    ResourceKey="EnumMenuItemStyle" />
-                                                                                            </ContextMenu.ItemContainerStyle>
-                                                                                        </ContextMenu>
-                                                                                    </Setter.Value>
-                                                                                </Setter>
-                                                                            </DataTrigger>
-                                                                        </Style.Triggers>
-                                                                    </Style>
-                                                                </TextBox.Style>
-                                                            </TextBox>
+                                                                     Text="{Binding ValueText, UpdateSourceTrigger=LostFocus}" />
                                                         </DataTemplate>
                                                     </Setter.Value>
                                                 </Setter>

@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Input;
 using System.Windows.Media;
 using NightfarerTool.Core;
@@ -24,13 +26,20 @@ namespace NightfarerTool.ViewModels
         private readonly HotkeyManager _hotkeyManager;
         private readonly IUtilityService _utilityService;
         private readonly IEventLogReader _eventLogReader;
-        public const int WhetstoneBladeId = 0x4000218E;
 
-        private static readonly int[] StartingFlaskIds =
-            [201, 203, 205, 207, 209, 211, 213, 215, 217, 219, 221, 223, 225, 227, 229];
 
-        private readonly List<int> _baseGameGestureIds;
-        private readonly List<int> _dlcGestureIds;
+        private readonly List<int> _GestureIds;
+
+        private readonly List<int> _baseHeroes;
+        private readonly List<int> _dlcHeroes;
+
+        private readonly List<int> _baseHeroSkins;
+        private readonly List<int> _dlcHeroSkins;
+
+        private readonly List<int> _baseExpeditions;
+        private readonly List<int> _dlcExpeditions;
+
+        private readonly List<int> _baseShiftingEarths;
 
         private readonly EventLogViewModel _eventLogViewModel = new();
         private EventLogWindow _eventLogWindow;
@@ -58,23 +67,37 @@ namespace NightfarerTool.ViewModels
 
             SetEventCommand = new DelegateCommand(SetEvent);
             GetEventCommand = new DelegateCommand(GetEvent);
-            UnlockWhetbladesCommand = new DelegateCommand(UnlockWhetblades);
-            UnlockMetyrCommand = new DelegateCommand(UnlockMetyr);
-            FightFortissaxCommand = new DelegateCommand(FightFortissax);
+            UnlockAllHeroesCommand = new DelegateCommand(UnlockAllHeroes);
+            UnlockAllHeroSkinsCommand = new DelegateCommand(UnlockAllHeroSkins);
+            UnlockAllExpeditionsCommand = new DelegateCommand(UnlockAllExpeditions);
+            UnlockAllShiftingEarthsCommand = new DelegateCommand(UnlockAllShiftingEarths);
+            UnlockGesturesCommand = new DelegateCommand(UnlockGestures);
 
-            FightEldenBeastCommand = new DelegateCommand(FightEldenBeast);
-            ClearDlcCommand = new DelegateCommand(ToggleClearDlc);
-            DeactivateMausoleumCommand = new DelegateCommand(ToggleSnowfieldMausoleum);
-            LakeOfRotPlatformsCommand = new DelegateCommand(ToggleLakeOfRotPlatforms);
-            GoldenErdtreeCommand = new DelegateCommand(SetGoldenErdtree);
             SetWeatherCommand = new DelegateCommand(SetWeather);
-            GiveStartingFlasksCommand = new DelegateCommand(GiveStartingFlasks);
             WarpToRoundtableCommand = new DelegateCommand(WarpToRoundtable);
             WarpToSpiritShelterCommand = new DelegateCommand(WarpToSpiritShelter);
 
-            _baseGameGestureIds =
-                DataLoader.GetSimpleList("BaseGestures", s => int.Parse(s, CultureInfo.InvariantCulture));
-            _dlcGestureIds = DataLoader.GetSimpleList("DlcGestures", s => int.Parse(s, CultureInfo.InvariantCulture));
+            _GestureIds =
+                DataLoader.GetSimpleList("Gestures", s => int.Parse(s, CultureInfo.InvariantCulture));
+
+            _baseHeroes =
+                DataLoader.GetSimpleList("BaseHeroes", s => int.Parse(s, CultureInfo.InvariantCulture));
+            _dlcHeroes =
+                DataLoader.GetSimpleList("DlcHeroes", s => int.Parse(s, CultureInfo.InvariantCulture));
+
+            _baseHeroSkins =
+                DataLoader.GetSimpleList("BaseHeroSkins", s => int.Parse(s, CultureInfo.InvariantCulture));
+            _dlcHeroSkins =
+                DataLoader.GetSimpleList("DlcHeroSkins", s => int.Parse(s, CultureInfo.InvariantCulture));
+
+            _baseExpeditions =
+                DataLoader.GetSimpleList("BaseExpeditions", s => int.Parse(s, CultureInfo.InvariantCulture));
+            _dlcExpeditions =
+                DataLoader.GetSimpleList("DlcExpeditions", s => int.Parse(s, CultureInfo.InvariantCulture));
+
+            _baseShiftingEarths =
+                DataLoader.GetSimpleList("BaseShiftingEarths", s => int.Parse(s, CultureInfo.InvariantCulture));
+
 
             SelectedWeatherType = WeatherTypes.FirstOrDefault();
 
@@ -92,6 +115,10 @@ namespace NightfarerTool.ViewModels
         public ICommand UnlockMetyrCommand { get; set; }
         public ICommand FightFortissaxCommand { get; set; }
         public ICommand UnlockGesturesCommand { get; set; }
+        public ICommand UnlockAllHeroesCommand { get; set; }
+        public ICommand UnlockAllHeroSkinsCommand { get; set; }
+        public ICommand UnlockAllExpeditionsCommand { get; set; }
+        public ICommand UnlockAllShiftingEarthsCommand { get; set; }
         public ICommand FightEldenBeastCommand { get; set; }
         public ICommand ClearDlcCommand { get; set; }
         public ICommand DeactivateMausoleumCommand { get; set; }
@@ -103,7 +130,7 @@ namespace NightfarerTool.ViewModels
         public ICommand SetNightCommand { get; set; }
         public ICommand SetWeatherCommand { get; set; }
         public ICommand GiveStartingFlasksCommand { get; set; }
-        
+
         public ICommand WarpToRoundtableCommand { get; set; }
         public ICommand WarpToSpiritShelterCommand { get; set; }
 
@@ -129,12 +156,12 @@ namespace NightfarerTool.ViewModels
 
         // Surely works
 
-        private bool _preOrderBaseGesture;
+        private bool _preOrderGesture;
 
-        public bool PreOrderBaseGesture
+        public bool PreOrderGesture
         {
-            get => _preOrderBaseGesture;
-            set => SetProperty(ref _preOrderBaseGesture, value);
+            get => _preOrderGesture;
+            set => SetProperty(ref _preOrderGesture, value);
         }
 
         private bool _preOrderDlcGesture;
@@ -143,6 +170,130 @@ namespace NightfarerTool.ViewModels
         {
             get => _preOrderDlcGesture;
             set => SetProperty(ref _preOrderDlcGesture, value);
+        }
+
+        private void UnlockAllHeroes()
+        {
+            UnlockBaseHeroes();
+
+            if (!IsDlcAvailable) return;
+
+            UnlockDlcHeroes();
+        }
+
+        private void UnlockBaseHeroes()
+        {
+            foreach (var baseHeroId in _baseHeroes)
+            {
+                _eventService.SetEvent(baseHeroId, true);
+            }
+        }
+
+        private void UnlockDlcHeroes()
+        {
+            foreach (var dlcHeroId in _dlcHeroes)
+            {
+                _eventService.SetEvent(dlcHeroId, true);
+            }
+        }
+
+        private const int GoodsItemType = 3;
+
+        private readonly List<Item> _outfits = DataLoader.GetItems("Outfits", "Outfits");
+        private CancellationTokenSource? _unlockSkinsCancellation;
+
+        private async void UnlockAllHeroSkins()
+        {
+            if (!AreOptionsEnabled || _unlockSkinsCancellation != null)
+                return;
+
+            UnlockBaseHeroSkins();
+
+            if (IsDlcAvailable)
+                UnlockDlcHeroSkins();
+
+            var requests = new List<ItemSpawnRequest>();
+
+            foreach (var outfit in _outfits)
+            {
+                if (outfit.IsDlc && !IsDlcAvailable)
+                    continue;
+
+                var result = _ezStateService.EnvQuery(
+                    EzState.EnvQueries.DoesPlayerHaveItem, GoodsItemType, outfit.Id);
+
+                if (result.IsInt && result.IntValue == 0)
+                    requests.Add(new ItemSpawnRequest { Item = outfit, Quantity = 1 });
+            }
+
+            if (requests.Count == 0)
+                return;
+
+            using var cancellation = new CancellationTokenSource();
+            _unlockSkinsCancellation = cancellation;
+
+            var batch = _itemService.SpawnItemsAsync(requests, cancellation.Token);
+            await Task.WhenAny(batch);
+
+            _unlockSkinsCancellation = null;
+        }
+
+        private void UnlockBaseHeroSkins()
+        {
+            foreach (var baseHeroSkinId in _baseHeroSkins)
+            {
+                _eventService.SetEvent(baseHeroSkinId, true);
+            }
+        }
+
+        private void UnlockDlcHeroSkins()
+        {
+            foreach (var dlcHeroSkinId in _dlcHeroSkins)
+            {
+                _eventService.SetEvent(dlcHeroSkinId, true);
+            }
+        }
+
+        private void UnlockAllExpeditions()
+        {
+            UnlockBaseExpeditions();
+
+            if (!IsDlcAvailable) return;
+
+            UnlockDlcExpeditions();
+        }
+
+        private void UnlockBaseExpeditions()
+        {
+            foreach (var baseExpeditionId in _baseExpeditions)
+            {
+                _eventService.SetEvent(baseExpeditionId, true);
+            }
+        }
+
+        private void UnlockDlcExpeditions()
+        {
+            foreach (var dlcExpeditionId in _dlcExpeditions)
+            {
+                _eventService.SetEvent(dlcExpeditionId, true);
+            }
+        }
+
+        private void UnlockAllShiftingEarths()
+        {
+            UnlockBaseShiftingEarths();
+
+            if (!IsDlcAvailable) return;
+
+            _eventService.SetEvent(6074, true); // Great Hollow
+        }
+
+        private void UnlockBaseShiftingEarths()
+        {
+            foreach (var baseShiftingEarth in _baseShiftingEarths)
+            {
+                _eventService.SetEvent(baseShiftingEarth, true);
+            }
         }
 
         private string _setFlagId;
@@ -305,6 +456,8 @@ namespace NightfarerTool.ViewModels
         private void OnGameLoaded()
         {
             AreOptionsEnabled = true;
+            PreOrderGesture = _dlcService.IsPreOrderGestureAvailable;
+            IsDlcAvailable = _dlcService.IsDlcAvailable;
         }
 
         private void OnGameNotLoaded()
@@ -324,40 +477,56 @@ namespace NightfarerTool.ViewModels
             if (IsDisableEventsEnabled) _eventService.ToggleDisableEvents(false);
         }
 
-        
+
         private void RegisterHotkeys()
         {
+            _hotkeyManager.RegisterAction(HotkeyActions.WarpToRoundtable,
+                () => SafeExecute(WarpToRoundtable));
+            _hotkeyManager.RegisterAction(HotkeyActions.WarpToSpiritShelter,
+                () => SafeExecute(WarpToSpiritShelter));
+            _hotkeyManager.RegisterAction(HotkeyActions.SetSelectedWeather,
+                () => SafeExecute(SetWeather));
+            _hotkeyManager.RegisterAction(HotkeyActions.UnlockAllHeroes,
+                () => SafeExecute(UnlockAllHeroes));
+            _hotkeyManager.RegisterAction(HotkeyActions.UnlockAllHeroSkins,
+                () => SafeExecute(UnlockAllHeroSkins));
+            _hotkeyManager.RegisterAction(HotkeyActions.UnlockAllExpeditions,
+                () => SafeExecute(UnlockAllExpeditions));
+            _hotkeyManager.RegisterAction(HotkeyActions.UnlockAllShiftingEarths,
+                () => SafeExecute(UnlockAllShiftingEarths));
             _hotkeyManager.RegisterAction(HotkeyActions.DrawEvents, () => IsDrawEventsEnabled = !IsDrawEventsEnabled);
             _hotkeyManager.RegisterAction(HotkeyActions.GetEvent, () => SafeExecute(GetEvent));
             _hotkeyManager.RegisterAction(HotkeyActions.SetEvent, () => SafeExecute(SetEvent));
             _hotkeyManager.RegisterAction(HotkeyActions.DisableEvents,
                 () => IsDisableEventsEnabled = !IsDisableEventsEnabled);
             _hotkeyManager.RegisterAction(HotkeyActions.OpenEventLogger, () => OpenEventLogWindow());
-            _hotkeyManager.RegisterAction(HotkeyActions.UnlockAffinites, () => SafeExecute(UnlockWhetblades));
-            _hotkeyManager.RegisterAction(HotkeyActions.FightEldenBeast, () => SafeExecute(FightEldenBeast));
-            _hotkeyManager.RegisterAction(HotkeyActions.FightFortissax, () => SafeExecute(FightFortissax));
-            _hotkeyManager.RegisterAction(HotkeyActions.UnlockMetyr, () => SafeExecute(UnlockMetyr));
-            _hotkeyManager.RegisterAction(HotkeyActions.DefaultWeather,
-                () => SafeExecute(() => SetWeatherByType(0)));
-            _hotkeyManager.RegisterAction(HotkeyActions.RainyWeather, () => SafeExecute(() => SetWeatherByType(1)));
-            _hotkeyManager.RegisterAction(HotkeyActions.SnowyWeather, () => SafeExecute(() => SetWeatherByType(2)));
-            _hotkeyManager.RegisterAction(HotkeyActions.WindyRainWeather,
-                () => SafeExecute(() => SetWeatherByType(3)));
-            _hotkeyManager.RegisterAction(HotkeyActions.FoggyWeather, () => SafeExecute(() => SetWeatherByType(4)));
-            _hotkeyManager.RegisterAction(HotkeyActions.FlatCloudsWeather,
-                () => SafeExecute(() => SetWeatherByType(6)));
-            _hotkeyManager.RegisterAction(HotkeyActions.WindyPuffyClouds,
-                () => SafeExecute(() => SetWeatherByType(12)));
-            _hotkeyManager.RegisterAction(HotkeyActions.RainyHeavyFog,
-                () => SafeExecute(() => SetWeatherByType(15)));
-            _hotkeyManager.RegisterAction(HotkeyActions.ScatteredRain,
-                () => SafeExecute(() => SetWeatherByType(17)));
+            _hotkeyManager.RegisterAction(HotkeyActions.UnlockGestures, () => SafeExecute(UnlockAllGesturesInternal));
         }
 
         private void SafeExecute(Action action)
         {
             if (!AreOptionsEnabled) return;
             action();
+        }
+
+
+        private void UnlockGestures()
+        {
+            var vm = new GestureSelectionViewModel(
+                _ezStateService, _GestureIds,
+                IsDlcAvailable, PreOrderGesture);
+
+            var window = new GestureSelectionWindow { DataContext = vm };
+            window.Show();
+        }
+
+        private void UnlockAllGesturesInternal()
+        {
+            var vm = new GestureSelectionViewModel(
+                _ezStateService, _GestureIds,
+                IsDlcAvailable, PreOrderGesture);
+
+            vm.UnlockAllCommand.Execute(null);
         }
 
         private void SetEvent()
@@ -386,7 +555,7 @@ namespace NightfarerTool.ViewModels
 
         private void UnlockWhetblades()
         {
-            _itemService.SpawnItem(WhetstoneBladeId, 1, -1, false, 1);
+            //   _itemService.SpawnItem(WhetstoneBladeId);
             foreach (var whetBlade in Event.WhetBlades)
             {
                 _eventService.SetEvent(whetBlade, true);
@@ -395,23 +564,21 @@ namespace NightfarerTool.ViewModels
 
         private void UnlockMetyr()
         {
-                _eventService.SetEvents(Event.UnlockMetyr, true);
+            _eventService.SetEvents(Event.UnlockMetyr, true);
         }
 
         private void FightFortissax() => _eventService.SetEvent(Event.FightFortissax, true);
         private void FightEldenBeast() => Array.ForEach(Event.FightEldenBeast, e => _eventService.SetEvent(e, true));
-       
+
 
         private void ToggleClearDlc()
         {
             _eventService.ToggleEvent(Event.ClearDlc);
-
         }
 
         private void ToggleSnowfieldMausoleum()
         {
             _eventService.ToggleEvent(Event.SnowfieldMausoleum);
-
         }
 
         private void ToggleLakeOfRotPlatforms()
@@ -420,7 +587,7 @@ namespace NightfarerTool.ViewModels
         }
 
         private void SetGoldenErdtree() => _eventService.SetEvents(Event.ErdtreeAblaze, false);
-        
+
 
         private void SetWeather() =>
             _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.SetWeather(SelectedWeatherType.Type));
@@ -454,12 +621,13 @@ namespace NightfarerTool.ViewModels
 
         private void GiveStartingFlasks() =>
             _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.AwardItemsIncludingClients(2000));
-        
+
         private void WarpToRoundtable() =>
-            _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.WarpPlayerWithPlayerNo(10, 0,0, 0, 10004000));
-        
+            _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.WarpPlayerWithPlayerNo(10, 0, 0, 0, 10004000));
+
         private void WarpToSpiritShelter() =>
-            _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.WarpPlayerWithPlayerNo(12, 0,0,0,12002800));
+            _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.WarpPlayerWithPlayerNo(12, 0, 0, 0, 12002800));
+        //  _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.WarpPlayerToScenarioBattle(16, 11,0,0,0,0));
 
         #endregion
     }

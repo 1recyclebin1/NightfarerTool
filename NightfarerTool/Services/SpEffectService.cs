@@ -21,9 +21,9 @@ public class SpEffectService(IMemoryService memoryService) : ISpEffectService
         AsmHelper.WriteAbsoluteAddresses(bytes, new[]
         {
             (chrIns, 0x0 + 2),
-            ((nint) spEffectId, 0x0A + 2),
             (Offsets.Functions.SetSpEffect, 0x1B + 2)
         });
+        AsmHelper.WriteImmediateQword(bytes, spEffectId, 0x0C);
         memoryService.AllocateAndExecute(bytes);
     }
 
@@ -33,9 +33,9 @@ public class SpEffectService(IMemoryService memoryService) : ISpEffectService
         AsmHelper.WriteAbsoluteAddresses(bytes, new[]
         {
             (chrIns, 0x0 + 2),
-            ((nint) spEffectId, 0xA + 2),
             (Offsets.Functions.FindAndRemoveSpEffect, 0x14 + 2)
         });
+        AsmHelper.WriteImmediateQword(bytes, spEffectId, 0x0C);
         memoryService.AllocateAndExecute(bytes);
         
     }

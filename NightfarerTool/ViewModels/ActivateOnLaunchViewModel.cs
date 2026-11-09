@@ -1,4 +1,3 @@
-using System.Threading.Tasks;
 using NightfarerTool.Enums;
 using NightfarerTool.Interfaces;
 using NightfarerTool.Utilities;
@@ -10,32 +9,22 @@ public class ActivateOnLaunchViewModel : BaseViewModel
     private readonly PlayerViewModel _playerViewModel;
     private readonly EnemyViewModel _enemyViewModel;
     private readonly UtilityViewModel _utilityViewModel;
-    private readonly TravelViewModel _travelViewModel;
-    private readonly EventViewModel _eventViewModel;
-    private readonly ItemViewModel _itemViewModel;
     private readonly ActivateOnLaunchManager _aol;
 
     public ActivateOnLaunchViewModel(
         PlayerViewModel playerViewModel,
         EnemyViewModel enemyViewModel,
         UtilityViewModel utilityViewModel,
-        TravelViewModel travelViewModel,
-        EventViewModel eventViewModel,
-        ItemViewModel itemViewModel,
         ActivateOnLaunchManager activateOnLaunchManager,
         IStateService stateService)
     {
         _playerViewModel = playerViewModel;
         _enemyViewModel = enemyViewModel;
         _utilityViewModel = utilityViewModel;
-        _travelViewModel = travelViewModel;
-        _eventViewModel = eventViewModel;
-        _itemViewModel = itemViewModel;
         _aol = activateOnLaunchManager;
 
         stateService.Subscribe(State.AppStart, OnAppStart);
         stateService.Subscribe(State.Attached, OnGameAttached);
-        stateService.Subscribe(State.OnNewGameStart, OnNewGameStart);
         stateService.Subscribe(State.Loaded, OnLoaded);
 
         RegisterActions();
@@ -56,11 +45,9 @@ public class ActivateOnLaunchViewModel : BaseViewModel
         if (IsSilentChecked) _playerViewModel.IsSilentEnabled = true;
         if (IsHiddenChecked) _playerViewModel.IsHiddenEnabled = true;
         if (IsRfbsOnLoadChecked) _playerViewModel.IsSetRfbsOnLoadEnabled = true;
-        if (IsNoRunesFromEnemiesChecked) _playerViewModel.IsNoRuneGainEnabled = true;
         if (IsNoRuneLossChecked) _playerViewModel.IsNoRuneLossEnabled = true;
         if (IsHpRegenChecked) _playerViewModel.IsHotEnabled = true;
         if (IsFpRegenChecked) _playerViewModel.IsFpRegenEnabled = true;
-
 
         // Enemies 
         if (IsAllNoDeathChecked) _enemyViewModel.IsNoDeathEnabled = true;
@@ -70,57 +57,6 @@ public class ActivateOnLaunchViewModel : BaseViewModel
         if (IsAllNoMoveChecked) _enemyViewModel.IsNoMoveEnabled = true;
         if (IsAllDisableAiChecked) _enemyViewModel.IsDisableAiEnabled = true;
 
-        // Item
-        if (IsUnlockWeaponOnStartChecked) _itemViewModel.AutoSpawnEnabled = true;
-        if (IsUnlockLoadoutOnStartChecked) _itemViewModel.AutoLoadoutSpawnEnabled = true;
-    }
-
-    private async void OnNewGameStart()
-    {
-        if (!IsEnabled) return;
-        if (!_travelViewModel.AreOptionsEnabled) return;
-        await Task.Delay(1500);
-        
-        // Event
-        if (IsStartingFlasksChecked && _eventViewModel.GiveStartingFlasksCommand.CanExecute(null))
-            _eventViewModel.GiveStartingFlasksCommand.Execute(null);
-
-        // Travel
-        if (IsBaseGameMapsChecked && _travelViewModel.UnlockBaseGameMapsCommand.CanExecute(null))
-        {
-            _travelViewModel.UnlockBaseGameMapsCommand.Execute(null);
-            await Task.Delay(300);
-        }
-
-        if (IsDlcMapsChecked && _travelViewModel.UnlockDlcMapsCommand.CanExecute(null))
-        {
-            _travelViewModel.UnlockDlcMapsCommand.Execute(null);
-            await Task.Delay(300);
-        }
-
-        if (IsMainGracesChecked && _travelViewModel.UnlockMainGameGracesCommand.CanExecute(null))
-        {
-            _travelViewModel.UnlockMainGameGracesCommand.Execute(null);
-            await Task.Delay(300);
-        }
-
-        if (IsDlcGracesChecked && _travelViewModel.UnlockDlcGracesCommand.CanExecute(null))
-        {
-            _travelViewModel.UnlockDlcGracesCommand.Execute(null);
-            await Task.Delay(300);
-        }
-
-        if (IsMainArGracesChecked && _travelViewModel.UnlockBaseArGracesCommand.CanExecute(null))
-        {
-            _travelViewModel.UnlockBaseArGracesCommand.Execute(null);
-            await Task.Delay(300);
-        }
-
-        if (IsDlcArGracesChecked && _travelViewModel.UnlockDlcArGracesCommand.CanExecute(null))
-        {
-            _travelViewModel.UnlockDlcArGracesCommand.Execute(null);
-            await Task.Delay(300);
-        }
     }
 
     private void OnGameAttached()
@@ -133,10 +69,17 @@ public class ActivateOnLaunchViewModel : BaseViewModel
     
     private void OnLoaded()
     {
+        if (!IsEnabled) return;
+
+        if (IsNoSkillCooldownChecked) _playerViewModel.IsNoSkillCooldownEnabled = true;
+        if (IsNoUltimateCooldownChecked) _playerViewModel.IsNoUltimateCooldownEnabled = true;
+        if (IsDrawHitboxChecked) _utilityViewModel.IsDrawHitboxEnabled = true;
+        if (IsDrawPoiseBarsChecked) _utilityViewModel.IsDrawPoiseBarsEnabled = true;
+        if (IsDrawPlayerSoundChecked) _utilityViewModel.IsDrawPlayerSoundEnabled = true;
+        if (IsDrawRagdollsChecked) _utilityViewModel.IsDrawRagdollsEnabled = true;
         if (IsNoUpgradeCostChecked) _utilityViewModel.IsNoUpgradeCostEnabled = true;
     }
-    
-    
+
     private void RegisterActions()
     {
         _isNoDeathChecked = Get(nameof(IsNoDeathChecked));
@@ -149,13 +92,8 @@ public class ActivateOnLaunchViewModel : BaseViewModel
         _isInfinitePoiseChecked = Get(nameof(IsInfinitePoiseChecked));
         _isSilentChecked = Get(nameof(IsSilentChecked));
         _isHiddenChecked = Get(nameof(IsHiddenChecked));
-        _isTorrentAnywhereChecked = Get(nameof(IsTorrentAnywhereChecked));
-        _isTorrentNoDeathChecked = Get(nameof(IsTorrentNoDeathChecked));
         _isRfbsOnLoadChecked = Get(nameof(IsRfbsOnLoadChecked));
-        _isNoRunesFromEnemiesChecked = Get(nameof(IsNoRunesFromEnemiesChecked));
         _isNoRuneLossChecked = Get(nameof(IsNoRuneLossChecked));
-        _isNoRuneArcLossChecked = Get(nameof(IsNoRuneArcLossChecked));
-        _isNoTimeChangeOnDeathChecked = Get(nameof(IsNoTimeChangeOnDeathChecked));
         _isHpRegenChecked = Get(nameof(IsHpRegenChecked));
         _isFpRegenChecked = Get(nameof(IsFpRegenChecked));
         _isAllNoDeathChecked = Get(nameof(IsAllNoDeathChecked));
@@ -164,28 +102,16 @@ public class ActivateOnLaunchViewModel : BaseViewModel
         _isAllNoAttackChecked = Get(nameof(IsAllNoAttackChecked));
         _isAllNoMoveChecked = Get(nameof(IsAllNoMoveChecked));
         _isAllDisableAiChecked = Get(nameof(IsAllDisableAiChecked));
-        _isRestOnReviveChecked = Get(nameof(IsRestOnReviveChecked));
         
-        _isAllDiscardableChecked = Get(nameof(IsAllDiscardableChecked));
         _isNoUpgradeCostChecked = Get(nameof(IsNoUpgradeCostChecked));
-        _isOpenMapInCombatChecked = Get(nameof(IsOpenMapInCombatChecked));
-        _isWarpInDungeonsChecked = Get(nameof(IsWarpInDungeonsChecked));
-        _isDropRateChecked = Get(nameof(IsDropRateChecked));
-        _isStartingFlasksChecked = Get(nameof(IsStartingFlasksChecked));
 
-        _isRestOnWarpChecked = Get(nameof(IsRestOnWarpChecked));
-        _isNoMapAcquiredPopupsChecked = Get(nameof(IsNoMapAcquiredPopupsChecked));
-        _isUnlockPresetGracesOnStartChecked = Get(nameof(IsUnlockPresetGracesOnStartChecked));
-        _isBaseGameMapsChecked = Get(nameof(IsBaseGameMapsChecked));
-        _isDlcMapsChecked = Get(nameof(IsDlcMapsChecked));
-        _isMainGracesChecked = Get(nameof(IsMainGracesChecked));
-        _isDlcGracesChecked = Get(nameof(IsDlcGracesChecked));
-        _isMainArGracesChecked = Get(nameof(IsMainArGracesChecked));
-        _isDlcArGracesChecked = Get(nameof(IsDlcArGracesChecked));
-        
-        _isUnlockWeaponOnStartChecked = Get(nameof(IsUnlockWeaponOnStartChecked));
-        _isUnlockLoadoutOnStartChecked = Get(nameof(IsUnlockLoadoutOnStartChecked));
-        
+        _isNoSkillCooldownChecked = Get(nameof(IsNoSkillCooldownChecked));
+        _isNoUltimateCooldownChecked = Get(nameof(IsNoUltimateCooldownChecked));
+        _isDrawHitboxChecked = Get(nameof(IsDrawHitboxChecked));
+        _isDrawPoiseBarsChecked = Get(nameof(IsDrawPoiseBarsChecked));
+        _isDrawPlayerSoundChecked = Get(nameof(IsDrawPlayerSoundChecked));
+        _isDrawRagdollsChecked = Get(nameof(IsDrawRagdollsChecked));
+
         _launchFps = _aol.GetInt(nameof(LaunchFps), defaultValue: 60);
     }
 
@@ -209,7 +135,30 @@ public class ActivateOnLaunchViewModel : BaseViewModel
     private bool Get(string id) => _aol.GetBool(id);
     private void Set(string id, bool value) => _aol.SetBool(id, value);
 
-    // Player
+    #region Player
+    
+    private bool _isNoSkillCooldownChecked;
+
+    public bool IsNoSkillCooldownChecked
+    {
+        get => _isNoSkillCooldownChecked;
+        set
+        {
+            if (SetProperty(ref _isNoSkillCooldownChecked, value)) Set(nameof(IsNoSkillCooldownChecked), value);
+        }
+    }
+
+    private bool _isNoUltimateCooldownChecked;
+
+    public bool IsNoUltimateCooldownChecked
+    {
+        get => _isNoUltimateCooldownChecked;
+        set
+        {
+            if (SetProperty(ref _isNoUltimateCooldownChecked, value)) Set(nameof(IsNoUltimateCooldownChecked), value);
+        }
+    }
+
     private bool _isNoDeathChecked;
 
     public bool IsNoDeathChecked
@@ -264,7 +213,6 @@ public class ActivateOnLaunchViewModel : BaseViewModel
             if (SetProperty(ref _isInfiniteConsumablesChecked, value)) Set(nameof(IsInfiniteConsumablesChecked), value);
         }
     }
-    
 
     private bool _isInfiniteFpChecked;
 
@@ -321,28 +269,6 @@ public class ActivateOnLaunchViewModel : BaseViewModel
         }
     }
     
-    private bool _isTorrentAnywhereChecked;
-
-    public bool IsTorrentAnywhereChecked
-    {
-        get => _isTorrentAnywhereChecked;
-        set
-        {
-            if (SetProperty(ref _isTorrentAnywhereChecked, value)) Set(nameof(IsTorrentAnywhereChecked), value);
-        }
-    }
-
-    private bool _isTorrentNoDeathChecked;
-
-    public bool IsTorrentNoDeathChecked
-    {
-        get => _isTorrentNoDeathChecked;
-        set
-        {
-            if (SetProperty(ref _isTorrentNoDeathChecked, value)) Set(nameof(IsTorrentNoDeathChecked), value);
-        }
-    }
-
     private bool _isRfbsOnLoadChecked;
 
     public bool IsRfbsOnLoadChecked
@@ -354,17 +280,6 @@ public class ActivateOnLaunchViewModel : BaseViewModel
         }
     }
 
-    private bool _isNoRunesFromEnemiesChecked;
-
-    public bool IsNoRunesFromEnemiesChecked
-    {
-        get => _isNoRunesFromEnemiesChecked;
-        set
-        {
-            if (SetProperty(ref _isNoRunesFromEnemiesChecked, value)) Set(nameof(IsNoRunesFromEnemiesChecked), value);
-        }
-    }
-
     private bool _isNoRuneLossChecked;
 
     public bool IsNoRuneLossChecked
@@ -373,28 +288,6 @@ public class ActivateOnLaunchViewModel : BaseViewModel
         set
         {
             if (SetProperty(ref _isNoRuneLossChecked, value)) Set(nameof(IsNoRuneLossChecked), value);
-        }
-    }
-
-    private bool _isNoRuneArcLossChecked;
-
-    public bool IsNoRuneArcLossChecked
-    {
-        get => _isNoRuneArcLossChecked;
-        set
-        {
-            if (SetProperty(ref _isNoRuneArcLossChecked, value)) Set(nameof(IsNoRuneArcLossChecked), value);
-        }
-    }
-
-    private bool _isNoTimeChangeOnDeathChecked;
-
-    public bool IsNoTimeChangeOnDeathChecked
-    {
-        get => _isNoTimeChangeOnDeathChecked;
-        set
-        {
-            if (SetProperty(ref _isNoTimeChangeOnDeathChecked, value)) Set(nameof(IsNoTimeChangeOnDeathChecked), value);
         }
     }
 
@@ -420,7 +313,10 @@ public class ActivateOnLaunchViewModel : BaseViewModel
         }
     }
 
-    // Enemies
+    #endregion
+
+    #region Enemies
+
     private bool _isAllNoDeathChecked;
 
     public bool IsAllNoDeathChecked
@@ -487,29 +383,54 @@ public class ActivateOnLaunchViewModel : BaseViewModel
         }
     }
 
-    private bool _isRestOnReviveChecked;
+    #endregion
 
-    public bool IsRestOnReviveChecked
+    #region Utility
+
+    private bool _isDrawHitboxChecked;
+
+    public bool IsDrawHitboxChecked
     {
-        get => _isRestOnReviveChecked;
+        get => _isDrawHitboxChecked;
         set
         {
-            if (SetProperty (ref _isRestOnReviveChecked, value)) Set (nameof(IsRestOnReviveChecked), value);
+            if (SetProperty(ref _isDrawHitboxChecked, value)) Set(nameof(IsDrawHitboxChecked), value);
         }
     }
 
-    // Utility
-    private bool _isAllDiscardableChecked;
+    private bool _isDrawPoiseBarsChecked;
 
-    public bool IsAllDiscardableChecked
+    public bool IsDrawPoiseBarsChecked
     {
-        get => _isAllDiscardableChecked;
+        get => _isDrawPoiseBarsChecked;
         set
         {
-            if (SetProperty(ref _isAllDiscardableChecked, value)) Set(nameof(IsAllDiscardableChecked), value);
+            if (SetProperty(ref _isDrawPoiseBarsChecked, value)) Set(nameof(IsDrawPoiseBarsChecked), value);
         }
     }
-    
+
+    private bool _isDrawPlayerSoundChecked;
+
+    public bool IsDrawPlayerSoundChecked
+    {
+        get => _isDrawPlayerSoundChecked;
+        set
+        {
+            if (SetProperty(ref _isDrawPlayerSoundChecked, value)) Set(nameof(IsDrawPlayerSoundChecked), value);
+        }
+    }
+
+    private bool _isDrawRagdollsChecked;
+
+    public bool IsDrawRagdollsChecked
+    {
+        get => _isDrawRagdollsChecked;
+        set
+        {
+            if (SetProperty(ref _isDrawRagdollsChecked, value)) Set(nameof(IsDrawRagdollsChecked), value);
+        }
+    }
+
     private bool _isNoUpgradeCostChecked;
 
     public bool IsNoUpgradeCostChecked
@@ -521,40 +442,9 @@ public class ActivateOnLaunchViewModel : BaseViewModel
         }
     }
 
-    private bool _isOpenMapInCombatChecked;
+    #endregion
 
-    public bool IsOpenMapInCombatChecked
-    {
-        get => _isOpenMapInCombatChecked;
-        set
-        {
-            if (SetProperty(ref _isOpenMapInCombatChecked, value)) Set(nameof(IsOpenMapInCombatChecked), value);
-        }
-    }
-
-    private bool _isWarpInDungeonsChecked;
-
-    public bool IsWarpInDungeonsChecked
-    {
-        get => _isWarpInDungeonsChecked;
-        set
-        {
-            if (SetProperty(ref _isWarpInDungeonsChecked, value)) Set(nameof(IsWarpInDungeonsChecked), value);
-        }
-    }
-
-    private bool _isDropRateChecked;
-
-    public bool IsDropRateChecked
-    {
-        get => _isDropRateChecked;
-        set
-        {
-            if (SetProperty(ref _isDropRateChecked, value)) Set(nameof(IsDropRateChecked), value);
-        }
-    }
-
-    // FPS
+    #region FPS
     private int _launchFps;
 
     public int LaunchFps
@@ -567,186 +457,5 @@ public class ActivateOnLaunchViewModel : BaseViewModel
         }
     }
 
-    // Event
-    private bool _isStartingFlasksChecked;
-
-    public bool IsStartingFlasksChecked
-    {
-        get => _isStartingFlasksChecked;
-        set
-        {
-            if (SetProperty(ref _isStartingFlasksChecked, value)) Set(nameof(IsStartingFlasksChecked), value);
-        }
-    }
-
-    // Travel
-    private bool _isNoMapAcquiredPopupsChecked;
-
-    public bool IsNoMapAcquiredPopupsChecked
-    {
-        get => _isNoMapAcquiredPopupsChecked;
-        set
-        {
-            if (SetProperty(ref _isNoMapAcquiredPopupsChecked, value)) Set(nameof(IsNoMapAcquiredPopupsChecked), value);
-        }
-    }
-
-    private bool _isUnlockPresetGracesOnStartChecked;
-
-    public bool IsUnlockPresetGracesOnStartChecked
-    {
-        get => _isUnlockPresetGracesOnStartChecked;
-        set
-        {
-            if (SetProperty(ref _isUnlockPresetGracesOnStartChecked, value))
-            {
-                if (value)
-                {
-                    IsMainGracesChecked = false;
-                    IsMainArGracesChecked = false;
-                    IsDlcArGracesChecked = false;
-                    IsDlcGracesChecked = false;
-                }
-
-                Set(nameof(IsUnlockPresetGracesOnStartChecked), value);
-            }
-        }
-    }
-
-    private bool _isBaseGameMapsChecked;
-
-    public bool IsBaseGameMapsChecked
-    {
-        get => _isBaseGameMapsChecked;
-        set
-        {
-            if (SetProperty(ref _isBaseGameMapsChecked, value)) Set(nameof(IsBaseGameMapsChecked), value);
-        }
-    }
-
-    private bool _isDlcMapsChecked;
-
-    public bool IsDlcMapsChecked
-    {
-        get => _isDlcMapsChecked;
-        set
-        {
-            if (SetProperty(ref _isDlcMapsChecked, value)) Set(nameof(IsDlcMapsChecked), value);
-        }
-    }
-
-    private bool _isMainGracesChecked;
-
-    public bool IsMainGracesChecked
-    {
-        get => _isMainGracesChecked;
-        set
-        {
-            if (SetProperty(ref _isMainGracesChecked, value))
-            {
-                if (value)
-                {
-                    IsMainArGracesChecked = false;
-                    IsUnlockPresetGracesOnStartChecked = false;
-                }
-
-                Set(nameof(IsMainGracesChecked), value);
-            }
-        }
-    }
-
-    private bool _isDlcGracesChecked;
-
-    public bool IsDlcGracesChecked
-    {
-        get => _isDlcGracesChecked;
-        set
-        {
-            if (SetProperty(ref _isDlcGracesChecked, value))
-            {
-                if (value)
-                {
-                    IsDlcArGracesChecked = false;
-                    IsUnlockPresetGracesOnStartChecked = false;
-                }
-
-                Set(nameof(IsDlcGracesChecked), value);
-            }
-        }
-    }
-
-    private bool _isMainArGracesChecked;
-
-    public bool IsMainArGracesChecked
-    {
-        get => _isMainArGracesChecked;
-        set
-        {
-            if (SetProperty(ref _isMainArGracesChecked, value))
-            {
-                if (value)
-                {
-                    IsMainGracesChecked = false;
-                    IsUnlockPresetGracesOnStartChecked = false;
-                }
-
-                Set(nameof(IsMainArGracesChecked), value);
-            }
-        }
-    }
-
-    private bool _isDlcArGracesChecked;
-
-    public bool IsDlcArGracesChecked
-    {
-        get => _isDlcArGracesChecked;
-        set
-        {
-            if (SetProperty(ref _isDlcArGracesChecked, value))
-            {
-                if (value)
-                {
-                    IsDlcGracesChecked = false;
-                    IsUnlockPresetGracesOnStartChecked = false;
-                }
-
-                Set(nameof(IsDlcArGracesChecked), value);
-            }
-        }
-    }
-    
-    private bool _isRestOnWarpChecked;
-
-    public bool IsRestOnWarpChecked
-    {
-        get => _isRestOnWarpChecked;
-        set
-        {
-            if (SetProperty (ref _isRestOnWarpChecked, value)) Set (nameof(IsRestOnWarpChecked), value);
-        }
-    }
-
-    // Items
-    private bool _isUnlockWeaponOnStartChecked;
-
-    public bool IsUnlockWeaponOnStartChecked
-    {
-        get => _isUnlockWeaponOnStartChecked;
-        set
-        {
-            if (SetProperty(ref _isUnlockWeaponOnStartChecked, value)) Set(nameof(IsUnlockWeaponOnStartChecked), value);
-        }
-    }
-
-    private bool _isUnlockLoadoutOnStartChecked;
-
-    public bool IsUnlockLoadoutOnStartChecked
-    {
-        get => _isUnlockLoadoutOnStartChecked;
-        set
-        {
-            if (SetProperty(ref _isUnlockLoadoutOnStartChecked, value))
-                Set(nameof(IsUnlockLoadoutOnStartChecked), value);
-        }
-    }
+    #endregion
 }

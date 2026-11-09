@@ -203,8 +203,8 @@
                            Margin="0,0,0,10" />
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="Force Phase"></TextBlock>
-                    <Button Content="Deathblight"
-                            Command="{Binding SetLionMiniBossDeathblightPhaseCommand}"
+                    <Button Content="Lightning"
+                            Command="{Binding SetLionBossLightningPhaseCommand}"
                             Margin="10,0,0,0">
                         <Button.IsEnabled>
                             <MultiBinding Converter="{StaticResource BooleanAndConverter}">
@@ -213,8 +213,9 @@
                             </MultiBinding>
                         </Button.IsEnabled>
                     </Button>
+                    
                     <Button Content="Frost"
-                            Command="{Binding SetLionMiniBossFrostPhaseCommand}"
+                            Command="{Binding SetLionBossFrostPhaseCommand}"
                             Margin="10,0,0,0">
                         <Button.IsEnabled>
                             <MultiBinding Converter="{StaticResource BooleanAndConverter}">
@@ -225,7 +226,7 @@
                     </Button>
 
                     <Button Content="Wind"
-                            Command="{Binding SetLionMiniBossWindPhaseCommand}"
+                            Command="{Binding SetLionBossWindPhaseCommand}"
                             Margin="10,0,0,0">
                         <Button.IsEnabled>
                             <MultiBinding Converter="{StaticResource BooleanAndConverter}">
@@ -234,23 +235,13 @@
                             </MultiBinding>
                         </Button.IsEnabled>
                     </Button>
-
-                    <Button Content="Lightning"
-                            Command="{Binding SetLionMiniBossLightningPhaseCommand}"
-                            Margin="10,0,0,0">
-                        <Button.IsEnabled>
-                            <MultiBinding Converter="{StaticResource BooleanAndConverter}">
-                                <Binding Path="AreOptionsEnabled" />
-                                <Binding Path="IsDlcAvailable" />
-                            </MultiBinding>
-                        </Button.IsEnabled>
-                    </Button>
+                    
 
                     <TextBlock Text="Lock Phase"
                                Margin="30,0,0,0">
                     </TextBlock>
                     <CheckBox
-                        IsChecked="{Binding IsLionMiniBossPhaseLockEnabled}"
+                        IsChecked="{Binding IsLionPhaseLockEnabled}"
                         Margin="15,0,0,0">
                         <CheckBox.IsEnabled>
                             <MultiBinding Converter="{StaticResource BooleanAndConverter}">

@@ -108,6 +108,7 @@
             <Generator>MSBuild:Compile</Generator>
             <SubType>Designer</SubType>
         </ApplicationDefinition>
+        <Compile Include="Behaviors\ComboBoxSearch.cs" />
         <Compile Include="Behaviors\TextBoxBehavior.cs" />
         <Compile Include="Behaviors\WindowResizeBehavior.cs" />
         <Compile Include="Controls\CoordinateDisplay.xaml.cs">
@@ -145,121 +146,16 @@
         <Compile Include="Enums\Heroes.cs" />
         <Compile Include="Enums\HotkeyActions.cs" />
         <Compile Include="Enums\IdentityTypes.cs" />
-        <Compile Include="Enums\ParamEnums\AtkParam\AtkParamAtkAttrType.cs" />
-        <Compile Include="Enums\ParamEnums\AtkParam\AtkParamBehaviorId.cs" />
-        <Compile Include="Enums\ParamEnums\AtkParam\AtkParamGuardRangeType.cs" />
-        <Compile Include="Enums\ParamEnums\AtkParam\AtkParamSeAtkPow.cs" />
-        <Compile Include="Enums\ParamEnums\AtkParam\AtkParamSfxAtkDir.cs" />
-        <Compile Include="Enums\ParamEnums\AtkParam\AtkParamSfxAtkPow.cs" />
-        <Compile Include="Enums\ParamEnums\AtkParam\AtkParamSpAttrType.cs" />
-        <Compile Include="Enums\ParamEnums\AtkParam\AtkParamThrowAttrType.cs" />
-        <Compile Include="Enums\ParamEnums\AtkParam\AtkParamHitSource.cs" />
-        <Compile Include="Enums\ParamEnums\AtkParam\AtkParamHitType.cs" />
-        <Compile Include="Enums\ParamEnums\AtkParam\AtkParamMapHit.cs" />
-        <Compile Include="Enums\ParamEnums\AtkParam\AtkParamThrowFlagType.cs" />
-        <Compile Include="Enums\ParamEnums\AtkParam\WepMaterialDef.cs" />
-        <Compile Include="Enums\ParamEnums\AtkParam\WepMaterialDefSfx.cs" />
-        <Compile Include="Enums\ParamEnums\BehaviorParam\BehaviorCategory.cs" />
-        <Compile Include="Enums\ParamEnums\BehaviorParam\StateBehaviorType.cs" />
-        <Compile Include="Enums\ParamEnums\BuddyParam\BuddyPcFollowType.cs" />
-        <Compile Include="Enums\ParamEnums\BulletParam\BehaviorAtkType.cs" />
-        <Compile Include="Enums\ParamEnums\BulletParam\BulletAttachEffectType.cs" />
-        <Compile Include="Enums\ParamEnums\BulletParam\BulletBallisticCalcType.cs" />
-        <Compile Include="Enums\ParamEnums\BulletParam\BulletEmitterPosType.cs" />
-        <Compile Include="Enums\ParamEnums\BulletParam\BulletFollowType.cs" />
-        <Compile Include="Enums\ParamEnums\BulletParam\BulletLaunchConditionType.cs" />
-        <Compile Include="Enums\ParamEnums\BulletParam\BulletSfxCreatePostureType.cs" />
-        <Compile Include="Enums\ParamEnums\BulletParam\BulletSfxDeleteType.cs" />
-        <Compile Include="Enums\ParamEnums\BulletParam\DmgCalcSideType.cs" />
-        <Compile Include="Enums\ParamEnums\BulletParam\WepMaterialAtk.cs" />
-        <Compile Include="Enums\ParamEnums\CharaInitParam\CharacterInitSex.cs" />
-        <Compile Include="Enums\ParamEnums\CharaInitParam\CharaInitWepType.cs" />
-        <Compile Include="Enums\ParamEnums\CharaInitParam\NpcDrawType.cs" />
-        <Compile Include="Enums\ParamEnums\CharaInitParam\NpcType.cs" />
-        <Compile Include="Enums\ParamEnums\CharaInitParam\VowType.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamAccessory\AccessoryCategory.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamAccessory\BehaviorRefType.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamAccessory\DisplayCategoryIdAccessory.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamAccessory\EquipModelCategory.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamAccessory\EquipModelGender.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamAccessory\GetDialogConditionType.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamAccessory\Rarity.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamGem\DisplayCategoryIdGem.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamGem\GemWepAttr.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamGoods\AutoReplenishType.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamGoods\DisplayCategoryIdGoods.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamGoods\GoodsOpenMenu.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamGoods\GoodsSuppleType.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamGoods\GoodsType.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamGoods\GoodsUseAnim.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamGoods\GoodsUselimitSummonbuddy.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamGoods\QuickmatchItemUse.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamProtector\AtkParamPartsDmgType.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamProtector\DisplayCategoryIdProtector.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamProtector\ProtectorCategory.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamWeapon\DisplayCategoryIdWeapon.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamWeapon\GemMountType.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamWeapon\GuardMotionCategory.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamWeapon\ReinforceShopCategory.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamWeapon\WeaponCategory.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamWeapon\WeaponDerivationLevelType.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamWeapon\WepBaseChangeCategory.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamWeapon\WepCollidableType.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamWeapon\WepEnchantSfxSize.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamWeapon\WepMotionCategory.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamWeapon\WepMotionOverrideCategory.cs" />
-        <Compile Include="Enums\ParamEnums\EquipParamWeapon\WepType.cs" />
-        <Compile Include="Enums\ParamEnums\ItemLotParam\ItemLotItemCategory.cs" />
-        <Compile Include="Enums\ParamEnums\MagicParam\BehaviorCategoryMagic.cs" />
-        <Compile Include="Enums\ParamEnums\MagicParam\MagicAiNotifyType.cs" />
-        <Compile Include="Enums\ParamEnums\MagicParam\MagicCategory.cs" />
-        <Compile Include="Enums\ParamEnums\MagicParam\MagicConsumeType'.cs" />
-        <Compile Include="Enums\ParamEnums\MagicParam\MagicMotionType.cs" />
-        <Compile Include="Enums\ParamEnums\MagicParam\MagicStatusType.cs" />
-        <Compile Include="Enums\ParamEnums\MagicParam\ReplaceCategory.cs" />
-        <Compile Include="Enums\ParamEnums\MagicParam\SpEffectUselimitCategory.cs" />
-        <Compile Include="Enums\ParamEnums\NpcParam\ChrHitGroup.cs" />
-        <Compile Include="Enums\ParamEnums\NpcParam\NpcAtkParamPartsDmgType.cs" />
-        <Compile Include="Enums\ParamEnums\NpcParam\NpcBurnType.cs" />
-        <Compile Include="Enums\ParamEnums\NpcParam\NpcHitStopType.cs" />
-        <Compile Include="Enums\ParamEnums\NpcParam\NpcItemDropType.cs" />
-        <Compile Include="Enums\ParamEnums\NpcParam\NpcMoveType.cs" />
-        <Compile Include="Enums\ParamEnums\NpcParam\NpcNavimeshFlag.cs" />
-        <Compile Include="Enums\ParamEnums\NpcParam\NpcSfxSize.cs" />
-        <Compile Include="Enums\ParamEnums\NpcParam\NpcSpecialTurnType.cs" />
-        <Compile Include="Enums\ParamEnums\NpcParam\NpcWeightType.cs" />
-        <Compile Include="Enums\ParamEnums\NpcParam\NpcWheelRotType.cs" />
-        <Compile Include="Enums\ParamEnums\NpcParam\TeamType.cs" />
-        <Compile Include="Enums\ParamEnums\NpcThinkParam\NpcThinkActTypeOnFailedPath.cs" />
-        <Compile Include="Enums\ParamEnums\NpcThinkParam\NpcThinkActTypeOnNonBtlFailedPath.cs" />
-        <Compile Include="Enums\ParamEnums\NpcThinkParam\NpcThinkBackToHomeStuckAct.cs" />
-        <Compile Include="Enums\ParamEnums\NpcThinkParam\NpcThinkCaravanRole.cs" />
-        <Compile Include="Enums\ParamEnums\NpcThinkParam\NpcThinkChangeStateAction.cs" />
-        <Compile Include="Enums\ParamEnums\NpcThinkParam\NpcThinkGoalAction.cs" />
-        <Compile Include="Enums\ParamEnums\NpcThinkParam\NpcThinkJumpUserEdgeUseType.cs" />
-        <Compile Include="Enums\ParamEnums\NpcThinkParam\NpcThinkReplyBehaviorType.cs" />
-        <Compile Include="Enums\ParamEnums\SpEffect\AtkSubCategory.cs" />
-        <Compile Include="Enums\ParamEnums\SpEffect\SpEffectApplyPartsGroup.cs" />
-        <Compile Include="Enums\ParamEnums\SpEffect\SpEffectChangeTeamType.cs" />
-        <Compile Include="Enums\ParamEnums\SpEffect\SpEffectDeleteDamageType.cs" />
-        <Compile Include="Enums\ParamEnums\SpEffect\SpEffectDmgTypeNew.cs" />
-        <Compile Include="Enums\ParamEnums\SpEffect\SpEffectMoveType.cs" />
-        <Compile Include="Enums\ParamEnums\SpEffect\SpEffectSaveCategory.cs" />
-        <Compile Include="Enums\ParamEnums\SpEffect\SpEffectSpCategory.cs" />
-        <Compile Include="Enums\ParamEnums\SpEffect\SpEffectThrowConditionType.cs" />
-        <Compile Include="Enums\ParamEnums\SpEffect\SpEffectWepChangeParam.cs" />
-        <Compile Include="Enums\ParamEnums\SpEffect\SpEffectWetConditionDepth.cs" />
-        <Compile Include="Enums\ParamEnums\SpEffect\StateInfo.cs" />
-        <Compile Include="Enums\ParamEnums\SwordArtsParam\SwordArtsRefStatusType.cs" />
-        <Compile Include="Enums\ParamEnums\SwordArtsParam\SwordArtsShieldIconType.cs" />
         <Compile Include="Enums\ParamFieldDisplayMode.cs" />
         <Compile Include="Enums\Param.cs" />
         <Compile Include="Enums\RecluseMixcraft.cs" />
+        <Compile Include="Enums\SpawnBehaviour.cs" />
         <Compile Include="Enums\SpeedBuffMode.cs" />
         <Compile Include="Enums\State.cs" />
         <Compile Include="GameIds\Emevd.cs" />
         <Compile Include="GameIds\Event.cs" />
         <Compile Include="GameIds\EzState.cs" />
+        <Compile Include="GameIds\GestureNameLookup.cs" />
         <Compile Include="GameIds\SpEffect.cs" />
         <Compile Include="Interfaces\IAiService.cs" />
         <Compile Include="Interfaces\IActionRequestService.cs" />
@@ -273,7 +169,6 @@
         <Compile Include="Interfaces\IEventLogReader.cs" />
         <Compile Include="Interfaces\IEventService.cs" />
         <Compile Include="Interfaces\IEzStateService.cs" />
-        <Compile Include="Interfaces\IFlaskService.cs" />
         <Compile Include="Interfaces\IGameTickService.cs" />
         <Compile Include="Interfaces\IItemService.cs" />
         <Compile Include="Interfaces\IMemoryService.cs" />
@@ -284,14 +179,17 @@
         <Compile Include="Interfaces\ISpEffectService.cs" />
         <Compile Include="Interfaces\IStateService.cs" />
         <Compile Include="Interfaces\ITargetService.cs" />
-        <Compile Include="Interfaces\ITravelService.cs" />
         <Compile Include="Interfaces\IUtilityService.cs" />
         <Compile Include="Memory\AddressJump.cs" />
         <Compile Include="Memory\BitFlag.cs" />
+        <Compile Include="Memory\ItemSpawnLayout.cs" />
         <Compile Include="Memory\MemoryBlock.cs" />
         <Compile Include="Memory\OriginalBytesByPatch.cs" />
         <Compile Include="Models\Act.cs" />
-        <Compile Include="Models\AshOfWar.cs" />
+        <Compile Include="Models\AttachedEffects.cs" />
+        <Compile Include="Models\GestureSelectionItem.cs" />
+        <Compile Include="Models\Magic.cs" />
+        <Compile Include="Models\SwordArt.cs" />
         <Compile Include="Models\AttackInfo.cs" />
         <Compile Include="Models\AttackInfoEntry.cs" />
         <Compile Include="Models\BossFlag.cs" />
@@ -300,7 +198,6 @@
         <Compile Include="Models\CharacterState.cs" />
         <Compile Include="Models\CoolTimeEntry.cs" />
         <Compile Include="Models\CustomWarpChange.cs" />
-        <Compile Include="Models\EnumValueItem.cs" />
         <Compile Include="Models\EquipMtrlUpgrades.cs" />
         <Compile Include="Models\EventItem.cs" />
         <Compile Include="Models\EventLogEntry.cs" />
@@ -311,6 +208,7 @@
         <Compile Include="Models\GracePresetEntry.cs" />
         <Compile Include="Models\GracePresetTemplate.cs" />
         <Compile Include="Models\Item.cs" />
+        <Compile Include="Models\ItemSpawnRequest.cs" />
         <Compile Include="Models\ItemTemplate.cs" />
         <Compile Include="Models\LoadedParam.cs" />
         <Compile Include="Models\LoadoutTemplate.cs" />
@@ -333,13 +231,13 @@
         <Compile Include="Services\AiWindowService.cs" />
         <Compile Include="Services\AttackInfoService.cs" />
         <Compile Include="Services\ChrInsService.cs" />
+        <Compile Include="Services\CustomItemCsvLoader.cs" />
         <Compile Include="Services\DamageService.cs" />
         <Compile Include="Services\DlcService.cs" />
         <Compile Include="Services\EmevdService.cs" />
         <Compile Include="Services\EnemyService.cs" />
         <Compile Include="Services\EventLogReader.cs" />
         <Compile Include="Services\EzStateService.cs" />
-        <Compile Include="Services\FlaskService.cs" />
         <Compile Include="Services\GameTickService.cs" />
         <Compile Include="Services\ItemService.cs" />
         <Compile Include="Services\ParamRepository.cs" />
@@ -351,7 +249,6 @@
         <Compile Include="Services\MemoryService.cs" />
         <Compile Include="Services\PlayerService.cs" />
         <Compile Include="Services\StateService.cs" />
-        <Compile Include="Services\TravelService.cs" />
         <Compile Include="Services\UtilityService.cs" />
         <Compile Include="Utilities\ActivateOnLaunchManager.cs" />
         <Compile Include="Utilities\AsmHelper.cs" />
@@ -373,19 +270,14 @@
         <Compile Include="ViewModels\ChrInsWindowViewModel.cs" />
         <Compile Include="ViewModels\AttackInfoViewModel.cs" />
         <Compile Include="ViewModels\BaseViewModel.cs" />
-        <Compile Include="ViewModels\CreateCustomWarpViewModel.cs" />
-        <Compile Include="ViewModels\CreateLoadoutViewModel.cs" />
-        <Compile Include="ViewModels\CustomWarpImportItem.cs" />
-        <Compile Include="ViewModels\CustomWarpImportSelectionViewModel.cs" />
+        <Compile Include="ViewModels\CustomItemsViewModel.cs" />
         <Compile Include="ViewModels\EnemyViewModel.cs" />
         <Compile Include="ViewModels\EventLogViewModel.cs" />
         <Compile Include="ViewModels\FieldValueViewModel.cs" />
+        <Compile Include="ViewModels\GestureSelectionViewModel.cs" />
         <Compile Include="ViewModels\GoalParamViewModel.cs" />
         <Compile Include="ViewModels\GoalViewModel.cs" />
         <Compile Include="ViewModels\AiWindowViewModel.cs" />
-        <Compile Include="ViewModels\GraceImportItem.cs" />
-        <Compile Include="ViewModels\GraceImportPresetSelectionViewModel.cs" />
-        <Compile Include="ViewModels\GracePresetViewModel.cs" />
         <Compile Include="ViewModels\HotkeyBindingViewModel.cs" />
         <Compile Include="ViewModels\ItemSelectionViewModel.cs" />
         <Compile Include="ViewModels\ItemViewModel.cs" />
@@ -399,7 +291,6 @@
         <Compile Include="ViewModels\TargetViewModel.cs" />
         <Compile Include="ViewModels\EventViewModel.cs" />
         <Compile Include="ViewModels\PlayerViewModel.cs" />
-        <Compile Include="ViewModels\TravelViewModel.cs" />
         <Compile Include="ViewModels\UtilityViewModel.cs" />
         <Compile Include="Views\Tabs\AdvancedTab.xaml.cs">
           <DependentUpon>AdvancedTab.xaml</DependentUpon>
@@ -465,17 +356,8 @@
         <Compile Include="Views\Windows\AttackInfoWindow.xaml.cs">
           <DependentUpon>AttackInfoWindow.xaml</DependentUpon>
         </Compile>
-        <Compile Include="Views\Windows\CreateCustomWarpWindow.xaml.cs">
-          <DependentUpon>CreateCustomWarpWindow.xaml</DependentUpon>
-        </Compile>
-        <Compile Include="Views\Windows\CreateLoadoutWindow.xaml.cs">
-          <DependentUpon>CreateLoadoutWindow.xaml</DependentUpon>
-        </Compile>
         <Compile Include="Views\Windows\CustomMessageBox.xaml.cs">
           <DependentUpon>CustomMessageBox.xaml</DependentUpon>
-        </Compile>
-        <Compile Include="Views\Windows\CustomWarpImportSelectionWindow.xaml.cs">
-          <DependentUpon>CustomWarpImportSelectionWindow.xaml</DependentUpon>
         </Compile>
         <Compile Include="Views\Windows\DefensesWindow.xaml.cs">
           <DependentUpon>DefensesWindow.xaml</DependentUpon>
@@ -486,11 +368,8 @@
         <Compile Include="Views\Windows\AiWindow.xaml.cs">
           <DependentUpon>AiWindow.xaml</DependentUpon>
         </Compile>
-        <Compile Include="Views\Windows\GraceImportPresentSelectionWindow.xaml.cs">
-          <DependentUpon>GraceImportPresentSelectionWindow.xaml</DependentUpon>
-        </Compile>
-        <Compile Include="Views\Windows\GracePresetWindow.xaml.cs">
-          <DependentUpon>GracePresetWindow.xaml</DependentUpon>
+        <Compile Include="Views\Windows\GestureSelectionWindow.xaml.cs">
+          <DependentUpon>GestureSelectionWindow.xaml</DependentUpon>
         </Compile>
         <Compile Include="Views\Windows\InputBox.xaml.cs">
           <DependentUpon>InputBox.xaml</DependentUpon>
@@ -542,15 +421,11 @@
         <Page Include="Views\Windows\BossSelectionWindow.xaml" />
         <Page Include="Views\Windows\ChrInsWindow.xaml" />
         <Page Include="Views\Windows\AttackInfoWindow.xaml" />
-        <Page Include="Views\Windows\CreateCustomWarpWindow.xaml" />
-        <Page Include="Views\Windows\CreateLoadoutWindow.xaml" />
         <Page Include="Views\Windows\CustomMessageBox.xaml" />
-        <Page Include="Views\Windows\CustomWarpImportSelectionWindow.xaml" />
         <Page Include="Views\Windows\DefensesWindow.xaml" />
         <Page Include="Views\Windows\EventLogWindow.xaml" />
         <Page Include="Views\Windows\AiWindow.xaml" />
-        <Page Include="Views\Windows\GraceImportPresentSelectionWindow.xaml" />
-        <Page Include="Views\Windows\GracePresetWindow.xaml" />
+        <Page Include="Views\Windows\GestureSelectionWindow.xaml" />
         <Page Include="Views\Windows\InputBox.xaml" />
         <Page Include="Views\Windows\ParamEditorWindow.xaml" />
         <Page Include="Views\Windows\ResistancesWindow.xaml" />

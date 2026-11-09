@@ -75,23 +75,7 @@ public class EnemyService(IMemoryService memoryService, HookManager hookManager)
         memoryService.Write(maxDist, reducedTargetViewDistance * reducedTargetViewDistance);
     }
 
-    public void ToggleRykardMega(bool isRykardNoMegaEnabled)
-    {
-        var code = CodeCaveOffsets.Base + CodeCaveOffsets.Rykard;
-        if (isRykardNoMegaEnabled)
-        {
-            var hook = Offsets.Hooks.HasSpEffect;
-            var codeBytes = AsmLoader.GetAsmBytes(AsmScript.RykardNoMega);
-            var bytes = AsmHelper.GetJmpOriginOffsetBytes(hook, 7, code + 0x17);
-            Array.Copy(bytes, 0, codeBytes, 0x12 + 1, 4);
-            memoryService.WriteBytes(code, codeBytes);
-            hookManager.InstallHook(code, hook, [0x48, 0x8B, 0x49, 0x08, 0x48, 0x85, 0xC9]);
-        }
-        else
-        {
-            hookManager.UninstallHook(code);
-        }
-    }
+
 
     public void ForceActSequence(int[] actSequence, int npcThinkParamId)
     {
@@ -143,25 +127,7 @@ public class EnemyService(IMemoryService memoryService, HookManager hookManager)
         var codeLoc = CodeCaveOffsets.Base + CodeCaveOffsets.ForceActSequence;
         hookManager.UninstallHook(codeLoc);
     }
-
-    public void ToggleLionCooldownHook(bool isEnabled, int lionEntityId)
-    {
-        var code = CodeCaveOffsets.Base + CodeCaveOffsets.LionCooldownHook;
-        if (isEnabled)
-        {
-            var hook = Offsets.Hooks.LionCooldownHook;
-            var codeBytes = AsmLoader.GetAsmBytes(AsmScript.LionCooldownHook);
-            var bytes = AsmHelper.GetJmpOriginOffsetBytes(hook, 5, code + 0x36);
-            Array.Copy(bytes, 0, codeBytes, 0x31 + 1, 4);
-            memoryService.WriteBytes(code, codeBytes);
-            memoryService.Write(code + 0x4, lionEntityId);
-            hookManager.InstallHook(code, hook, [0xF3, 0x0F, 0x59, 0x71, 0x08]);
-        }
-        else
-        {
-            hookManager.UninstallHook(code);
-        }
-    }
+    
 
     public void ToggleDrawNavigationRoute(bool isDrawNavigationRouteEnabled) => 
         memoryService.Write(Offsets.DrawPathing.Base, isDrawNavigationRouteEnabled);

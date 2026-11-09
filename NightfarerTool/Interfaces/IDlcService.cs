@@ -4,8 +4,7 @@ namespace NightfarerTool.Interfaces;
 
 public interface IDlcService
 {
- //   void CheckDlc();
- //   public bool IsDlcAvailable { get; }
-  //  public bool PreOrderBaseGesture { get; }
- //   public bool PreOrderDlcGesture { get; }
+    void CheckDlc();
+    public bool IsPreOrderGestureAvailable { get; }
+    public bool IsDlcAvailable { get; }
 }

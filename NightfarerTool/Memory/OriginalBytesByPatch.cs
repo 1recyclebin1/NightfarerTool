@@ -10,19 +10,11 @@ public static class OriginalBytesByPatch
     {
         public static byte[] GetOriginal() => Offsets.Version switch
         {
-
+            Version1_3_3 => [0xF3, 0x0F, 0x59, 0x74, 0x24, 0x20],
             _ => [0]
         };
     }
 
-    public static class NoRunesFromEnemies
-    {
-        public static byte[] GetOriginal() => Offsets.Version switch
-        {
-            _ => [0]
-        };
-    }
-    
 
     public static class InfinitePoise
     {
@@ -36,7 +28,6 @@ public static class OriginalBytesByPatch
     {
         public static byte[] GetOriginal() => Offsets.Version switch
         {
-            
             _ => [0]
         };
     }

@@ -81,23 +81,6 @@ public partial class ParamEditorWindow : TopmostWindow
         }
     }
 
-    private void EnumMenuItem_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not MenuItem menuItem) return;
-
-        var value = menuItem.Tag;
-
-        // Navigate up to find the ContextMenu and then the TextBox
-        var contextMenu = menuItem.Parent as ContextMenu;
-        if (contextMenu?.PlacementTarget is TextBox textBox)
-        {
-            if (textBox.DataContext is FieldValueViewModel fieldVm)
-            {
-                fieldVm.ValueText = value?.ToString() ?? "";
-            }
-        }
-    }
-
     private void EntriesListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (EntriesListView.SelectedItem != null)

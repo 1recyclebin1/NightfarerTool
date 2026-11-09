@@ -27,7 +27,7 @@ namespace NightfarerTool.Services
 
         private const uint MemRelease = 0x00008000;
 
-        private const uint CodeCaveSize = 0x5000;
+        private const uint CodeCaveSize = 0x6000;
         private const int CodeCaveSearchStart = 0x40000000;
         private const int CodeCaveSearchEnd = 0x30000;
         private const int CodeCaveSearchStep = 0x10000;

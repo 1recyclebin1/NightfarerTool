@@ -193,187 +193,6 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 200100,Aspects of the Crucible: Wings,cf00,ff8306008006
-        ///60200,Assassin&apos;s Gambit,0f1c,c30100008002
-        ///65000,Barbaric Roar,ff1f,fefcbe00100e
-        ///40100,Barrage,0100,000000010000
-        ///30100,Barricade Shield,ff1f,000000004700
-        ///65200,Beast&apos;s Roar,ff1f,fffffe00f00f
-        ///22100,Black Flame Tornado,3f00,80800e000000
-        ///409000,Blind Spot,ff1f,000000000001
-        ///413000,Blinkbolt,cf00,fffffe00d00f
-        ///22400,Blood Blade,0f1c,d30100008003
-        ///10800,Blood Tax,0f1c,c7830600c006
-        ///80100,Bloodhound&apos;s Step,ff1f,fffffe00f00f
-        ///20400,Bloody Slash,0f1c,f70 [rest of string was truncated]&quot;;.
-        /// </summary>
-        internal static string AoW {
-            get {
-                return ResourceManager.GetString("AoW", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 71190
-        ///76101
-        ///76100
-        ///76111
-        ///76104
-        ///76105
-        ///76102
-        ///71002
-        ///76117
-        ///71007
-        ///71006
-        ///76201
-        ///76216
-        ///76205
-        ///76213
-        ///76214
-        ///76230
-        ///76228
-        ///76208
-        ///76209
-        ///76239
-        ///76401
-        ///76417
-        ///76418
-        ///76453
-        ///76451
-        ///76301
-        ///76309
-        ///76312
-        ///71104
-        ///71105
-        ///71107
-        ///73501
-        ///76500
-        ///76502
-        ///76501
-        ///76504
-        ///76521
-        ///76508
-        ///76510
-        ///76550
-        ///76551
-        ///76652
-        ///71506
-        ///71507
-        ///71508
-        ///71501
-        ///71504
-        ///71253
-        ///71271
-        ///71224
-        ///71225
-        ///71234
-        ///71235
-        ///71216
-        ///71218
-        ///71306
-        ///71309
-        ///71310
-        ///.
-        /// </summary>
-        internal static string ArBaseGraces {
-            get {
-                return ResourceManager.GetString("ArBaseGraces", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 76800
-        ///76802
-        ///76813
-        ///76810
-        ///76812
-        ///76803
-        ///74301
-        ///76852
-        ///76822
-        ///72003
-        ///72013
-        ///72014
-        ///72015
-        ///72016
-        ///76941
-        ///76943
-        ///76902
-        ///76900
-        ///76906
-        ///76905
-        ///76918
-        ///74002
-        ///72106
-        ///72107
-        ///72109
-        ///76931
-        ///72111
-        ///72114
-        ///72116
-        ///72117
-        ///72120
-        ///76935
-        ///76835
-        ///76834
-        ///72202
-        ///72203
-        ///72204
-        ///76862
-        ///72801
-        ///72803.
-        /// </summary>
-        internal static string ArDlcGraces {
-            get {
-                return ResourceManager.GetString("ArDlcGraces", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 0,1001D588,Alberich&apos;s Bracers,1,1
-        ///0,1001D4C0,Alberich&apos;s Pointed Hat,1,1
-        ///0,1001D8A8,Alberich&apos;s Pointed Hat (Altered),1,1
-        ///0,1001D524,Alberich&apos;s Robe,1,1
-        ///0,1001D90C,Alberich&apos;s Robe (Altered),1,1
-        ///0,1001D5EC,Alberich&apos;s Trousers,1,1
-        ///0,10102CA0,Albinauric Mask,1,1
-        ///0,10090114,All-Knowing Armor,1,1
-        ///0,100904FC,All-Knowing Armor (Altered),1,1
-        ///0,10090178,All-Knowing Gauntlets,1,1
-        ///0,100901DC,All-Knowing Greaves,1,1
-        ///0,100900B0,All-Knowing Helm,1,1
-        ///0,104DF954,Ansbach&apos;s Attire,1,1
-        ///0,104DFD3C,Ansbach&apos;s Attire ( [rest of string was truncated]&quot;;.
-        /// </summary>
-        internal static string Armor {
-            get {
-                return ResourceManager.GetString("Armor", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 0,02faf080,Arrow,99,600
-        ///0,02fb1790,Fire Arrow,99,600
-        ///0,02fb3ea0,Serpent Arrow,99,600
-        ///0,02fb65b0,Bone Arrow (Fletched),99,600
-        ///0,02fb8cc0,St. Trina&apos;s Arrow,99,600
-        ///0,02fbdae0,Shattershard Arrow (Fletched),99,600
-        ///0,02fc2900,Rainbow Stone Arrow (Fletched),99,600
-        ///0,02fc5010,Golden Arrow,99,600
-        ///0,02fc7720,Dwelling Arrow,99,600
-        ///0,02fc9e30,Bone Arrow,99,600
-        ///0,02fcec50,Firebone Arrow (Fletched),99,600
-        ///0,02fd1360,Firebone Arrow,99,600
-        ///0,02fd3a70,Poisonbone Arrow (Fletched),99,600
-        ///0,02fd6180,Poisonbone Arr [rest of string was truncated]&quot;;.
-        /// </summary>
-        internal static string Arrows {
-            get {
-                return ResourceManager.GetString("Arrows", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to 0,80030DA4,Aspects of the Crucible: Wings,1,0
         ///0,8000EB28,Assassin&apos;s Gambit,1,0
         ///0,8000FDE8,Barbaric Roar,1,0
@@ -399,141 +218,81 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 62004
-        ///62005
-        ///62006
-        ///62007
-        ///62008
-        ///62009
-        ///62010
-        ///62011
-        ///62012
-        ///62022
-        ///62021
-        ///62020
-        ///62031
-        ///62030
-        ///62032
-        ///62041
-        ///62040
-        ///62052
-        ///62051
-        ///62050
-        ///62063
-        ///62062
-        ///62061
-        ///62060
-        ///62064
-        ///62103
-        ///62102
-        ///82001
-        ///.
+        ///   Looks up a localized string similar to Id,Name
+        ///8100100,Improved Magic Attack Power - Potency 1
+        ///8100101,Improved Magic Attack Power - Potency 2
+        ///8100102,Improved Magic Attack Power - Potency 3
+        ///8100200,Improved Fire Attack Power - Potency 1
+        ///8100201,Improved Fire Attack Power - Potency 2
+        ///8100202,Improved Fire Attack Power - Potency 3
+        ///8100300,Improved Lightning Attack Power - Potency 1
+        ///8100301,Improved Lightning Attack Power - Potency 2
+        ///8100302,Improved Lightning Attack Power - Potency 3
+        ///8100400,Improved Holy Attack Power - Potency 1
+        ///81004 [rest of string was truncated]&quot;;.
         /// </summary>
-        internal static string BaseGameMaps {
+        internal static string AttachedEffects {
             get {
-                return ResourceManager.GetString("BaseGameMaps", resourceCulture);
+                return ResourceManager.GetString("AttachedEffects", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 0
-        ///1
-        ///2
-        ///3
-        ///4
-        ///5
-        ///6
-        ///7
-        ///8
-        ///9
-        ///10
-        ///20
-        ///21
-        ///22
-        ///23
-        ///24
-        ///25
-        ///30
-        ///40
-        ///41
-        ///50
-        ///51
-        ///52
-        ///53
-        ///54
-        ///60
-        ///70
-        ///71
-        ///72
-        ///73
-        ///80
-        ///90
-        ///91
-        ///92
-        ///93
-        ///94
-        ///95
-        ///97
-        ///98
-        ///100
-        ///101
-        ///102
-        ///103
-        ///104
-        ///105
-        ///106
-        ///
-        ///.
+        ///   Looks up a localized string similar to 110
+        ///150
+        ///151
+        ///152
+        ///153
+        ///154
+        ///155
+        ///156
+        ///170
+        ///171
+        ///172
+        ///173
+        ///174
+        ///175
+        ///176
+        ///115
+        ///160.
         /// </summary>
-        internal static string BaseGestures {
+        internal static string BaseExpeditions {
             get {
-                return ResourceManager.GetString("BaseGestures", resourceCulture);
+                return ResourceManager.GetString("BaseExpeditions", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 0,400022E9,Abandoned Merchant&apos;s Bell Bearing,1,1
-        ///0,400022D4,Bernahl&apos;s Bell Bearing,1,1
-        ///0,400022EE,Blackguard&apos;s Bell Bearing,1,1
-        ///0,400022F1,Bone Peddler&apos;s Bell Bearing,1,1
-        ///0,400022EF,Corhyn&apos;s Bell Bearing,1,1
-        ///0,400022D3,D&apos;s Bell Bearing,1,1
-        ///0,40002303,Ghost-Glovewort Picker&apos;s Bell Bearing [1],1,1
-        ///0,40002304,Ghost-Glovewort Picker&apos;s Bell Bearing [2],1,1
-        ///0,40002305,Ghost-Glovewort Picker&apos;s Bell Bearing [3],1,1
-        ///0,40002300,Glovewort Picker&apos;s Bell Bearing [1],1,1
-        ///0,40002301,Glovewort Picker&apos;s Bell Beari [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to 6031
+        ///6037.
         /// </summary>
-        internal static string BellBearings {
+        internal static string BaseHeroes {
             get {
-                return ResourceManager.GetString("BellBearings", resourceCulture);
+                return ResourceManager.GetString("BaseHeroes", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to isDlc,Area,BossName,IsInitializeDeadSet,NpcParamIds,BlockId,FirstEncounterFlags,BossFlags,Coords,Angle,CoordsFE,Angle,ShouldSetNight,BossBlockId
-        ///FALSE,Limgrave,Beastman of Farum Azula,FALSE,39701910,520290304,31030801:FALSE,31030800:FALSE|9233:FALSE|520330:FALSE|31035014:FALSE,-94.56|89.93|63.94|1,2.5,-94.56|89.93|63.94|1,2.5,FALSE,520290304
-        ///FALSE,Limgrave,Bell Bearing Hunter,TRUE,31000033,1009395200,,1042380850:FALSE|1042387410:FALSE,-2.71|188.32|102.02|1,-0.87,-2.71|188.32|102.02|1,-0.87,TRUE,1009395200 [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to 6050
+        ///6051
+        ///6052
+        ///6057.
         /// </summary>
-        internal static string BossRevives {
+        internal static string BaseHeroSkins {
             get {
-                return ResourceManager.GetString("BossRevives", resourceCulture);
+                return ResourceManager.GetString("BaseHeroSkins", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 0,Limgrave,Beastman of Farum Azula,520290304,-94.56|89.93|63.94|1,2.5
-        ///0,Limgrave,Bell Bearing Hunter,1009395200,-2.71|188.32|102.02|1,-0.87
-        ///0,Limgrave,Black Knife Assassin,504037376,-171.94|177.79|23.30|1,1.47
-        ///0,Limgrave,Bloodhound Knight Darriwil,1009525504,-15.51|104.36|-112.79|1,0.8
-        ///0,Limgrave,Crucible Knight,1009394944,-68.52|158.16|45.94|1,-0.83
-        ///0,Limgrave,Deathbird,1009395200,90.76|199.90|95.32|1,-0.63
-        ///0,Limgrave,Demi-Human Chiefs,521076736,20.10|-26.18|-72.41|1,-0.02
-        ///0,Limgrave,Erdtree Burial  [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to 6070
+        ///6071
+        ///6072
+        ///6073.
         /// </summary>
-        internal static string BossWarps {
+        internal static string BaseShiftingEarth {
             get {
-                return ResourceManager.GetString("BossWarps", resourceCulture);
+                return ResourceManager.GetString("BaseShiftingEarth", resourceCulture);
             }
         }
         
@@ -633,60 +392,13 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 0,40002134,Crafting Kit,1,1,1,60120
-        ///0,400024B8,Ancient Dragon Apostle&apos;s Cookbook [1],1,1,1,68000
-        ///0,400024B9,Ancient Dragon Apostle&apos;s Cookbook [2],1,1,1,68010
-        ///0,400024BB,Ancient Dragon Apostle&apos;s Cookbook [3],1,1,1,68030
-        ///0,400024BA,Ancient Dragon Apostle&apos;s Cookbook [4],1,1,1,68020
-        ///1,401EA8EC,Ancient Dragon Knight&apos;s Cookbook [1],1,1,1,68740
-        ///1,401EA8F0,Ancient Dragon Knight&apos;s Cookbook [2],1,1,1,68780
-        ///1,401EA8FD,Antiquity Scholar&apos;s Cookbook [1],1,1,1,68910
-        ///1,401EA8F8,Antiquity Scholar&apos;s Cookbook [2],1,1, [rest of string was truncated]&quot;;.
-        /// </summary>
-        internal static string Cookbooks {
-            get {
-                return ResourceManager.GetString("Cookbooks", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 0,40005141,Aeonian Butterfly,999,999
-        ///0,40003c3c,Albinauric Bloodclot,999,999
-        ///0,400050c9,Altus Bloom,999,999
-        ///0,400050d3,Arteria Leaf,999,999
-        ///0,40003ab6,Beast Blood,999,999
-        ///1,401ebf18,Beast Horn,999,999
-        ///0,40003aa2,Beast Liver,999,999
-        ///1,401ed2a6,Black Pyrefly,999,999
-        ///1,401ed2bf,Blessed Bone Shard,999,999
-        ///0,4000515f,Blood-Tainted Excrement,999,999
-        ///0,400050f3,Bloodrose,999,999
-        ///0,40005169,Budding Cave Moss,999,999
-        ///0,40003aca,Budding Horn,999,999
-        ///0,40005168,Cave Moss,999,999
-        ///1,401ed2ba,Congealed Putr [rest of string was truncated]&quot;;.
-        /// </summary>
-        internal static string CraftingMaterials {
-            get {
-                return ResourceManager.GetString("CraftingMaterials", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 48 83 ec 28             sub    rsp,0x28
-        ///48 b8 00 00 00 00 00    movabs rax,0x0
-        ///00 00 00
-        ///48 8d 08                lea    rcx,[rax]
-        ///c7 04 24 fe fe fe fe    mov    DWORD PTR [rsp],0xfefefefe
-        ///48 8d 14 24             lea    rdx,[rsp]
-        ///41 b8 fe fe fe fe       mov    r8d,0xfefefefe
-        ///49 b9 00 00 00 00 00    movabs r9,0x0
-        ///00 00 00
-        ///48 b8 00 00 00 00 00    movabs rax,0x0
-        ///00 00 00
-        ///ff d0                   call   rax
-        ///48 83 c4 28             add    rsp,0x28
-        ///c3                      ret.
+        ///   Looks up a localized string similar to 48 83 ec 68                                              sub rsp,0x68
+        ///48 b9 11 11 11 11 11 11 11 11                            mov rcx,0x1111111111111111
+        ///c7 44 24 50 fe fe fe fe                                  mov dword [rsp+0x50],0xfefefefe
+        ///48 8d 54 24 50                                           lea rdx,[rsp+0x50]
+        ///41 b8 fd fd fd fd                                        mov r8d,0xfdfdfdfd
+        ///49 b9 22 22 22 22 22 22 22 22                            mov r9,0x2222222222222222
+        ///48 c7 44 24 20 00 00 00 00   [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string CreateNpcTalk {
             get {
@@ -755,54 +467,37 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 111
-        ///112
-        ///114
-        ///115
-        ///.
+        ///   Looks up a localized string similar to 135
+        ///161
+        ///181
+        ///136
+        ///162.
         /// </summary>
-        internal static string DlcGestures {
+        internal static string DlcExpeditions {
             get {
-                return ResourceManager.GetString("DlcGestures", resourceCulture);
+                return ResourceManager.GetString("DlcExpeditions", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 62080
-        ///62081
-        ///62082
-        ///62083
-        ///62084
-        ///82002.
+        ///   Looks up a localized string similar to 6038
+        ///6039.
         /// </summary>
-        internal static string DLCMaps {
+        internal static string DlcHeroes {
             get {
-                return ResourceManager.GetString("DLCMaps", resourceCulture);
+                return ResourceManager.GetString("DlcHeroes", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 1,Nebula Hand Slam
-        ///3,Spin Swing
-        ///4,Straight Nebula
-        ///5,Single Poke
-        ///6,5 Hit Combo
-        ///7,Wave of Gold
-        ///8,Fire Breath
-        ///10,Grab
-        ///11,Swim Left Attack
-        ///12,Swim Right Attack
-        ///14,Standing Needles
-        ///15,Stake Attack
-        ///19,Fly Attack
-        ///20,Nebula Swipe
-        ///21,Nebula AoE
-        ///30,Swim Needles
-        ///31,Flying Needles.
+        ///   Looks up a localized string similar to 6053
+        ///6054
+        ///6058
+        ///6059.
         /// </summary>
-        internal static string EbActs {
+        internal static string DlcHeroSkins {
             get {
-                return ResourceManager.GetString("EbActs", resourceCulture);
+                return ResourceManager.GetString("DlcHeroSkins", resourceCulture);
             }
         }
         
@@ -937,17 +632,14 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 48 89 e5                mov    rbp,rsp
-        ///48 81 ec 98 05 00 00    sub    rsp,0x598
-        ///48 8d 8d e0 fb ff ff    lea    rcx,[rbp-0x420]
-        ///ba 00 00 00 00          mov    edx,0x0
-        ///e8 00 00 00 00          call   1b &lt;_main+0x1b&gt;
-        ///48 8d 8d c8 fb ff ff    lea    rcx,[rbp-0x438]
-        ///48 8d 95 c8 fa ff ff    lea    rdx,[rbp-0x538]
-        ///48 89 51 10             mov    QWORD PTR [rcx+0x10],rdx
-        ///4c 8d 85 a8 fa ff ff    lea    r8,[rbp-0x558]
-        ///4c 89 82 98 00 00 00    mov    QWORD PTR [rdx+0x98],r8
-        ///49 89 50 18             mov    QWORD P [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to 55                                                       push rbp
+        ///53                                                       push rbx
+        ///56                                                       push rsi
+        ///57                                                       push rdi
+        ///48 89 e5                                                 mov rbp,rsp
+        ///48 81 ec d8 05 00 00                                     sub rsp,0x5d8
+        ///fc                                                       cld
+        ///31 c0                                    [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ExecuteTalkCommand {
             get {
@@ -1003,6 +695,69 @@ namespace NightfarerTool.Properties {
         internal static string ForceLoadScreenReminderEarlyPatches {
             get {
                 return ResourceManager.GetString("ForceLoadScreenReminderEarlyPatches", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 0
+        ///1
+        ///2
+        ///3
+        ///4
+        ///5
+        ///6
+        ///7
+        ///8
+        ///9
+        ///10
+        ///20
+        ///21
+        ///22
+        ///23
+        ///24
+        ///25
+        ///30
+        ///40
+        ///41
+        ///50
+        ///51
+        ///52
+        ///53
+        ///54
+        ///60
+        ///70
+        ///71
+        ///72
+        ///73
+        ///80
+        ///90
+        ///91
+        ///92
+        ///93
+        ///94
+        ///95
+        ///97
+        ///98
+        ///100
+        ///101
+        ///102
+        ///103
+        ///104
+        ///105
+        ///106
+        ///130
+        ///131
+        ///132
+        ///133
+        ///134
+        ///135
+        ///136
+        ///137
+        ///.
+        /// </summary>
+        internal static string Gestures {
+            get {
+                return ResourceManager.GetString("Gestures", resourceCulture);
             }
         }
         
@@ -1083,6 +838,33 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to ID,Name,StackSize,MaxStorage,BagcraftStackSize,BagcraftMaxSotrage
+        ///300,Fire Pot,2,2,4,4
+        ///320,Lightning Pot,2,2,4,4
+        ///330,Fetid Pot,2,2,4,4
+        ///340,Swarm Pot,2,1,4,4
+        ///350,Holy Water Pot,2,1,4,4
+        ///360,Freezing Pot,2,1,4,4
+        ///370,Poison Pot,2,1,4,4
+        ///390,Alluring Pot,2,1,4,4
+        ///391,Beastlure Pot,2,1,4,4
+        ///600,Volcano Pot,2,1,4,4
+        ///640,Sleep Pot,2,1,4,4
+        ///650,Rancor Pot,2,1,4,4
+        ///660,Magic Pot,2,1,4,4
+        ///670,Rot Pot,2,1,4,4
+        ///700,Wending Grace,1,1,1,1
+        ///820,Boiled Crab,2,1,4,4
+        ///830,Boiled Prawn,2,1,4,4
+        ///900,Neutralizing Boluses, [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Goods {
+            get {
+                return ResourceManager.GetString("Goods", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 0,Roundtable Hold,Table of Lost Grace,11101950,71190
         ///0,Limgrave,The First Step,1042361951,76101
         ///0,Limgrave,Church of Elleh,1042361950,76100
@@ -1098,26 +880,6 @@ namespace NightfarerTool.Properties {
         internal static string Graces {
             get {
                 return ResourceManager.GetString("Graces", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 48 a1 00 00 00 00 00    movabs rax,ds:0x0
-        ///00 00 00
-        ///48 8b 48 18             mov    rcx,QWORD PTR [rax+0x18]
-        ///48 8b 50 08             mov    rdx,QWORD PTR [rax+0x8]
-        ///49 b8 00 00 00 00 00    movabs r8,0x0
-        ///00 00 00
-        ///48 83 ec 20             sub    rsp,0x20
-        ///48 b8 00 00 00 00 00    movabs rax,0x0
-        ///00 00 00
-        ///ff d0                   call   rax
-        ///48 83 c4 20             add    rsp,0x20
-        ///c3                      ret.
-        /// </summary>
-        internal static string GraceWarp {
-            get {
-                return ResourceManager.GetString("GraceWarp", resourceCulture);
             }
         }
         
@@ -1162,15 +924,15 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 48 83 ec 28             sub    rsp,0x28
-        ///48 8d 1d 00 00 00 00    lea    rbx,[rip+0x0]        # b &lt;_main+0xb&gt;
-        ///80 3d 00 00 00 00 00    cmp    BYTE PTR [rip+0x0],0x0        # 12 &lt;_main+0x12&gt;
-        ///74 1d                   je     31 &lt;skip_quantity_adjust&gt;
-        ///48 8d 4b 44             lea    rcx,[rbx+0x44]
-        ///e8 00 00 00 00          call   1d &lt;_main+0x1d&gt;
-        ///8b 3d 00 00 00 00       mov    edi,DWORD PTR [rip+0x0]        # 23 &lt;_main+0x23&gt;
-        ///8b 53 48                mov    edx,DWORD PTR [rbx+0x48]
-        ///01 c2                   add     [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to 9c                                             pushf
+        ///83 3d 54 08 00 00 01                           cmp    DWORD PTR [rip+0x854],0x1
+        ///0f 85 ac 07 00 00                              jne    0x7ba
+        ///50                                             push   rax
+        ///53                                             push   rbx
+        ///51                                             push   rcx
+        ///52                                             push   rdx
+        ///41 50                                          push   r8
+        ///41 51                  [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ItemSpawn {
             get {
@@ -1179,18 +941,24 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 0,40001FAD,Academy Glintstone Key (Player),1,1,0,-1
-        ///0,40001FEE,Academy Glintstone Key (Thops),1,1,0,-1
-        ///0,400022A2,Academy Scroll,1,1,0,-1
-        ///0,40001FE6,Amber Draught,1,1,0,-1
-        ///0,40001FCE,Amber Starlight,1,1,0,-1
-        ///0,40000BB8,Ancestral Infant&apos;s Head,1,600,1,12027090
-        ///0,400022A1,Ancient Dragon Prayerbook,1,1,0,-1
-        ///1,401EA3DC,Ancient Ruins Cross Message,1,1,1,2047477000
-        ///0,4000229B,Assassin&apos;s Prayerbook,1,1,0,-1
-        ///0,40002313,Beast Eye,1,1,1,400239
-        ///0,40001FEC,Black Knifeprint,1,1,0,-1
-        ///1,401EA3D3,Black Syrup,1,1 [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to isDlc,ID,Name,StackSize,MaxStorage
+        ///0,45000,Slate Whetstone,1,1
+        ///0,45001,Silver Tear,1,1
+        ///0,45002,Golden Dew,1,1
+        ///0,45003,Weathervane&apos;s Words,1,1
+        ///0,45004,Blessed Flowers,1,1
+        ///0,45006,Golden Sprout,1,1
+        ///0,45007,Night Shard,1,1
+        ///0,45008,Vestige of Night,1,1
+        ///0,45010,Traitor&apos;s Letter,1,1
+        ///0,45011,Edge of Order,1,1
+        ///0,45013,Stone Stake,1,1
+        ///0,45014,Third Volume,1,1
+        ///0,45015,Witch&apos;s Brooch,1,1
+        ///0,45016,Blade of Night Fragment,1,1
+        ///0,45018,Mended Earring,1,1
+        ///0,45019,Faded Iron Coins,1,1
+        ///0,45020,Eerie Charm,1,1 [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string KeyItems {
             get {
@@ -1216,15 +984,6 @@ namespace NightfarerTool.Properties {
         internal static string KillAll {
             get {
                 return ResourceManager.GetString("KillAll", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to .
-        /// </summary>
-        internal static string LevelOverrideHook {
-            get {
-                return ResourceManager.GetString("LevelOverrideHook", resourceCulture);
             }
         }
         
@@ -1305,6 +1064,36 @@ namespace NightfarerTool.Properties {
         internal static string LuaDoString {
             get {
                 return ResourceManager.GetString("LuaDoString", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Id,Name,MagicType
+        ///4000,Glintstone Pebble,0
+        ///4001,Great Glintstone Shard,0
+        ///4010,Swift Glintstone Shard,0
+        ///4020,Glintstone Cometshard,0
+        ///4021,Comet,0
+        ///4030,Shard Spiral,0
+        ///4040,Glintstone Stars,0
+        ///4050,Star Shower,0
+        ///4060,Crystal Barrage,0
+        ///4070,Glintstone Arc,0
+        ///4080,Cannon of Haima,0
+        ///4090,Crystal Burst,0
+        ///4100,Shatter Earth,0
+        ///4110,Rock Blaster,0
+        ///4120,Gavel of Haima,0
+        ///4130,Terra Magica,0
+        ///4200,Comet Azur,0
+        ///4210,Founding Rain of Stars,0
+        ///4220,Stars of Ruin,0
+        ///4300,Glintblade Phalanx,0
+        ///4301,Carian Phal [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Magic {
+            get {
+                return ResourceManager.GetString("Magic", resourceCulture);
             }
         }
         
@@ -1444,20 +1233,65 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 4c 8b 74 24 70          mov    r14,QWORD PTR [rsp+0x70]
-        ///50                      push   rax
-        ///51                      push   rcx
-        ///52                      push   rdx
-        ///48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # f &lt;_main+0xf&gt;
-        ///48 8b 15 00 00 00 00    mov    rdx,QWORD PTR [rip+0x0]        # 16 &lt;_main+0x16&gt;
-        ///48 8b 08                mov    rcx,QWORD PTR [rax]
-        ///48 89 4a 20             mov    QWORD PTR [rdx+0x20],rcx
-        ///48 8b 48 08             mov    rcx,QWORD PTR [rax+0x8]
-        ///48 89 4a 28            [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to NpcParamId,Name
+        ///137030000,Helen (Revenant)
+        ///149610000,Sebastian (Revenant)
+        ///143400000,Fredrick (Revenant).
         /// </summary>
-        internal static string NoTimePassOnDeath {
+        internal static string NpcParamNames {
             get {
-                return ResourceManager.GetString("NoTimePassOnDeath", resourceCulture);
+                return ResourceManager.GetString("NpcParamNames", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to isDlc,ID,Name,StackSize,MaxStorage
+        ///0,40010,Wylder - Dawn,1,1
+        ///0,40020,Wylder - Darkness,1,1
+        ///0,40030,Wylder - Remembrance,1,1
+        ///0,40050,Wylder - Abysswalker,1,1
+        ///0,40060,Wylder - Lion Knight,1,1
+        ///0,40110,Guardian - Dawn,1,1
+        ///0,40120,Guardian - Darkness,1,1
+        ///0,40130,Guardian - Remembrance,1,1
+        ///0,40150,Guardian - Sunlight Knight,1,1
+        ///0,40160,Guardian - Wayfarer,1,1
+        ///0,40210,Ironeye - Dawn,1,1
+        ///0,40220,Ironeye - Darkness,1,1
+        ///0,40230,Ironeye - Remembrance,1,1
+        ///0,40250,Ironeye - Ringfinger,1,1
+        ///0,40260,Ironeye  [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Outfits {
+            get {
+                return ResourceManager.GetString("Outfits", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;disableParam_NT&quot;,
+        ///    &quot;Description&quot;: &quot;Parameters marked with  are excluded in the NT version package.&quot;,
+        ///    &quot;DataType&quot;: &quot;u8&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: 1,
+        ///    &quot;DisplayName&quot;: &quot;Disable Param - Network Test&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;disableParamReserve1&quot;,
+        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;DataType&quot;: &quot;dummy8&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: 7,
+        ///    &quot;DisplayName&quot;: &quot;disableParamReserve1&quot;,
+        ///    &quot;Minimum&quot;: n [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Param_AntiqueStandParam {
+            get {
+                return ResourceManager.GetString("Param_AntiqueStandParam", resourceCulture);
             }
         }
         
@@ -1470,7 +1304,6 @@ namespace NightfarerTool.Properties {
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: null,
         ///    &quot;DisplayName&quot;: &quot;Hit 0: Radius&quot;,
-        ///    &quot;EnumType&quot;: null,
         ///    &quot;Minimum&quot;: 0,
         ///    &quot;Maximum&quot;: 100
         ///  },
@@ -1481,13 +1314,157 @@ namespace NightfarerTool.Properties {
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: null,
         ///    &quot;DisplayName&quot;: &quot;Hit 1: Radius&quot;,
-        ///    &quot;EnumType&quot;: null,
         ///    &quot;Minimum&quot;: 0,
-        ///    &quot; [rest of string was truncated]&quot;;.
+        ///    &quot;Maximum&quot;: 100
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;:  [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string Param_AtkParam {
             get {
                 return ResourceManager.GetString("Param_AtkParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;textId&quot;,
+        ///    &quot;Description&quot;: &quot;The text ID to use for the name of the category.&quot;,
+        ///    &quot;DataType&quot;: &quot;s32&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;Category Name ID&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;category&quot;,
+        ///    &quot;Description&quot;: &quot;The ID of this category.&quot;,
+        ///    &quot;DataType&quot;: &quot;s32&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;Category ID&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null
+        ///   [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Param_AttachEffectFilterCategoryParam {
+            get {
+                return ResourceManager.GetString("Param_AttachEffectFilterCategoryParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;disableParam_NT&quot;,
+        ///    &quot;Description&quot;: &quot;Parameters marked with  are excluded in the NT version package.&quot;,
+        ///    &quot;DataType&quot;: &quot;u8&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: 1,
+        ///    &quot;DisplayName&quot;: &quot;Disable Param - Network Test&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;disableParamReserve1&quot;,
+        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;DataType&quot;: &quot;dummy8&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: 7,
+        ///    &quot;DisplayName&quot;: &quot;disableParamReserve1&quot;,
+        ///    &quot;Minimum&quot;: n [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Param_AttachEffectFilterParam {
+            get {
+                return ResourceManager.GetString("Param_AttachEffectFilterParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;textId&quot;,
+        ///    &quot;Description&quot;: &quot;The text ID to use for the name of the sub-filter.&quot;,
+        ///    &quot;DataType&quot;: &quot;s32&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;Filter Name ID&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;filterCategory&quot;,
+        ///    &quot;Description&quot;: &quot;The overall category this sub-filter belongs to.&quot;,
+        ///    &quot;DataType&quot;: &quot;s32&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;Filter Category&quot;,
+        ///    &quot;Minimu [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Param_AttachEffectFilterSubCategoryParam {
+            get {
+                return ResourceManager.GetString("Param_AttachEffectFilterSubCategoryParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;onHitSpEffect&quot;,
+        ///    &quot;Description&quot;: &quot;The on-hit SpEffect to apply to enemies when this attach effect is present.&quot;,
+        ///    &quot;DataType&quot;: &quot;s32&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;On-Hit SpEffect ID&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;unknown_1&quot;,
+        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;DataType&quot;: &quot;s32&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;unknown_1&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Param_AttachEffectParam {
+            get {
+                return ResourceManager.GetString("Param_AttachEffectParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;isStrengthCorrect_byPhysics&quot;,
+        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;DataType&quot;: &quot;u8&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: 1,
+        ///    &quot;DisplayName&quot;: &quot;Physical Correction: STR&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: 1
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;isDexterityCorrect_byPhysics&quot;,
+        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;DataType&quot;: &quot;u8&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: 1,
+        ///    &quot;DisplayName&quot;: &quot;Physical Correction: DEX&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: 1
+        ///  },
+        ///  {
+        ///    &quot;InternalNa [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Param_AttackElementCorrectParam {
+            get {
+                return ResourceManager.GetString("Param_AttackElementCorrectParam", resourceCulture);
             }
         }
         
@@ -1500,13 +1477,12 @@ namespace NightfarerTool.Properties {
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: null,
         ///    &quot;DisplayName&quot;: &quot;Behavior Variation ID&quot;,
-        ///    &quot;EnumType&quot;: null,
         ///    &quot;Minimum&quot;: 0,
         ///    &quot;Maximum&quot;: 999999999
         ///  },
         ///  {
         ///    &quot;InternalName&quot;: &quot;behaviorJudgeId&quot;,
-        ///    &quot;Description&quot;: &quot;Used when calculating the ID for attack parameters. This ID matches the action judgment I [rest of string was truncated]&quot;;.
+        ///    &quot;Description&quot;: &quot;Used when calculating the ID for attack parameters. This ID matches the action judgment ID entered in TimeActEdi [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string Param_BehaviorParam {
             get {
@@ -1517,19 +1493,23 @@ namespace NightfarerTool.Properties {
         /// <summary>
         ///   Looks up a localized string similar to [
         ///  {
-        ///    &quot;InternalName&quot;: &quot;atkId_Bullet&quot;,
-        ///    &quot;Description&quot;: &quot;Register each attack parameter ID.  Attack type / Attack material / Physical attack power / Magic attack power / Stamina attack power / Knockback distance.&quot;,
-        ///    &quot;DataType&quot;: &quot;s32&quot;,
+        ///    &quot;InternalName&quot;: &quot;disableParam_NT&quot;,
+        ///    &quot;Description&quot;: &quot;Parameters marked with  are excluded in the NT version package.&quot;,
+        ///    &quot;DataType&quot;: &quot;u8&quot;,
         ///    &quot;ArrayLength&quot;: null,
-        ///    &quot;BitWidth&quot;: null,
-        ///    &quot;DisplayName&quot;: &quot;AtkParam ID&quot;,
-        ///    &quot;EnumType&quot;: null,
-        ///    &quot;Minimum&quot;: -1,
-        ///    &quot;Maximum&quot;: 999999999
+        ///    &quot;BitWidth&quot;: 1,
+        ///    &quot;DisplayName&quot;: &quot;Disable Param - Network Test&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: 1
         ///  },
         ///  {
-        ///    &quot;InternalName&quot;: &quot;sfxId_Bullet&quot;,
-        ///    &quot;Description&quot;: &quot;Enter the SFX ID for [Bullet]. -1 does not  [rest of string was truncated]&quot;;.
+        ///    &quot;InternalName&quot;: &quot;disableParamReserve1&quot;,
+        ///    &quot;Description&quot;: &quot;パッケージ出力用リザーブ1&quot;,
+        ///    &quot;DataType&quot;: &quot;dummy8&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: 7,
+        ///    &quot;DisplayName&quot;: &quot;パッケージ出力用リザーブ1&quot;,
+        ///    &quot;Minimum&quot; [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string Param_BuddyParam {
             get {
@@ -1546,17 +1526,44 @@ namespace NightfarerTool.Properties {
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: null,
         ///    &quot;DisplayName&quot;: &quot;AtkParam ID&quot;,
-        ///    &quot;DefaultValue&quot;: 0,
         ///    &quot;Minimum&quot;: -1,
         ///    &quot;Maximum&quot;: 999999999
         ///  },
         ///  {
         ///    &quot;InternalName&quot;: &quot;sfxId_Bullet&quot;,
-        ///    &quot;Description&quot;: &quot;Enter the SFX ID for [Bullet]. -1 does not [rest of string was truncated]&quot;;.
+        ///    &quot;Description&quot;: &quot;Enter the SFX ID for [Bullet]. -1 does not occur.&quot;,
+        ///    &quot;DataType [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string Param_Bullet {
             get {
                 return ResourceManager.GetString("Param_Bullet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;limitNum_byGroup&quot;,
+        ///    &quot;Description&quot;: &quot;Maximum number of creations in the same group&quot;,
+        ///    &quot;DataType&quot;: &quot;u8&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;Max Amount - By Group&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;isLimitEachOwner&quot;,
+        ///    &quot;Description&quot;: &quot;Is it restricted for each owner?&quot;,
+        ///    &quot;DataType&quot;: &quot;u8&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: 1,
+        ///    &quot;DisplayName&quot;: &quot;Is Limited for each Owner&quot;,
+        ///    &quot;Min [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Param_BulletCreateLimitParam {
+            get {
+                return ResourceManager.GetString("Param_BulletCreateLimitParam", resourceCulture);
             }
         }
         
@@ -1569,7 +1576,6 @@ namespace NightfarerTool.Properties {
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: null,
         ///    &quot;DisplayName&quot;: &quot;Threshold Point [0]&quot;,
-        ///    &quot;EnumType&quot;: null,
         ///    &quot;Minimum&quot;: 0,
         ///    &quot;Maximum&quot;: 999
         ///  },
@@ -1579,7 +1585,7 @@ namespace NightfarerTool.Properties {
         ///    &quot;DataType&quot;: &quot;f32&quot;,
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: null,
-        ///    &quot;Displa [rest of string was truncated]&quot;;.
+        ///    &quot;DisplayName&quot;: &quot;Threshold Poin [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string Param_CalcCorrectGraph {
             get {
@@ -1590,23 +1596,130 @@ namespace NightfarerTool.Properties {
         /// <summary>
         ///   Looks up a localized string similar to [
         ///  {
-        ///    &quot;InternalName&quot;: &quot;baseRec_mp&quot;,
-        ///    &quot;Description&quot;: &quot;Time until MP recovers 1 point (first decimal place)&quot;,
-        ///    &quot;DataType&quot;: &quot;f32&quot;,
+        ///    &quot;InternalName&quot;: &quot;spEffect00&quot;,
+        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;DataType&quot;: &quot;s32&quot;,
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: null,
-        ///    &quot;DisplayName&quot;: &quot;Base FP Recovery Time&quot;,
-        ///    &quot;EnumType&quot;: null,
-        ///    &quot;Minimum&quot;: 0,
-        ///    &quot;Maximum&quot;: 999
+        ///    &quot;DisplayName&quot;: &quot;SpEffect: 0&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null
         ///  },
         ///  {
-        ///    &quot;InternalName&quot;: &quot;baseRec_sp&quot;,
-        ///    &quot;Description&quot;: &quot;Time to recover 1 point of stamina (first decimal place)&quot;,
-        ///    &quot;DataType&quot;: &quot;f32&quot;,
+        ///    &quot;InternalName&quot;: &quot;spEffect01&quot;,
+        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;DataType&quot;: &quot;s32&quot;,
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: null,
-        ///    &quot;DisplayNa [rest of string was truncated]&quot;;.
+        ///    &quot;DisplayName&quot;: &quot;SpEffect: 0&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;spEffect02&quot;,
+        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Param_ChaosMatchingCorrectParam {
+            get {
+                return ResourceManager.GetString("Param_ChaosMatchingCorrectParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;depth1Count&quot;,
+        ///    &quot;Description&quot;: &quot;Number of mutations in this category for depth 1.&quot;,
+        ///    &quot;DataType&quot;: &quot;u16&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;Depth 1 Count&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;depth2Count&quot;,
+        ///    &quot;Description&quot;: &quot;Number of mutations in this category for depth 2.&quot;,
+        ///    &quot;DataType&quot;: &quot;u16&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;Depth 2 Count&quot;,
+        ///    &quot;Minimum [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Param_ChaosMatchingMutationCategoryParam {
+            get {
+                return ResourceManager.GetString("Param_ChaosMatchingMutationCategoryParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;cursedUncommonRate&quot;,
+        ///    &quot;Description&quot;: &quot;Probability that uncommon weapons will have 3 passives.&quot;,
+        ///    &quot;DataType&quot;: &quot;u8&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;Cursed Uncommon Rate&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;cursedRareRate&quot;,
+        ///    &quot;Description&quot;: &quot;Probability that rare weapons will have 3 passives.&quot;,
+        ///    &quot;DataType&quot;: &quot;u8&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;Cursed [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Param_ChaosMatchingRankControlParam {
+            get {
+                return ResourceManager.GetString("Param_ChaosMatchingRankControlParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;unk_00&quot;,
+        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;DataType&quot;: &quot;s32&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;unk_00&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null
+        ///  }
+        ///].
+        /// </summary>
+        internal static string Param_ChaosMatchingReplaceTreasureCommon {
+            get {
+                return ResourceManager.GetString("Param_ChaosMatchingReplaceTreasureCommon", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;soul&quot;,
+        ///    &quot;Description&quot;: &quot;The amount of soul you have at the beginning&quot;,
+        ///    &quot;DataType&quot;: &quot;s32&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;Runes&quot;,
+        ///    &quot;Minimum&quot;: 0,
+        ///    &quot;Maximum&quot;: 10000000
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;equip_Wep_Right_1&quot;,
+        ///    &quot;Description&quot;: &quot;The weapon to equip for this slot.&quot;,
+        ///    &quot;DataType&quot;: &quot;s32&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;Right-hand Weapon: Primary&quot;,
+        ///    &quot;Minimum&quot;: -1,
+        ///    &quot;Ma [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string Param_CharaInitParam {
             get {
@@ -1623,9 +1736,8 @@ namespace NightfarerTool.Properties {
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: 1,
         ///    &quot;DisplayName&quot;: &quot;Disable Param - Network Test&quot;,
-        ///    &quot;EnumType&quot;: null,
         ///    &quot;Minimum&quot;: null,
-        ///    &quot;Maximum&quot;: 1
+        ///    &quot;Maximum&quot;: null
         ///  },
         ///  {
         ///    &quot;InternalName&quot;: &quot;disableParamReserve1&quot;,
@@ -1633,8 +1745,8 @@ namespace NightfarerTool.Properties {
         ///    &quot;DataType&quot;: &quot;dummy8&quot;,
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: 7,
-        ///    &quot;DisplayName&quot;: &quot;&quot;,
-        ///    &quot;EnumType&quot;:  [rest of string was truncated]&quot;;.
+        ///    &quot;DisplayName&quot;: &quot;disableParamReserve1&quot;,
+        ///    &quot;Minimum&quot;: n [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string Param_EquipParamAccessory {
             get {
@@ -1651,9 +1763,8 @@ namespace NightfarerTool.Properties {
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: 1,
         ///    &quot;DisplayName&quot;: &quot;Disable Param - Network Test&quot;,
-        ///    &quot;EnumType&quot;: null,
         ///    &quot;Minimum&quot;: null,
-        ///    &quot;Maximum&quot;: 1
+        ///    &quot;Maximum&quot;: null
         ///  },
         ///  {
         ///    &quot;InternalName&quot;: &quot;disableParamReserve1&quot;,
@@ -1661,12 +1772,12 @@ namespace NightfarerTool.Properties {
         ///    &quot;DataType&quot;: &quot;dummy8&quot;,
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: 7,
-        ///    &quot;DisplayName&quot;: &quot;&quot;,
-        ///    &quot;EnumType&quot;:  [rest of string was truncated]&quot;;.
+        ///    &quot;DisplayName&quot;: &quot;disableParamReserve1&quot;,
+        ///    &quot;Minimum&quot;: n [rest of string was truncated]&quot;;.
         /// </summary>
-        internal static string Param_EquipParamGem {
+        internal static string Param_EquipParamAntique {
             get {
-                return ResourceManager.GetString("Param_EquipParamGem", resourceCulture);
+                return ResourceManager.GetString("Param_EquipParamAntique", resourceCulture);
             }
         }
         
@@ -1679,9 +1790,8 @@ namespace NightfarerTool.Properties {
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: 1,
         ///    &quot;DisplayName&quot;: &quot;Disable Param - Network Test&quot;,
-        ///    &quot;EnumType&quot;: null,
         ///    &quot;Minimum&quot;: null,
-        ///    &quot;Maximum&quot;: 1
+        ///    &quot;Maximum&quot;: null
         ///  },
         ///  {
         ///    &quot;InternalName&quot;: &quot;disableParamReserve1&quot;,
@@ -1689,8 +1799,35 @@ namespace NightfarerTool.Properties {
         ///    &quot;DataType&quot;: &quot;dummy8&quot;,
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: 7,
-        ///    &quot;DisplayName&quot;: &quot;&quot;,
-        ///    &quot;EnumType&quot;:  [rest of string was truncated]&quot;;.
+        ///    &quot;DisplayName&quot;: &quot;disableParamReserve1&quot;,
+        ///    &quot;Minimum&quot;: n [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Param_EquipParamCustomWeapon {
+            get {
+                return ResourceManager.GetString("Param_EquipParamCustomWeapon", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;disableParam_NT&quot;,
+        ///    &quot;Description&quot;: &quot;Parameters marked with  are excluded in the NT version package.&quot;,
+        ///    &quot;DataType&quot;: &quot;u8&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: 1,
+        ///    &quot;DisplayName&quot;: &quot;Disable Param - Network Test&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: 1
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;disableParamReserve1&quot;,
+        ///    &quot;Description&quot;: &quot;パッケージ出力用リザーブ1&quot;,
+        ///    &quot;DataType&quot;: &quot;dummy8&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: 7,
+        ///    &quot;DisplayName&quot;: &quot;パッケージ出力用リザーブ1&quot;,
+        ///    &quot;Minimum&quot; [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string Param_EquipParamGoods {
             get {
@@ -1707,18 +1844,17 @@ namespace NightfarerTool.Properties {
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: 1,
         ///    &quot;DisplayName&quot;: &quot;Disable Param - Network Test&quot;,
-        ///    &quot;EnumType&quot;: null,
         ///    &quot;Minimum&quot;: null,
         ///    &quot;Maximum&quot;: 1
         ///  },
         ///  {
         ///    &quot;InternalName&quot;: &quot;disableParamReserve1&quot;,
-        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;Description&quot;: &quot;パッケージ出力用リザーブ1&quot;,
         ///    &quot;DataType&quot;: &quot;dummy8&quot;,
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: 7,
-        ///    &quot;DisplayName&quot;: &quot;&quot;,
-        ///    &quot;EnumType&quot;:  [rest of string was truncated]&quot;;.
+        ///    &quot;DisplayName&quot;: &quot;パッケージ出力用リザーブ1&quot;,
+        ///    &quot;Minimum&quot; [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string Param_EquipParamProtector {
             get {
@@ -1735,22 +1871,54 @@ namespace NightfarerTool.Properties {
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: 1,
         ///    &quot;DisplayName&quot;: &quot;Disable Param - Network Test&quot;,
-        ///    &quot;EnumType&quot;: null,
         ///    &quot;Minimum&quot;: null,
         ///    &quot;Maximum&quot;: 1
         ///  },
         ///  {
         ///    &quot;InternalName&quot;: &quot;disableParamReserve1&quot;,
-        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;Description&quot;: &quot;パッケージ出力用リザーブ1&quot;,
         ///    &quot;DataType&quot;: &quot;dummy8&quot;,
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: 7,
-        ///    &quot;DisplayName&quot;: &quot;&quot;,
-        ///    &quot;EnumType&quot;:  [rest of string was truncated]&quot;;.
+        ///    &quot;DisplayName&quot;: &quot;パッケージ出力用リザーブ1&quot;,
+        ///    &quot;Minimum&quot; [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string Param_EquipParamWeapon {
             get {
                 return ResourceManager.GetString("Param_EquipParamWeapon", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;unknown_0&quot;,
+        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;DataType&quot;: &quot;s32&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;unknown_0&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;unknown_1&quot;,
+        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;DataType&quot;: &quot;f32&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;unknown_1&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;unknown_2&quot;,
+        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;DataT [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Param_HeroMenuCameraParam {
+            get {
+                return ResourceManager.GetString("Param_HeroMenuCameraParam", resourceCulture);
             }
         }
         
@@ -1763,9 +1931,8 @@ namespace NightfarerTool.Properties {
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: 1,
         ///    &quot;DisplayName&quot;: &quot;Disable Param - Network Test&quot;,
-        ///    &quot;DefaultValue&quot;: 0,
         ///    &quot;Minimum&quot;: null,
-        ///    &quot;Maximum&quot;: 1
+        ///    &quot;Maximum&quot;: null
         ///  },
         ///  {
         ///    &quot;InternalName&quot;: &quot;disableParamReserve1&quot;,
@@ -1773,12 +1940,93 @@ namespace NightfarerTool.Properties {
         ///    &quot;DataType&quot;: &quot;dummy8&quot;,
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: 7,
-        ///    &quot;DisplayName&quot;: &quot;&quot;,
-        ///    &quot;DefaultVal [rest of string was truncated]&quot;;.
+        ///    &quot;DisplayName&quot;: &quot;disableParamReserve1&quot;,
+        ///    &quot;Minimum&quot;: n [rest of string was truncated]&quot;;.
         /// </summary>
-        internal static string Param_GameAreaParam {
+        internal static string Param_HeroMenuParam {
             get {
-                return ResourceManager.GetString("Param_GameAreaParam", resourceCulture);
+                return ResourceManager.GetString("Param_HeroMenuParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;disableParam_NT&quot;,
+        ///    &quot;Description&quot;: &quot;Parameters marked with  are excluded in the NT version package.&quot;,
+        ///    &quot;DataType&quot;: &quot;u8&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: 1,
+        ///    &quot;DisplayName&quot;: &quot;Disable Param - Network Test&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;disableParamReserve1&quot;,
+        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;DataType&quot;: &quot;dummy8&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: 7,
+        ///    &quot;DisplayName&quot;: &quot;disableParamReserve1&quot;,
+        ///    &quot;Minimum&quot;: n [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Param_HeroOperationExplanationParam {
+            get {
+                return ResourceManager.GetString("Param_HeroOperationExplanationParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;disableParam_NT&quot;,
+        ///    &quot;Description&quot;: &quot;Parameters marked with  are excluded in the NT version package.&quot;,
+        ///    &quot;DataType&quot;: &quot;u8&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: 1,
+        ///    &quot;DisplayName&quot;: &quot;Disable Param - Network Test&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;disableParamReserve1&quot;,
+        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;DataType&quot;: &quot;dummy8&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: 7,
+        ///    &quot;DisplayName&quot;: &quot;disableParamReserve1&quot;,
+        ///    &quot;Minimum&quot;: n [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Param_HeroParam {
+            get {
+                return ResourceManager.GetString("Param_HeroParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;disableParam_NT&quot;,
+        ///    &quot;Description&quot;: &quot;Parameters marked with  are excluded in the NT version package.&quot;,
+        ///    &quot;DataType&quot;: &quot;u8&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: 1,
+        ///    &quot;DisplayName&quot;: &quot;Disable Param - Network Test&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;disableParamReserve1&quot;,
+        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;DataType&quot;: &quot;dummy8&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: 7,
+        ///    &quot;DisplayName&quot;: &quot;disableParamReserve1&quot;,
+        ///    &quot;Minimum&quot;: n [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Param_HeroStatusParam {
+            get {
+                return ResourceManager.GetString("Param_HeroStatusParam", resourceCulture);
             }
         }
         
@@ -1791,7 +2039,6 @@ namespace NightfarerTool.Properties {
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: null,
         ///    &quot;DisplayName&quot;: &quot;1 - Item ID&quot;,
-        ///    &quot;EnumType&quot;: null,
         ///    &quot;Minimum&quot;: -1,
         ///    &quot;Maximum&quot;: 999999999
         ///  },
@@ -1802,8 +2049,10 @@ namespace NightfarerTool.Properties {
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: null,
         ///    &quot;DisplayName&quot;: &quot;2 - Item ID&quot;,
-        ///    &quot;EnumType&quot;: null,
-        ///    &quot;Mini [rest of string was truncated]&quot;;.
+        ///    &quot;Minimum&quot;: -1,
+        ///    &quot;Maximum&quot;: 999999999
+        ///  },
+        ///  { [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string Param_ItemLotParam {
             get {
@@ -1820,22 +2069,174 @@ namespace NightfarerTool.Properties {
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: 1,
         ///    &quot;DisplayName&quot;: &quot;Disable Param - Network Test&quot;,
-        ///    &quot;EnumType&quot;: null,
         ///    &quot;Minimum&quot;: null,
         ///    &quot;Maximum&quot;: 1
         ///  },
         ///  {
         ///    &quot;InternalName&quot;: &quot;disableParamReserve1&quot;,
-        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;Description&quot;: &quot;パッケージ出力用リザーブ1&quot;,
         ///    &quot;DataType&quot;: &quot;dummy8&quot;,
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: 7,
-        ///    &quot;DisplayName&quot;: &quot;&quot;,
-        ///    &quot;EnumType&quot;:  [rest of string was truncated]&quot;;.
+        ///    &quot;DisplayName&quot;: &quot;パッケージ出力用リザーブ1&quot;,
+        ///    &quot;Minimum&quot; [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string Param_Magic {
             get {
                 return ResourceManager.GetString("Param_Magic", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;unknown_0&quot;,
+        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;DataType&quot;: &quot;s32&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;unknown_0&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;unknown_1&quot;,
+        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;DataType&quot;: &quot;s32&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;unknown_1&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;unknown_2&quot;,
+        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;DataT [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Param_MapPatternCommon {
+            get {
+                return ResourceManager.GetString("Param_MapPatternCommon", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;unknown_0&quot;,
+        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;DataType&quot;: &quot;s32&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;unknown_0&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;modifier1&quot;,
+        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;DataType&quot;: &quot;s32&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;Modifier 1&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;modifier2&quot;,
+        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;Data [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Param_MapPatternMapLotCondition {
+            get {
+                return ResourceManager.GetString("Param_MapPatternMapLotCondition", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;weight&quot;,
+        ///    &quot;Description&quot;: &quot;Chance that this pattern set is used compared to other sets for the expedition.&quot;,
+        ///    &quot;DataType&quot;: &quot;s32&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;Weight&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;patternCount&quot;,
+        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;DataType&quot;: &quot;s32&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;Pattern Count&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null        /// [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Param_MapPatternSet {
+            get {
+                return ResourceManager.GetString("Param_MapPatternSet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;element1&quot;,
+        ///    &quot;Description&quot;: &quot;The first element required for this spell.&quot;,
+        ///    &quot;DataType&quot;: &quot;u8&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;Element: 1&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;element2&quot;,
+        ///    &quot;Description&quot;: &quot;The second element required for this spell.&quot;,
+        ///    &quot;DataType&quot;: &quot;u8&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;Element: 2&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: nu [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Param_MixcraftMagicParam {
+            get {
+                return ResourceManager.GetString("Param_MixcraftMagicParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;unknown_0&quot;,
+        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;DataType&quot;: &quot;s32&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;unknown_0&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;expeditionNameId&quot;,
+        ///    &quot;Description&quot;: &quot;The expedition name for this night boss.&quot;,
+        ///    &quot;DataType&quot;: &quot;s32&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;Name ID&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;bo [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Param_NightBossMenuParam {
+            get {
+                return ResourceManager.GetString("Param_NightBossMenuParam", resourceCulture);
             }
         }
         
@@ -1848,18 +2249,17 @@ namespace NightfarerTool.Properties {
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: 1,
         ///    &quot;DisplayName&quot;: &quot;Disable Param - Network Test&quot;,
-        ///    &quot;EnumType&quot;: null,
         ///    &quot;Minimum&quot;: null,
         ///    &quot;Maximum&quot;: 1
         ///  },
         ///  {
         ///    &quot;InternalName&quot;: &quot;disableParamReserve1&quot;,
-        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;Description&quot;: &quot;パッケージ出力用リザーブ1&quot;,
         ///    &quot;DataType&quot;: &quot;dummy8&quot;,
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: 7,
-        ///    &quot;DisplayName&quot;: &quot;&quot;,
-        ///    &quot;EnumType&quot;:  [rest of string was truncated]&quot;;.
+        ///    &quot;DisplayName&quot;: &quot;パッケージ出力用リザーブ1&quot;,
+        ///    &quot;Minimum&quot; [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string Param_NpcParam {
             get {
@@ -1876,18 +2276,17 @@ namespace NightfarerTool.Properties {
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: 1,
         ///    &quot;DisplayName&quot;: &quot;Disable Param - Network Test&quot;,
-        ///    &quot;EnumType&quot;: null,
         ///    &quot;Minimum&quot;: null,
         ///    &quot;Maximum&quot;: 1
         ///  },
         ///  {
         ///    &quot;InternalName&quot;: &quot;disableParamReserve1&quot;,
-        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;Description&quot;: &quot;パッケージ出力用リザーブ1&quot;,
         ///    &quot;DataType&quot;: &quot;dummy8&quot;,
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: 7,
-        ///    &quot;DisplayName&quot;: &quot;&quot;,
-        ///    &quot;EnumType&quot;:  [rest of string was truncated]&quot;;.
+        ///    &quot;DisplayName&quot;: &quot;パッケージ出力用リザーブ1&quot;,
+        ///    &quot;Minimum&quot; [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string Param_NpcThinkParam {
             get {
@@ -1904,13 +2303,13 @@ namespace NightfarerTool.Properties {
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: null,
         ///    &quot;DisplayName&quot;: &quot;Additional Resistance - First Activation&quot;,
-        ///    &quot;DefaultValue&quot;: 0,
         ///    &quot;Minimum&quot;: -999.99,
         ///    &quot;Maximum&quot;: 999.99
         ///  },
         ///  {
         ///    &quot;InternalName&quot;: &quot;addPoint2&quot;,
-        ///    &quot;Description&quot;: &quot;A value that is added to the resistance value after the abnormal condition is a [rest of string was truncated]&quot;;.
+        ///    &quot;Description&quot;: &quot;A value that is added to the resistance value after the abnormal condition is activated twice.&quot;,
+        ///    &quot; [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string Param_ResistCorrectParam {
             get {
@@ -1927,9 +2326,8 @@ namespace NightfarerTool.Properties {
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: null,
         ///    &quot;DisplayName&quot;: &quot;Icon ID&quot;,
-        ///    &quot;EnumType&quot;: null,
-        ///    &quot;Minimum&quot;: -1,
-        ///    &quot;Maximum&quot;: 999999
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null
         ///  },
         ///  {
         ///    &quot;InternalName&quot;: &quot;conditionHp&quot;,
@@ -1937,7 +2335,8 @@ namespace NightfarerTool.Properties {
         ///    &quot;DataType&quot;: &quot;f32&quot;,
         ///    &quot;ArrayLength&quot;: null,
         ///    &quot;BitWidth&quot;: null,
-        ///    &quot;DisplayName&quot;: &quot;Trigger at HP  [rest of string was truncated]&quot;;.
+        ///    &quot;DisplayName&quot;: &quot;Trigger at HP Below %&quot;,
+        ///    &quot;Minimum [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string Param_SpEffectParam {
             get {
@@ -1948,28 +2347,111 @@ namespace NightfarerTool.Properties {
         /// <summary>
         ///   Looks up a localized string similar to [
         ///  {
-        ///    &quot;InternalName&quot;: &quot;disableParam_NT&quot;,
-        ///    &quot;Description&quot;: &quot;Parameters marked with  are excluded in the NT version package.&quot;,
-        ///    &quot;DataType&quot;: &quot;u8&quot;,
+        ///    &quot;InternalName&quot;: &quot;spEffectId1&quot;,
+        ///    &quot;Description&quot;: &quot;Special effect ID1&quot;,
+        ///    &quot;DataType&quot;: &quot;s32&quot;,
         ///    &quot;ArrayLength&quot;: null,
-        ///    &quot;BitWidth&quot;: 1,
-        ///    &quot;DisplayName&quot;: &quot;Disable Param - Network Test&quot;,
-        ///    &quot;EnumType&quot;: null,
-        ///    &quot;Minimum&quot;: null,
-        ///    &quot;Maximum&quot;: 1
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;SpEffect ID: 1&quot;,
+        ///    &quot;Minimum&quot;: -1,
+        ///    &quot;Maximum&quot;: 999999
         ///  },
         ///  {
-        ///    &quot;InternalName&quot;: &quot;disableParamReserve1&quot;,
-        ///    &quot;Description&quot;: &quot;&quot;,
-        ///    &quot;DataType&quot;: &quot;dummy8&quot;,
+        ///    &quot;InternalName&quot;: &quot;spEffectId2&quot;,
+        ///    &quot;Description&quot;: &quot;Special effect ID2&quot;,
+        ///    &quot;DataType&quot;: &quot;s32&quot;,
         ///    &quot;ArrayLength&quot;: null,
-        ///    &quot;BitWidth&quot;: 7,
-        ///    &quot;DisplayName&quot;: &quot;&quot;,
-        ///    &quot;EnumType&quot;:  [rest of string was truncated]&quot;;.
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;SpEffect ID: 2&quot;,
+        ///    &quot;Minimum&quot;: -1,
+        ///    &quot;Maximum&quot;: 999999
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot; [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Param_SpEffectSetParam {
+            get {
+                return ResourceManager.GetString("Param_SpEffectSetParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;midstSfxId&quot;,
+        ///    &quot;Description&quot;: &quot;In effect SfxID (-1: invalid)&quot;,
+        ///    &quot;DataType&quot;: &quot;s32&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;Midst SFX ID&quot;,
+        ///    &quot;Minimum&quot;: -1,
+        ///    &quot;Maximum&quot;: 999999999
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;midstSeId&quot;,
+        ///    &quot;Description&quot;: &quot;In effect SeID (-1: invalid)&quot;,
+        ///    &quot;DataType&quot;: &quot;s32&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;Midst SE ID&quot;,
+        ///    &quot;Minimum&quot;: -1,
+        ///    &quot;Maximum&quot;: 999999999
+        ///  },
+        ///  {        /// [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Param_SpEffectVfxParam {
+            get {
+                return ResourceManager.GetString("Param_SpEffectVfxParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;unknown_1&quot;,
+        ///    &quot;Description&quot;: &quot;&quot;,
+        ///    &quot;DataType&quot;: &quot;s32&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;unknown_1&quot;,
+        ///    &quot;Minimum&quot;: null,
+        ///    &quot;Maximum&quot;: null
+        ///  },
+        ///  {
+        ///    &quot;InternalName&quot;: &quot;sortGroupId&quot;,
+        ///    &quot;Description&quot;: &quot;Sort item type ID. In the sort Item type order, the same ID is displayed together as the same group.&quot;,
+        ///    &quot;DataType&quot;: &quot;u8&quot;,
+        ///    &quot;ArrayLength&quot;: null,
+        ///    &quot;BitWidth&quot;: null,
+        ///    &quot;DisplayName&quot;: &quot;Sort Group ID&quot;,
+        ///    &quot;Minimum&quot;: nu [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string Param_SwordArtsParam {
             get {
                 return ResourceManager.GetString("Param_SwordArtsParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID,Name
+        ///1000,[Wylder] Wylder&apos;s Urn
+        ///1001,[Wylder] Wylder&apos;s Goblet
+        ///1002,[Wylder] Wylder&apos;s Chalice
+        ///1003,[Wylder] Soot-Covered Wylder&apos;s Urn
+        ///1004,[Wylder] Sealed Wylder&apos;s Urn
+        ///1005,[Wylder] Decrepit Wylder&apos;s Goblet
+        ///1006,[Wylder] Forgotten Wylder&apos;s Goblet
+        ///2000,[Guardian] Guardian&apos;s Urn
+        ///2001,[Guardian] Guardian&apos;s Goblet
+        ///2002,[Guardian] Guardian&apos;s Chalice
+        ///2003,[Guardian] Soot-Covered Guardian&apos;s Urn
+        ///2004,[Guardian] Sealed Guardian&apos;s Urn
+        ///2005,[Guardian] Decrepit Guardian&apos;s Goblet
+        ///2006,[Guardian] Forgotte [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string ParamEntries_AntiqueStandParam {
+            get {
+                return ResourceManager.GetString("ParamEntries_AntiqueStandParam", resourceCulture);
             }
         }
         
@@ -1991,8 +2473,8 @@ namespace NightfarerTool.Properties {
         ///17,
         ///18,
         ///19,
-        ///20,[AOW] Chilling Mist Bullet
-        ///21,[AOW] Hoarfrost Stomp Bullet
+        ///20,
+        ///21,
         ///22,
         ///23,
         ///24,
@@ -2037,7 +2519,15 @@ namespace NightfarerTool.Properties {
         ///3050,
         ///3051,
         ///3052,
-        ///305 [rest of string was truncated]&quot;;.
+        ///3053,
+        ///3060,
+        ///3061,
+        ///3062,
+        ///3070,
+        ///3071,
+        ///3072,
+        ///3073,
+        ///3 [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ParamEntries_AtkParam_Npc {
             get {
@@ -2057,8 +2547,8 @@ namespace NightfarerTool.Properties {
         ///8,Friendly Target (Through I-Frames)
         ///10,
         ///11,
-        ///20,[AOW] Chilling Mist Bullet
-        ///21,[AOW] Hoarfrost Stomp Bullet
+        ///20,
+        ///21,
         ///40,[Basic] Ladder Punch Right
         ///41,[Basic] Ladder Kick Left
         ///42,[Basic] Ladder Punch Left
@@ -2080,11 +2570,204 @@ namespace NightfarerTool.Properties {
         ///221,
         ///222,
         ///300,[Basic] Falling
-        /// [rest of string was truncated]&quot;;.
+        ///301,[Basic] Landing
+        ///302,[Basic] Landing (Medium)
+        ///303 [rest of string was truncated]&quot;;.
         /// </summary>
-        internal static string ParamEntries_AtkParam_PC {
+        internal static string ParamEntries_AtkParam_Pc {
             get {
-                return ResourceManager.GetString("ParamEntries_AtkParam_PC", resourceCulture);
+                return ResourceManager.GetString("ParamEntries_AtkParam_Pc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID,Name
+        ///10,Character-specific
+        ///20,Armament-specific
+        ///30,General
+        ///40,Demerits
+        ///1000,.
+        /// </summary>
+        internal static string ParamEntries_AttachEffectFilterCategoryParam {
+            get {
+                return ResourceManager.GetString("ParamEntries_AttachEffectFilterCategoryParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID,Name
+        ///6060300,
+        ///6060400,
+        ///6060500,
+        ///6060600,
+        ///6500000,
+        ///6500100,
+        ///6500200,
+        ///6500300,
+        ///6500400,
+        ///6500500,
+        ///6500600,
+        ///6500700,
+        ///6500800,
+        ///6500900,
+        ///6600000,
+        ///6600100,
+        ///6610700,
+        ///6610800,
+        ///6611100,
+        ///6611200,
+        ///6611300,
+        ///6611400,
+        ///6621000,
+        ///6621100,
+        ///6621200,
+        ///6621300,
+        ///6621400,
+        ///6621500,
+        ///6621600,
+        ///6621700,
+        ///6621800,
+        ///6621900,
+        ///6622000,
+        ///6622100,
+        ///6622200,
+        ///6622300,
+        ///6622400,
+        ///6622500,
+        ///6622600,
+        ///6622700,
+        ///6622800,
+        ///6622900,
+        ///6623000,
+        ///6623100,
+        ///6623200,
+        ///6624000,
+        ///6624100,
+        ///6624200,
+        ///6624300,
+        ///6624400,
+        ///662 [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string ParamEntries_AttachEffectFilterParam {
+            get {
+                return ResourceManager.GetString("ParamEntries_AttachEffectFilterParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID,Name
+        ///10000,[Character-specific] Wylder
+        ///10010,[Character-specific] Guardian
+        ///10020,[Character-specific] Ironeye
+        ///10030,[Character-specific] Duchess
+        ///10040,[Character-specific] Raider
+        ///10050,[Character-specific] Revenant
+        ///10060,[Character-specific] Recluse
+        ///10070,[Character-specific] Executor
+        ///10080,[Character-specific] Scholar
+        ///10090,[Character-specific] Undertaker
+        ///20000,[Armament-specific] Dagger
+        ///20010,[Armament-specific] Straight Sword
+        ///20020,[Armament-specific] Greatsword
+        ///20030,[Armament-specific] [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string ParamEntries_AttachEffectFilterSubCategoryParam {
+            get {
+                return ResourceManager.GetString("ParamEntries_AttachEffectFilterSubCategoryParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID,Name
+        ///0,
+        ///10000,[Special Relic] FP Restoration upon Successive Attacks
+        ///10001,[Special Relic] Taking attacks improves attack power
+        ///10002,[Special Relic] Switching Weapons Boosts Attack Power
+        ///11000,[Special Relic] +1 additional Character Skill use
+        ///11001,[Special Relic] Flask Also Heals Allies
+        ///11002,[Special Relic] Art gauge greatly filled when ability is
+        ///12000,[Special Relic] Increased duration for Character Skill
+        ///12001,[Special Relic] Art gauge charged from successful guarding
+        ///12002,[Special Relic [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string ParamEntries_AttachEffectParam {
+            get {
+                return ResourceManager.GetString("ParamEntries_AttachEffectParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID,Name
+        ///0,
+        ///10,
+        ///100,
+        ///1000,
+        ///1001,
+        ///1002,
+        ///1010,
+        ///1011,
+        ///1012,
+        ///1013,
+        ///1014,
+        ///1015,
+        ///1016,
+        ///1020,
+        ///1030,
+        ///1040,
+        ///1041,
+        ///1042,
+        ///10000,
+        ///10005,
+        ///10013,
+        ///10100,
+        ///12000,
+        ///12005,
+        ///12013,
+        ///13000,
+        ///15000,
+        ///20000,
+        ///30000,
+        ///40000,
+        ///42060,
+        ///42070,
+        ///42080,
+        ///42300,
+        ///42310,
+        ///42311,
+        ///50000,
+        ///50001,
+        ///50002,
+        ///50003,
+        ///50004,
+        ///50005,
+        ///50006,
+        ///50007,
+        ///50008,
+        ///50009,
+        ///50010,
+        ///50101,
+        ///50102,
+        ///50103,
+        ///50104,
+        ///50105,
+        ///50106,
+        ///50107,
+        ///50108,
+        ///50109,
+        ///50110,
+        ///51000,
+        ///51010,
+        ///51020,
+        ///51030,
+        ///51040,
+        ///51050,
+        ///51060,
+        ///51070,
+        ///51080,        /// [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string ParamEntries_AttackElementCorrectParam {
+            get {
+                return ResourceManager.GetString("ParamEntries_AttackElementCorrectParam", resourceCulture);
             }
         }
         
@@ -2246,10 +2929,10 @@ namespace NightfarerTool.Properties {
         
         /// <summary>
         ///   Looks up a localized string similar to ID,Name
+        ///0,
         ///27000000,[Revenant] Helen (Page)
         ///27100000,[Revenant] Frederick (Pumpkin Head)
-        ///27200000,[Revenant] Sebastian (Giant Skeleton Torso)
-        ///.
+        ///27200000,[Revenant] Sebastian (Giant Skeleton Torso).
         /// </summary>
         internal static string ParamEntries_BuddyParam {
             get {
@@ -2295,6 +2978,87 @@ namespace NightfarerTool.Properties {
         
         /// <summary>
         ///   Looks up a localized string similar to ID,Name
+        ///0,
+        ///1,
+        ///2,
+        ///3,
+        ///4,
+        ///5,
+        ///6,
+        ///7,
+        ///8,
+        ///9,
+        ///10,
+        ///11,
+        ///12,
+        ///13,
+        ///14,
+        ///15,
+        ///16,
+        ///17,
+        ///18,
+        ///19,
+        ///20,
+        ///21,
+        ///22,
+        ///23,
+        ///24,
+        ///25,
+        ///26,
+        ///27,
+        ///28,
+        ///29,
+        ///30,
+        ///31,
+        ///32,
+        ///33,
+        ///34,
+        ///35,
+        ///36,
+        ///37,
+        ///38,
+        ///39,
+        ///40,
+        ///41,
+        ///42,
+        ///43,
+        ///44,
+        ///50,
+        ///51,
+        ///52,
+        ///53,
+        ///54,
+        ///55,
+        ///56,
+        ///100,
+        ///101,
+        ///102,
+        ///103,
+        ///110,
+        ///111,
+        ///150,
+        ///151,
+        ///152,
+        ///153,
+        ///154,
+        ///155,
+        ///156,
+        ///157,
+        ///158,
+        ///159,
+        ///160,
+        ///250,
+        ///251,
+        ///252,.
+        /// </summary>
+        internal static string ParamEntries_BulletCreateLimitParam {
+            get {
+                return ResourceManager.GetString("ParamEntries_BulletCreateLimitParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID,Name
         ///0,Default
         ///1,Heavy
         ///2,Keen
@@ -2329,6 +3093,120 @@ namespace NightfarerTool.Properties {
         internal static string ParamEntries_CalcCorrectGraph {
             get {
                 return ResourceManager.GetString("ParamEntries_CalcCorrectGraph", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID,Name
+        ///0,
+        ///7700,Minimal Threat
+        ///7701,Minimal Threat
+        ///7702,Minimal Threat
+        ///7703,Minimal Threat
+        ///7704,Minimal Threat
+        ///7705,Minimal Threat
+        ///7706,Minimal Threat
+        ///7707,Minimal Threat
+        ///7708,Minimal Threat
+        ///7709,Minimal Threat
+        ///7710,Small Threat
+        ///7711,Small Threat
+        ///7712,Small Threat
+        ///7713,Small Threat
+        ///7714,Small Threat
+        ///7715,Small Threat
+        ///7716,Small Threat
+        ///7717,Small Threat
+        ///7718,Small Threat
+        ///7719,Small Threat
+        ///7720,Medium Threat
+        ///7721,Medium Threat
+        ///7722,Medium Threat
+        ///7723,Medium Threat
+        ///7724,Medium Threat        /// [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string ParamEntries_ChaosMatchingCorrectParam {
+            get {
+                return ResourceManager.GetString("ParamEntries_ChaosMatchingCorrectParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID,Name
+        ///1000,
+        ///1001,
+        ///1002,
+        ///1003,
+        ///1004,
+        ///1005,
+        ///1010,
+        ///1020,
+        ///1030,
+        ///1040,
+        ///1050,
+        ///1055,
+        ///1060,
+        ///1070,
+        ///1080,
+        ///1090,
+        ///1100,
+        ///1105,
+        ///1110,
+        ///1120,
+        ///1130,
+        ///1140,
+        ///1150,
+        ///1160,
+        ///1165,
+        ///1170,
+        ///1180,
+        ///1190,
+        ///1200,
+        ///1210,
+        ///1215,
+        ///1220,
+        ///1230,
+        ///1240,
+        ///1250,
+        ///1260,
+        ///1270,
+        ///1275,
+        ///1276,
+        ///1280,
+        ///1285,
+        ///1286,
+        ///1290,
+        ///1291,
+        ///1300,
+        ///1301,.
+        /// </summary>
+        internal static string ParamEntries_ChaosMatchingMutationCategoryParam {
+            get {
+                return ResourceManager.GetString("ParamEntries_ChaosMatchingMutationCategoryParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID,Name
+        ///1,Depth 1
+        ///2,Depth 2
+        ///3,Depth 3
+        ///4,Depth 4
+        ///5,Depth 5.
+        /// </summary>
+        internal static string ParamEntries_ChaosMatchingRankControlParam {
+            get {
+                return ResourceManager.GetString("ParamEntries_ChaosMatchingRankControlParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID,Name
+        ///0,.
+        /// </summary>
+        internal static string ParamEntries_ChaosMatchingReplaceTreasureCommon {
+            get {
+                return ResourceManager.GetString("ParamEntries_ChaosMatchingReplaceTreasureCommon", resourceCulture);
             }
         }
         
@@ -2472,6 +3350,41 @@ namespace NightfarerTool.Properties {
         internal static string ParamEntries_EquipParamAntique {
             get {
                 return ResourceManager.GetString("ParamEntries_EquipParamAntique", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID,Name
+        ///10,[Common] Longsword
+        ///20,
+        ///21,
+        ///22,
+        ///23,
+        ///80,[Common] Longsword
+        ///81,
+        ///82,
+        ///83,
+        ///84,
+        ///85,[Common] Fire Longsword
+        ///86,[Common] Lightning Longsword
+        ///87,[Common] Sacred Longsword
+        ///88,[Common] Magic Longsword
+        ///89,[Common] Cold Longsword
+        ///90,[Common] Poison Longsword
+        ///100,[Common] Bastard Sword
+        ///101,[Common] Longsword
+        ///102,[Common] Uchigatana
+        ///103,[Common] Longsword
+        ///104,[Common] Bastard Sword
+        ///105,[Common] Lance
+        ///106,[Common] Bastard Sword
+        ///107,[Common] Greatsword
+        ///108,[Common] Longsword
+        ///109,[Common]  [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string ParamEntries_EquipParamCustomWeapon {
+            get {
+                return ResourceManager.GetString("ParamEntries_EquipParamCustomWeapon", resourceCulture);
             }
         }
         
@@ -2637,6 +3550,114 @@ namespace NightfarerTool.Properties {
         
         /// <summary>
         ///   Looks up a localized string similar to ID,Name
+        ///1,[Character Selection] Tall Hero
+        ///2,[Character Selection] Standard Hero
+        ///3,[Character Selection] Short Hero
+        ///4,[Change Garb] Tall Hero
+        ///5,[Change Garb] Standard Hero
+        ///6,[Change Garb] Short Hero.
+        /// </summary>
+        internal static string ParamEntries_HeroMenuCameraParam {
+            get {
+                return ResourceManager.GetString("ParamEntries_HeroMenuCameraParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID,Name
+        ///1000,Wylder
+        ///1001,Guardian
+        ///1002,Ironeye
+        ///1003,Duchess
+        ///1004,Raider
+        ///1005,Revenant
+        ///1006,Recluse
+        ///1007,Executor
+        ///2008,Scholar
+        ///2009,Undertaker.
+        /// </summary>
+        internal static string ParamEntries_HeroMenuParam {
+            get {
+                return ResourceManager.GetString("ParamEntries_HeroMenuParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID,Name
+        ///100,[Wylder] Passive Ability
+        ///101,[Wylder] Character Skill
+        ///102,[Wylder] Ultimate Art
+        ///200,[Guardian] Passive Ability
+        ///201,[Guardian] Character Skill
+        ///202,[Guardian] Ultimate Art
+        ///300,[Ironeye] Passive Ability
+        ///301,[Ironeye] Character Skill
+        ///302,[Ironeye] Ultimate Art
+        ///400,[Duchess] Passive Ability
+        ///401,[Duchess] Character Skill
+        ///402,[Duchess] Ultimate Art
+        ///500,[Raider] Passive Ability
+        ///501,[Raider] Character Skill
+        ///502,[Raider] Ultimate Art
+        ///600,[Revenant] Passive Ability
+        ///601,[Revenant] Character [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string ParamEntries_HeroOperationExplanationParam {
+            get {
+                return ResourceManager.GetString("ParamEntries_HeroOperationExplanationParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID,Name
+        ///1,Wylder
+        ///2,Guardian
+        ///3,Ironeye
+        ///4,Duchess
+        ///5,Raider
+        ///6,Revenant
+        ///7,Recluse
+        ///8,Executor
+        ///9,Scholar
+        ///10,Undertaker.
+        /// </summary>
+        internal static string ParamEntries_HeroParam {
+            get {
+                return ResourceManager.GetString("ParamEntries_HeroParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID,Name
+        ///10000,[Wylder] Level 1
+        ///10001,[Wylder] Level 2
+        ///10002,[Wylder] Level 12
+        ///10003,[Wylder] Level 15
+        ///20000,[Guardian] Level 1
+        ///20001,[Guardian] Level 2
+        ///20002,[Guardian] Level 12
+        ///20003,[Guardian] Level 15
+        ///30000,[Ironeye] Level 1
+        ///30001,[Ironeye] Level 2
+        ///30002,[Ironeye] Level 12
+        ///30003,[Ironeye] Level 15
+        ///40000,[Duchess] Level 1
+        ///40001,[Duchess] Level 2
+        ///40002,[Duchess] Level 12
+        ///40003,[Duchess] Level 15
+        ///50000,[Raider] Level 1
+        ///50001,[Raider] Level 2
+        ///50002,[Raider] Level 12
+        ///50003,[Raider] Level 1 [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string ParamEntries_HeroStatusParam {
+            get {
+                return ResourceManager.GetString("ParamEntries_HeroStatusParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID,Name
         ///0,
         ///1,Neutralizing Boluses
         ///2,Flask of Crimson Tears +5- Flask of Crimson Tears +5- Flask of Crimson Tears +6- Flask of Crimson Tears +6- Flask of Crimson Tears +11- Flask of Crimson Tears- Flask of Crimson Tears
@@ -2716,6 +3737,109 @@ namespace NightfarerTool.Properties {
         internal static string ParamEntries_Magic {
             get {
                 return ResourceManager.GetString("ParamEntries_Magic", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID,Name
+        ///0,
+        ///1,
+        ///2,.
+        /// </summary>
+        internal static string ParamEntries_MapPatternCommon {
+            get {
+                return ResourceManager.GetString("ParamEntries_MapPatternCommon", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID,Name
+        ///0,
+        ///101,
+        ///201,
+        ///301,
+        ///10101,Lot for Personal Scenario (Wylder): Mission 1 - Grindstone Collection
+        ///10102,Lot for Personal Scenario (Wylder): Mission 2 - Silver Droplet
+        ///10202,Lot for Personal Scenario (Guardian): Mission 2 - Defeat Golem
+        ///10203,Lot for Personal Scenario (Guardian): Mission 3 - Baphomet Trade
+        ///10301,Lot for Personal Scenario (Ironeye): Mission 1 - Eliminate the Sick
+        ///10302,Lot for Personal Scenario (Ironeye): Mission 2 - Defeat the Sinners
+        ///10303,Lot for Personal Scenario (Ironeye): [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string ParamEntries_MapPatternMapLotCondition {
+            get {
+                return ResourceManager.GetString("ParamEntries_MapPatternMapLotCondition", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID,Name
+        ///0,[Gladius] Standard Map
+        ///1,[Gladius] Shifting Earth: Mountaintop
+        ///2,[Gladius] Shifting Earth: The Crater
+        ///3,[Gladius] Shifting Earth: Rotted Woods
+        ///5,[Gladius] Shifting Earth: Shrouded City
+        ///10,[Adel] Standard Map
+        ///11,[Adel] Shifting Earth: Mountaintop
+        ///12,[Adel] Shifting Earth: The Crater
+        ///13,[Adel] Shifting Earth: Rotted Woods
+        ///15,[Adel] Shifting Earth: Shrouded City
+        ///20,[Gnoster] Standard Map
+        ///21,[Gnoster] Shifting Earth: Mountaintop
+        ///22,[Gnoster] Shifting Earth: The Crater
+        ///23,[Gnoster] Shifti [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string ParamEntries_MapPatternSet {
+            get {
+                return ResourceManager.GetString("ParamEntries_MapPatternSet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID,Name
+        ///0,
+        ///80000,[FFF] Pure Fire - Whirlwind of Flame
+        ///80010,[MMM] Pure Magic - Encircling Magic
+        ///80020,[LLL] Pure Lightning - Lightning Step
+        ///80030,[HHH] Pure Holy - Divine Protection
+        ///80100,[FFM] Magic/Fire - Wraith Flame
+        ///80101,[FMM] Magic/Fire - Wraith Flame
+        ///80102,[FMF] Magic/Fire - Wraith Flame
+        ///80103,[MMF] Magic/Fire - Wraith Flame
+        ///80104,[MFF] Magic/Fire - Wraith Flame
+        ///80105,[MFM] Magic/Fire - Wraith Flame
+        ///80110,[FFL] Fire/Lightning - Flamebolt
+        ///80111,[FLL] Fire/Lightning - Flamebolt
+        ///80112,[FLF [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string ParamEntries_MixcraftMagicParam {
+            get {
+                return ResourceManager.GetString("ParamEntries_MixcraftMagicParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID,Name
+        ///0,Tricephalos / Gladius
+        ///1,Gaping Jaw / Adel
+        ///2,Sentient Pest / Gnoster
+        ///3,Augur / Maris
+        ///4,Equilibrious Beast / Libra
+        ///5,Darkdrift Knight / Fulghor
+        ///6,Fissure in the Fog / Caligo
+        ///7,Night Aspect / Heolstor
+        ///8,Balancers / Harmonia
+        ///9,Dreglord / Straghess
+        ///10,[Everdark Sovereign] Tricephalos / Gladius
+        ///11,[Everdark Sovereign] Gaping Jaw / Adel
+        ///12,[Everdark Sovereign] Sentient Pest / Gnoster
+        ///13,[Everdark Sovereign] Augur / Maris
+        ///14,[Everdark Sovereign] Equilibrious Beast / Libra
+        ///15,[Everdark Sove [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string ParamEntries_NightBossMenuParam {
+            get {
+                return ResourceManager.GetString("ParamEntries_NightBossMenuParam", resourceCulture);
             }
         }
         
@@ -2897,6 +4021,162 @@ namespace NightfarerTool.Properties {
         /// <summary>
         ///   Looks up a localized string similar to ID,Name
         ///0,
+        ///10100,
+        ///10101,
+        ///10200,
+        ///10201,
+        ///10300,
+        ///10301,
+        ///10400,
+        ///10401,
+        ///11000,
+        ///11900,
+        ///11901,
+        ///12000,
+        ///12005,
+        ///12100,
+        ///12105,
+        ///12200,
+        ///12205,
+        ///13900,
+        ///13901,
+        ///13902,
+        ///13903,
+        ///13910,
+        ///15000,
+        ///15001,
+        ///15002,
+        ///15003,
+        ///15004,
+        ///15100,
+        ///15101,
+        ///17000,
+        ///99000,
+        ///99001,
+        ///99002,
+        ///101000,
+        ///101001,
+        ///102000,
+        ///102010,
+        ///102020,
+        ///102030,
+        ///102040,
+        ///102050,
+        ///102100,Set: Disable Poison
+        ///102110,Set: Disable Rot
+        ///102120,Set: Disable Blood Loss
+        ///102130,Set: Disable Death Blight
+        ///102140,Set: Disable Frostbite
+        ///102150,Set: D [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string ParamEntries_SpEffectSetParam {
+            get {
+                return ResourceManager.GetString("ParamEntries_SpEffectSetParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID,Name
+        ///0,
+        ///1,
+        ///2,Poison VFX
+        ///3,
+        ///4,
+        ///5,Scarlet Rot VFX
+        ///6,Blood Loss VFX
+        ///8,
+        ///9,
+        ///10,
+        ///11,
+        ///12,
+        ///13,
+        ///14,
+        ///15,
+        ///16,
+        ///17,
+        ///18,
+        ///19,
+        ///20,
+        ///21,
+        ///22,
+        ///23,
+        ///24,
+        ///25,
+        ///26,
+        ///27,
+        ///28,
+        ///29,
+        ///30,
+        ///31,
+        ///32,
+        ///33,
+        ///34,
+        ///35,
+        ///36,
+        ///37,
+        ///38,
+        ///39,
+        ///40,
+        ///41,
+        ///42,
+        ///43,
+        ///44,
+        ///45,
+        ///46,
+        ///47,
+        ///48,
+        ///49,
+        ///50,
+        ///51,
+        ///52,
+        ///53,
+        ///54,
+        ///55,
+        ///56,
+        ///57,
+        ///58,
+        ///59,
+        ///60,
+        ///61,
+        ///62,Flame Weapon VFX (Right)
+        ///63,
+        ///64,
+        ///65,
+        ///66,
+        ///67,
+        ///68,
+        ///69,
+        ///70,
+        ///71,
+        ///72,
+        ///73,
+        ///74,
+        ///75,
+        ///76,
+        ///77,
+        ///78,
+        ///79,
+        ///80,
+        ///91,
+        ///92,
+        ///93,
+        ///94,
+        ///95,
+        ///96,
+        ///97,
+        ///98,
+        ///99,
+        ///100, [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string ParamEntries_SpEffectVfxParam {
+            get {
+                return ResourceManager.GetString("ParamEntries_SpEffectVfxParam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID,Name
+        ///0,
         ///1,[Standard] No Skill
         ///2,
         ///10,[Standard] No Skill
@@ -3053,32 +4333,17 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 48 8b 49 08             mov    rcx,QWORD PTR [rcx+0x8]
-        ///81 fa a5 2e 00 00       cmp    edx,0x2ea5
-        ///75 03                   jne    f &lt;normal&gt;
-        ///48 31 c9                xor    rcx,rcx
-        ///00000000000f &lt;normal&gt;:
-        ///48 85 c9                test   rcx,rcx
-        ///e9 00 00 00 00          jmp    17 &lt;normal+0x8&gt;.
-        /// </summary>
-        internal static string RykardNoMega {
-            get {
-                return ResourceManager.GetString("RykardNoMega", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 30 db                   xor    bl,bl
-        ///0f 57 ff                xorps  xmm7,xmm7
-        ///52                      push   rdx
-        ///48 8b 15 00 00 00 00    mov    rdx,QWORD PTR [rip+0x0]        # d &lt;_main+0xd&gt;
-        ///48 3b 96 e0 01 00 00    cmp    rdx,QWORD PTR [rsi+0x1e0]
-        ///0f 85 d0 00 00 00       jne    ea &lt;normal&gt;
-        ///51                      push   rcx
-        ///53                      push   rbx
-        ///50                      push   rax
-        ///ff 05 00 00 00 00       inc    DWORD PTR [rip+0x0]        # 23 &lt;_main+0x23&gt;
-        ///8b 05 00 00 00 00       mov    [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to f3 0f 59 74 24 20                mulss  xmm6,DWORD PTR [rsp+0x20]
+        ///9c                               pushf
+        ///52                               push   rdx
+        ///48 8b 15 00 00 00 00             mov    rdx,QWORD PTR [rip+0x0]
+        ///48 85 d2                         test   rdx,rdx
+        ///0f 84 b1 00 00 00                je     0xc9
+        ///48 3b 56 08                      cmp rdx,[rsi+0x08]
+        ///90                               nop
+        ///90                               nop
+        ///90                               nop
+        ///0f 85 a4 00 00 00                 [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string SaveAttackInfo {
             get {
@@ -3190,40 +4455,58 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 0,40033838,Albinauric Ashes,1,600,1
-        ///0,40033068,Ancestral Follower Ashes,1,600,1
-        ///1,4021CC58,Ancient Dragon Florissax,1,600,1
-        ///0,4003E800,Ancient Dragon Knight Kristoff,1,600,1
-        ///0,4003CCA8,Archer Ashes,1,600,1
-        ///0,400372D0,Avionette Soldier Ashes,1,600,1
-        ///0,40038270,Azula Beastman Ashes,1,600,1
-        ///0,40031510,Banished Knight Engvall,1,600,1
-        ///0,40031128,Banished Knight Oleg,1,600,1
-        ///0,40035F48,Battlemage Hugues,1,600,1
-        ///1,4021B8D0,Bigmouth Imp Ashes,1,600,1
-        ///0,40030D40,Black Knife Tiche,1,600,1
-        ///1,4021B4E8,Black [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to ID,Name
+        ///10,No Skill
+        ///100,Lion&apos;s Claw
+        ///101,Impaling Thrust
+        ///102,Piercing Fang
+        ///103,Spinning Slash
+        ///105,Charge Forth
+        ///106,Stamp (Upward Cut)
+        ///107,Stamp (Sweep)
+        ///108,Blood Tax
+        ///109,Repeating Thrust
+        ///110,Wild Strikes
+        ///111,Spinning Strikes
+        ///112,Double Slash
+        ///113,Prelate&apos;s Charge
+        ///114,Unsheathe
+        ///115,Square Off
+        ///116,Giant Hunt
+        ///117,Torch Attack
+        ///118,Loretta&apos;s Slash
+        ///119,Poison Moth Flight
+        ///120,Spinning Weapon
+        ///122,Storm Assault
+        ///123,Stormcaller
+        ///124,Sword Dance
+        ///125,Spinning Chain
+        ///200,Glintblade Phalanx
+        ///201,Sac [rest of string was truncated]&quot;;.
         /// </summary>
-        internal static string SpiritAshes {
+        internal static string SwordArts {
             get {
-                return ResourceManager.GetString("SpiritAshes", resourceCulture);
+                return ResourceManager.GetString("SwordArts", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 0,200003e8,Crimson Amber Medallion,1,1
-        ///0,200003e9,Crimson Amber Medallion +1,1,1
-        ///0,200003ea,Crimson Amber Medallion +2,1,1
-        ///0,200003f2,Cerulean Amber Medallion,1,1
-        ///0,200003f3,Cerulean Amber Medallion +1,1,1
-        ///0,200003f4,Cerulean Amber Medallion +2,1,1
-        ///0,200003fc,Viridian Amber Medallion,1,1
-        ///0,200003fd,Viridian Amber Medallion +1,1,1
-        ///0,200003fe,Viridian Amber Medallion +2,1,1
-        ///0,20000406,Arsenal Charm,1,1
-        ///0,20000407,Arsenal Charm +1,1,1
-        ///0,20000408,Great-Jar&apos;s Arsenal,1,1
-        ///0,20000410,Erdtree&apos;s Favor,1, [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to isDlc,ID,Name,Stack,MaxStack
+        ///0,1000,Crimson Amber Medallion,1,1
+        ///0,1010,Cerulean Amber Medallion,1,1
+        ///0,1020,Viridian Amber Medallion,1,1
+        ///0,1040,Erdtree&apos;s Favor,1,1
+        ///0,1100,Silver Scarab,1,1
+        ///0,1110,Gold Scarab,1,1
+        ///0,1150,Green Turtle Talisman,1,1
+        ///0,1160,Stalwart Horn Charm,1,1
+        ///0,1170,Immunizing Horn Charm,1,1
+        ///0,1180,Clarifying Horn Charm,1,1
+        ///0,1190,Prince of Death&apos;s Pustule,1,1
+        ///0,1200,Mottled Necklace,1,1
+        ///0,1210,Bull-Goat&apos;s Talisman,1,1
+        ///0,1230,Warrior Jar Shard,1,1
+        ///0,1250,Millicent&apos;s Prosthesis, [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string Talismans {
             get {
@@ -3347,6 +4630,33 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to isDlc,ID,Name,StackSize,MaxStorage
+        ///0,9600,Wylder&apos;s Urn,1,1
+        ///0,9601,Wylder&apos;s Goblet,1,1
+        ///0,9602,Wylder&apos;s Chalice,1,1
+        ///0,9603,Guardian&apos;s Urn,1,1
+        ///0,9604,Guardian&apos;s Goblet,1,1
+        ///0,9605,Guardian&apos;s Chalice,1,1
+        ///0,9606,Ironeye&apos;s Urn,1,1
+        ///0,9607,Ironeye&apos;s Goblet,1,1
+        ///0,9608,Ironeye&apos;s Chalice,1,1
+        ///0,9609,Duchess&apos; Urn,1,1
+        ///0,9610,Duchess&apos; Goblet,1,1
+        ///0,9611,Duchess&apos; Chalice,1,1
+        ///0,9612,Raider&apos;s Urn,1,1
+        ///0,9613,Raider&apos;s Goblet,1,1
+        ///0,9614,Raider&apos;s Chalice,1,1
+        ///0,9615,Revenant&apos;s Urn,1,1
+        ///0,9616,Revenant&apos;s Goblet,1,1
+        /// [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Vessels {
+            get {
+                return ResourceManager.GetString("Vessels", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 0f 10 05 00 00 00 00    movups xmm0,XMMWORD PTR [rip+0x0]        # 7 &lt;_main+0x7&gt;
         ///0f 11 80 a0 0a 00 00    movups XMMWORD PTR [rax+0xaa0],xmm0
         ///e9 00 00 00 00          jmp    13 &lt;_main+0x13&gt;.
@@ -3354,6 +4664,22 @@ namespace NightfarerTool.Properties {
         internal static string WarpCoordWrite {
             get {
                 return ResourceManager.GetString("WarpCoordWrite", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 9c                                                       pushf
+        ///50                                                       push rax
+        ///53                                                       push rbx
+        ///48 8b 1d 2e 02 00 00                                     mov rbx,[rel RequestPtr]
+        ///83 3b 01                                                 cmp dword [rbx],0x1
+        ///0f 85 16 02 00 00                                        jnz SkipAndCleanup
+        ///; SaveRegisters:
+        ///51                                                       p [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string WarpPlayer {
+            get {
+                return ResourceManager.GetString("WarpPlayer", resourceCulture);
             }
         }
         
@@ -3376,21 +4702,15 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 33200000,Academy Glintstone Staff,57,2,0
-        ///3070000,Alabaster Lord&apos;s Sword,5,0,1
-        ///41010000,Albinauric Bow,51,2,0
-        ///31040000,Albinauric Shield,67,2,0
-        ///33190000,Albinauric Staff,57,2,0
-        ///4500000,Ancient Meteoric Ore Greatsword,7,0,1
-        ///41510000,Ansbach&apos;s Longbow,51,0,1
-        ///32220000,Ant&apos;s Skull Plate,69,0,1
-        ///5040000,Antspur Rapier,15,2,0
-        ///12510000,Anvil Hammer,41,0,1
-        ///43080000,Arbalest,55,0,0
-        ///33130000,Astrologer&apos;s Staff,57,2,0
-        ///23050000,Axe of Godfrey,41,0,1
-        ///15040000,Axe of Godrick,19,0,1
-        ///33230000,Azur&apos;s Glintstone  [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to ID,WeaponName,UpgradeType,CanCastMagic,CanCastIncant,GroupID,Variant,CurrentLevel,OverrideLevel,OverrideSwordArt,OverrideEffects
+        ///1000000,Dagger,0,FALSE,FALSE,1000000,Default,,,,
+        ///1000050,Dagger,0,FALSE,FALSE,1000000,Physical,,,,
+        ///1000060,Dagger,0,FALSE,FALSE,1000000,Rot,,,,
+        ///1000070,Dagger,0,FALSE,FALSE,1000000,Sleep,,,,
+        ///1000100,Dagger,0,FALSE,FALSE,1000000,Random Element,,,,
+        ///1000500,Dagger,0,FALSE,FALSE,1000000,Fire,,,,
+        ///1000600,Dagger,0,FALSE,FALSE,1000000,Lightning,,,,
+        ///1000700,Dagger,0,FALSE,FALSE,10 [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string Weapons {
             get {

@@ -53,9 +53,8 @@ namespace NightfarerTool
             IActionRequestService actionRequestService = new ActionRequestService(_memoryService, hookManager);
             IParamService paramService = new ParamService(_memoryService);
             IChrInsService chrInsService = new ChrInsService(_memoryService);
-            ITravelService travelService = new TravelService(_memoryService, hookManager);
             IPlayerService playerService =
-                new PlayerService(_memoryService, hookManager, travelService, paramService, chrInsService, actionRequestService);
+                new PlayerService(_memoryService, hookManager, paramService, chrInsService, actionRequestService);
             IUtilityService utilityService = new UtilityService(_memoryService, hookManager, playerService, actionRequestService);
             IEventService eventService = new EventService(_memoryService, hookManager);
             IAttackInfoService attackInfoService = new AttackInfoService(_memoryService, hookManager);
@@ -64,10 +63,9 @@ namespace NightfarerTool
             IEnemyService enemyService = new EnemyService(_memoryService, hookManager);
             ISettingsService settingsService = new SettingsService(_memoryService);
             IEzStateService ezStateService = new EzStateService(_memoryService);
-            IItemService itemService = new ItemService(_memoryService);
+            IItemService itemService = new ItemService(_memoryService, hookManager);
             ISpEffectService spEffectService = new SpEffectService(_memoryService);
             IEmevdService emevdService = new EmevdService(_memoryService);
-            IFlaskService flaskService = new FlaskService(ezStateService, _memoryService);
             IEventLogReader eventLogReader = new EventLogReader(_memoryService);
             IParamRepository paramRepository = new ParamRepository();
             IGameTickService gameTickService = new GameTickService(_stateService);
@@ -82,16 +80,11 @@ namespace NightfarerTool
                 eventService, spEffectService, emevdService,
                 _dlcService, ezStateService, gameTickService, paramService, damageService, chrInsService
             );
-
-            TravelViewModel travelViewModel = new TravelViewModel(
-                travelService, eventService, _stateService,
-                _dlcService, emevdService, playerService,
-                gameTickService, hotkeyManager
-            );
+            
 
             EnemyViewModel enemyViewModel = new EnemyViewModel(
                 enemyService, _stateService, hotkeyManager, emevdService,
-                spEffectService, paramService, chrInsService
+                spEffectService, paramService, chrInsService, _dlcService
             );
 
             TargetViewModel targetViewModel = new TargetViewModel(
@@ -109,11 +102,11 @@ namespace NightfarerTool
             UtilityViewModel utilityViewModel = new UtilityViewModel(
                 utilityService, _stateService, ezStateService,
                 playerService, hotkeyManager, playerViewModel,
-                _dlcService, spEffectService, flaskService, paramService
+                _dlcService, spEffectService, paramService, eventService
             );
 
             ItemViewModel itemViewModel = new ItemViewModel(
-                itemService, _dlcService, _stateService, eventService, hotkeyManager
+                itemService, _dlcService, _stateService, eventService, playerService, gameTickService, hotkeyManager 
             );
 
             AdvancedViewModel advancedViewModel = new AdvancedViewModel(
@@ -126,7 +119,7 @@ namespace NightfarerTool
             var activateOnLaunchManager = new ActivateOnLaunchManager();
             
             ActivateOnLaunchViewModel activateOnLaunchViewModel = new ActivateOnLaunchViewModel(
-                playerViewModel,enemyViewModel,utilityViewModel, travelViewModel, eventViewModel, itemViewModel,activateOnLaunchManager,_stateService
+                playerViewModel,enemyViewModel,utilityViewModel,activateOnLaunchManager,_stateService
             );
 
             SettingsViewModel settingsViewModel = new SettingsViewModel(
@@ -236,7 +229,7 @@ namespace NightfarerTool
 
                     if (_loaded) return;
                     _loaded = true;
-    //                _dlcService.CheckDlc();
+                    _dlcService.CheckDlc();
                     _stateService.Publish(State.Loaded);
                     _hasPublishedLoaded = true;
                     CheckIfGameStart();
@@ -254,6 +247,7 @@ namespace NightfarerTool
             }
             else
             {
+                if (_loaded) _stateService.Publish(State.NotLoaded);
                 _hasCheckedPatch = false;
                 _loaded = false;
                 _attachedTime = null;

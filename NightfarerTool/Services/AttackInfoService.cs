@@ -27,17 +27,17 @@ public class AttackInfoService(IMemoryService memoryService, HookManager hookMan
             var attackInfoStart = CodeCaveOffsets.Base + CodeCaveOffsets.AttackInfoStart;
             var hookLoc = Offsets.Hooks.AttackInfo;
             var bytes = AsmLoader.GetAsmBytes(AsmScript.SaveAttackInfo);
-            Array.Copy(OriginalBytesByPatch.AttackInfo.GetOriginal(), 0, bytes, 0, 5);
 
             AsmHelper.WriteRelativeOffsets(bytes, new[]
             {
-                (code + 0x6, lockedTargetLoc, 7, 0x6 + 3),
-                (code + 0x1D, id, 6, 0x1D + 2),
-                (code + 0x23, writeIndex, 6, 0x23 + 2),
-                (code + 0x2C, attackInfoStart, 7, 0x2C + 3),
-                (code + 0x3D, id, 6, 0x3D + 2),
-                (code + 0xD6, writeIndex, 6, 0xD6 + 2),
-                (code + 0xEB, hookLoc + 5, 5, 0xEB + 1),
+                (code + 0x08, lockedTargetLoc, 7, 0x0B),
+                (code + 0x28, id, 6, 0x2A),
+                (code + 0x2E, writeIndex, 6, 0x30),
+                (code + 0x3A, attackInfoStart, 7, 0x3D),
+                (code + 0x4B, id, 6, 0x4D),
+                (code + 0xAE, writeIndex, 6, 0xB0),
+                (code + 0xB9, writeIndex, 6, 0xBB),
+                (code + 0xCB, hookLoc + 6, 5, 0xCC),
             });
             memoryService.WriteBytes(code, bytes);
             hookManager.InstallHook(code, hookLoc, OriginalBytesByPatch.AttackInfo.GetOriginal());
@@ -79,13 +79,14 @@ public class AttackInfoService(IMemoryService memoryService, HookManager hookMan
                 EnemyId = memoryService.Read<int>(baseAddr + 0x3C)
             };
             results.Add(info);
-            if (id > _lastProcessedId)
-                _lastProcessedId = id;
 
             memoryService.Write(baseAddr + 0x4, 0);
         }
 
         results.Sort((a, b) => a.MyId.CompareTo(b.MyId));
+        if (results.Count > 0)
+            _lastProcessedId = results[results.Count - 1].MyId;
+
         return results;
     }
 }

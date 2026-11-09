@@ -648,6 +648,7 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
 
 
@@ -704,6 +705,15 @@
                             </CheckBox>
                             <CheckBox Grid.Row="5" Grid.Column="0" Content="Draw Backstab" Margin="0,2,0,2"
                                       IsChecked="{Binding IsDrawBackstabViewEnabled}">
+                                <CheckBox.IsEnabled>
+                                    <MultiBinding Converter="{StaticResource BooleanAndConverter}">
+                                        <Binding Path="AreOptionsEnabled" />
+                                        <Binding Path="IsValidTarget" />
+                                    </MultiBinding>
+                                </CheckBox.IsEnabled>
+                            </CheckBox>
+                            <CheckBox Grid.Row="6" Grid.Column="0" Content="Draw Navigation Path" Margin="0,2,0,2"
+                                      IsChecked="{Binding IsDrawNavigationPathEnabled}">
                                 <CheckBox.IsEnabled>
                                     <MultiBinding Converter="{StaticResource BooleanAndConverter}">
                                         <Binding Path="AreOptionsEnabled" />

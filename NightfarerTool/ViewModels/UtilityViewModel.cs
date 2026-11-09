@@ -23,9 +23,6 @@ namespace NightfarerTool.ViewModels
         private const float Epsilon = 0.0001f;
 
         private bool _wasNoDeathEnabled;
-        private bool _wasTorrentNoDeathEnabled;
-
-        private ShopSelectorWindow _shopSelectorWindow;
 
         private readonly IUtilityService _utilityService;
         private readonly IEzStateService _ezStateService;
@@ -34,18 +31,12 @@ namespace NightfarerTool.ViewModels
         private readonly PlayerViewModel _playerViewModel;
         private readonly IDlcService _dlcService;
         private readonly ISpEffectService _spEffectService;
-        private readonly IFlaskService _flaskService;
         private readonly IParamService _paramService;
+        private readonly IEventService _eventService;
 
         public const int MaterialId01Offset = 0x0;
 
-        /* saving those just in case I decide to add no crafting cost
-        public const int MaterialId02Offset = 0x4;
-        public const int MaterialId03Offset = 0x8;
-        public const int MaterialId04Offset = 0xc;
-        public const int MaterialId05Offset = 0x10;
-        public const int MaterialId06Offset = 0x14;
-        */
+
         public const int ItemNum01Offset = 0x20;
         private List<byte[]>? _originalMaterialIds;
         private List<byte[]>? _originalItemNums;
@@ -55,29 +46,15 @@ namespace NightfarerTool.ViewModels
         private List<byte[]>? _originalReinforcePriceRate;
         private List<byte[]>? _originalBaseChangePriceRate;
 
-        // All Discardable
-        public const int EquipParamAccessoryDiscardOffset = 0x40;
-        public const int EquipParamGemDiscardOffset = 0x34;
-        public const int EquipParamGoodsDiscardOffset = 0x49;
-        public const int EquipParamProtectorDiscardOffset = 0xe3;
-        public const int EquipParamWeaponDiscardOffset = 0x109;
 
-        private List<byte[]>? _originalAccessoryDiscard;
-        private List<byte[]>? _originalGemDiscard;
-        private List<byte[]>? _originalGoodsDiscard;
-        private List<byte[]>? _originalProtectorDiscard;
-        private List<byte[]>? _originalWeaponDiscard;
-
-        private static readonly uint[] DisableGraceWarpIds = [4270, 4271, 4272, 4282, 4286, 4288];
         private readonly List<EquipMtrlUpgrades> _equipMtrlUpgrades = DataLoader.GetEquipMtrlUpgrades();
         private readonly Dictionary<uint, (int Material, int ItemNum)> _originalEquipMtrlUpgradeMaterials = new();
-
-        private readonly List<ShopCommand> _allShops;
 
         public UtilityViewModel(IUtilityService utilityService, IStateService stateService,
             IEzStateService ezStateService, IPlayerService playerService, HotkeyManager hotkeyManager,
             PlayerViewModel playerViewModel, IDlcService dlcService,
-            ISpEffectService spEffectService, IFlaskService flaskService, IParamService paramService)
+            ISpEffectService spEffectService, IParamService paramService,
+            IEventService eventService)
         {
             _utilityService = utilityService;
             _ezStateService = ezStateService;
@@ -86,38 +63,38 @@ namespace NightfarerTool.ViewModels
             _playerViewModel = playerViewModel;
             _dlcService = dlcService;
             _spEffectService = spEffectService;
-            _flaskService = flaskService;
             _paramService = paramService;
+            _eventService = eventService;
 
             stateService.Subscribe(State.AppStart, OnAppStart);
             stateService.Subscribe(State.Loaded, OnGameLoaded);
             stateService.Subscribe(State.NotLoaded, OnGameNotLoaded);
-//            stateService.Subscribe(State.FirstLoaded, OnGameFirstLoaded);
+            stateService.Subscribe(State.FirstLoaded, OnGameFirstLoaded);
             stateService.Subscribe(State.FadedIn, OnFadedIn);
 
 
             OpenLevelUpCommand = new DelegateCommand(OpenLevelUp);
-            OpenAllotCommand = new DelegateCommand(OpenAllot);
-            AttunementCommand = new DelegateCommand(OpenAttunement);
-            OpenPhysickCommand = new DelegateCommand(OpenPhysick);
-            OpenChestCommand = new DelegateCommand(OpenChest);
-            OpenGreatRunesCommand = new DelegateCommand(OpenGreatRunes);
-            OpenAowCommand = new DelegateCommand(OpenAow);
-            OpenAlterGarmentsCommand = new DelegateCommand(OpenAlterGarments);
             OpenUpgradeCommand = new DelegateCommand(OpenUpgrade);
             OpenSellCommand = new DelegateCommand(OpenSell);
-            OpenRebirthCommand = new DelegateCommand(OpenRebirth);
-            OpenShopSelectorCommand = new DelegateCommand(OpenShopSelector);
-            OpenShopCommand = new DelegateCommand<ShopCommand>(OpenShop);
+            OpenGarbShopCommand = new DelegateCommand(OpenGarbShop);
+            OpenSparringEquipmentMenuCommand = new DelegateCommand(OpenSparringEquipmentMenu);
+            OpenSparringSettingsMenuCommand = new DelegateCommand(OpenSparringSettingsMenu);
+            OpenCommenceExpeditionMenuCommand = new DelegateCommand(OpenCommenceExpeditionMenu);
+
+            OpenCatalogShopCommand = new DelegateCommand(OpenCatalogShop);
+            OpenJarShopCommand = new DelegateCommand(OpenJarShop);
+            OpenRelicMenuCommand = new DelegateCommand(OpenRelicMenu);
+            ConjureShiftingEarthCommand = new DelegateCommand<string>(ConjureShiftingEarth);
+            PassTimeCommand = new DelegateCommand(PassTime);
+            OpenLegendaryEnhanceShopCommand = new DelegateCommand(OpenLegendaryEnhanceShop);
+            OpenReplicateArmamentMenuCommand = new DelegateCommand(OpenReplicateArmamentMenu);
+
+
             MoveCamToPlayerCommand = new DelegateCommand(MoveCamToPlayer);
             MovePlayerToCamCommand = new DelegateCommand(MovePlayerToCam);
-            OpenMirrorCommand = new DelegateCommand(OpenMirror);
-            OpenSpiritTuningCommand = new DelegateCommand(OpenSpiritTuning);
             QuitoutCommand = new DelegateCommand(() => _utilityService.Quitout());
             EndExpeditionCommand = new DelegateCommand(() => _utilityService.EndExpedition());
 
-            _allShops = DataLoader.GetShops();
-            FilteredShops = new ObservableCollection<ShopCommand>();
 
             RegisterHotkeys();
             ApplyPrefs();
@@ -125,30 +102,24 @@ namespace NightfarerTool.ViewModels
 
         #region Commands
 
-        public ICommand SaveCommand { get; set; }
-        public ICommand TriggerNgCycleCommand { get; set; }
-
         public ICommand OpenLevelUpCommand { get; set; }
-        public ICommand OpenAllotCommand { get; set; }
-        public ICommand AttunementCommand { get; set; }
-        public ICommand OpenPhysickCommand { get; set; }
-        public ICommand OpenChestCommand { get; set; }
-        public ICommand OpenGreatRunesCommand { get; set; }
-        public ICommand OpenAowCommand { get; set; }
-        public ICommand OpenAlterGarmentsCommand { get; set; }
         public ICommand OpenUpgradeCommand { get; set; }
         public ICommand OpenSellCommand { get; set; }
-        public ICommand OpenRebirthCommand { get; set; }
-        public ICommand OpenShopSelectorCommand { get; set; }
-        public ICommand OpenShopCommand { get; }
+        public ICommand OpenGarbShopCommand { get; }
+        public ICommand OpenSparringEquipmentMenuCommand { get; }
+        public ICommand OpenSparringSettingsMenuCommand { get; }
+        public ICommand OpenCommenceExpeditionMenuCommand { get; }
         public ICommand MoveCamToPlayerCommand { get; }
         public ICommand MovePlayerToCamCommand { get; }
-        public ICommand UpgradeFlaskCommand { get; }
-        public ICommand IncreaseChargesCommand { get; }
-        public ICommand OpenMirrorCommand { get; }
         public ICommand QuitoutCommand { get; set; }
         public ICommand EndExpeditionCommand { get; set; }
-        public ICommand OpenSpiritTuningCommand { get; }
+        public ICommand OpenCatalogShopCommand { get; }
+        public ICommand OpenJarShopCommand { get; }
+        public ICommand OpenRelicMenuCommand { get; }
+        public ICommand ConjureShiftingEarthCommand { get; }
+        public ICommand PassTimeCommand { get; }
+        public ICommand OpenLegendaryEnhanceShopCommand { get; }
+        public ICommand OpenReplicateArmamentMenuCommand { get; }
 
         #endregion
 
@@ -472,42 +443,6 @@ namespace NightfarerTool.ViewModels
             }
         }
 
-        private string _shopsSearchText = string.Empty;
-
-        public string ShopsSearchText
-        {
-            get => _shopsSearchText;
-            set
-            {
-                if (SetProperty(ref _shopsSearchText, value))
-                {
-                    ApplyFilter();
-                }
-            }
-        }
-
-        public ObservableCollection<ShopCommand> FilteredShops { get; }
-
-        private ShopCommand _selectedShop;
-
-        public ShopCommand SelectedShop
-        {
-            get => _selectedShop;
-            set => SetProperty(ref _selectedShop, value);
-        }
-
-        private bool _isShowFullShopLineupEnabled;
-
-        public bool IsShowFullShopLineupEnabled
-        {
-            get => _isShowFullShopLineupEnabled;
-            set
-            {
-                if (!SetProperty(ref _isShowFullShopLineupEnabled, value)) return;
-                _utilityService.ToggleFullShopLineup(_isShowFullShopLineupEnabled);
-            }
-        }
-
         private const float FastGameSpeed = 7f;
         private bool _is7xSpeedActive;
 
@@ -618,13 +553,6 @@ namespace NightfarerTool.ViewModels
             AreOptionsEnabled = true;
             GameSpeed = _utilityService.GetSpeed();
             Fps = _utilityService.GetFps();
-            //      {
-            //          var playerIns = _playerService.GetPlayerIns();
-            //           foreach (var disableGraceWarpId in DisableGraceWarpIds)
-            //          {
-            //              _spEffectService.RemoveSpEffect(playerIns, disableGraceWarpId);
-            //          }
-            //      }
 
             if (IsDrawHitboxEnabled) _utilityService.ToggleDrawHitbox(true);
             if (IsDrawPoiseBarsEnabled)
@@ -643,13 +571,13 @@ namespace NightfarerTool.ViewModels
             _isRainToggleEnabled = _utilityService.IsToggleRainEnabled();
             OnPropertyChanged(nameof(IsRainToggleEnabled));
 
-            //      _ezStateService.RequestNewNpcTalk();
+            _ezStateService.RequestNewNpcTalk();
         }
 
         private void OnGameNotLoaded()
         {
             AreOptionsEnabled = false;
-            //           IsFreeCamEnabled = false;
+            IsFreeCamEnabled = false;
             if (IsDrawLowHitEnabled)
             {
                 _utilityService.ToggleDrawLowHit(false);
@@ -665,8 +593,6 @@ namespace NightfarerTool.ViewModels
 
         private void OnGameFirstLoaded()
         {
-            if (IsShowFullShopLineupEnabled) _utilityService.ToggleFullShopLineup(true);
-
             if (IsDrawPlayerSoundEnabled)
             {
                 _utilityService.PatchDebugFont();
@@ -674,7 +600,7 @@ namespace NightfarerTool.ViewModels
             }
 
 
-            //         IsDlcAvailable = _dlcService.IsDlcAvailable;
+            IsDlcAvailable = _dlcService.IsDlcAvailable;
         }
 
         private void OnFadedIn()
@@ -694,6 +620,24 @@ namespace NightfarerTool.ViewModels
 
         private void RegisterHotkeys()
         {
+            _hotkeyManager.RegisterAction(HotkeyActions.DisableKbForNoClip,
+                () => SafeExecute(() => IsNoClipKeyboardDisableEnabled = !IsNoClipKeyboardDisableEnabled));
+            _hotkeyManager.RegisterAction(HotkeyActions.ToggleRain,
+                () => SafeExecute(() => IsRainToggleEnabled = !IsRainToggleEnabled));
+            _hotkeyManager.RegisterAction(HotkeyActions.OpenCommenceExpeditionMenu,
+                () => SafeExecute(OpenCommenceExpeditionMenu));
+            _hotkeyManager.RegisterAction(HotkeyActions.OpenCatalogShop,
+                () => SafeExecute(OpenCatalogShop));
+            _hotkeyManager.RegisterAction(HotkeyActions.OpenJarShop,
+                () => SafeExecute(OpenJarShop));
+            _hotkeyManager.RegisterAction(HotkeyActions.OpenRelicMenu,
+                () => SafeExecute(OpenRelicMenu));
+            _hotkeyManager.RegisterAction(HotkeyActions.PassTime,
+                () => SafeExecute(PassTime));
+            _hotkeyManager.RegisterAction(HotkeyActions.OpenLegendaryEnhanceShop,
+                () => SafeExecute(OpenLegendaryEnhanceShop));
+            _hotkeyManager.RegisterAction(HotkeyActions.OpenReplicateArmamentMenu,
+                () => SafeExecute(OpenReplicateArmamentMenu));
             _hotkeyManager.RegisterAction(HotkeyActions.Noclip, () => { IsNoClipEnabled = !IsNoClipEnabled; });
             _hotkeyManager.RegisterAction(HotkeyActions.IncreaseNoClipSpeed, () =>
             {
@@ -733,19 +677,8 @@ namespace NightfarerTool.ViewModels
             _hotkeyManager.RegisterAction(HotkeyActions.DrawLowHit, () => IsDrawLowHitEnabled = !IsDrawLowHitEnabled);
             _hotkeyManager.RegisterAction(HotkeyActions.DrawHighHit,
                 () => IsDrawHighHitEnabled = !IsDrawHighHitEnabled);
-            _hotkeyManager.RegisterAction(HotkeyActions.LevelUp, () => SafeExecute(OpenLevelUp));
-            _hotkeyManager.RegisterAction(HotkeyActions.AllotFlasks, () => SafeExecute(OpenAllot));
-            _hotkeyManager.RegisterAction(HotkeyActions.MemorizeSpells, () => SafeExecute(OpenAttunement));
-            _hotkeyManager.RegisterAction(HotkeyActions.MixPhysick, () => SafeExecute(OpenPhysick));
-            _hotkeyManager.RegisterAction(HotkeyActions.OpenChest, () => SafeExecute(OpenChest));
-            _hotkeyManager.RegisterAction(HotkeyActions.GreatRunes, () => SafeExecute(OpenGreatRunes));
-            _hotkeyManager.RegisterAction(HotkeyActions.AshesOfWar, () => SafeExecute(OpenAow));
-            _hotkeyManager.RegisterAction(HotkeyActions.AlterGarments, () => SafeExecute(OpenAlterGarments));
             _hotkeyManager.RegisterAction(HotkeyActions.Upgrade, () => SafeExecute(OpenUpgrade));
-            _hotkeyManager.RegisterAction(HotkeyActions.Sell, () => SafeExecute(OpenSell));
-            _hotkeyManager.RegisterAction(HotkeyActions.Rebirth, () => SafeExecute(OpenRebirth));
 
-            _hotkeyManager.RegisterAction(HotkeyActions.OpenShopWindow, OpenShopSelector);
             _hotkeyManager.RegisterAction(HotkeyActions.ToggleFreeCamPlayerMovement, () =>
             {
                 if (!IsFreeCamEnabled) return;
@@ -764,17 +697,27 @@ namespace NightfarerTool.ViewModels
                 () => SafeExecute(() => { IsNoUpgradeCostEnabled = !IsNoUpgradeCostEnabled; }));
 
 
-            _hotkeyManager.RegisterAction(HotkeyActions.HideMap, () => _isHideMapEnabled = !IsHideMapEnabled);
+            _hotkeyManager.RegisterAction(HotkeyActions.HideMap, () => IsHideMapEnabled = !IsHideMapEnabled);
             _hotkeyManager.RegisterAction(HotkeyActions.HideCharacters,
-                () => _isHideCharactersEnabled = !IsHideCharactersEnabled);
-            _hotkeyManager.RegisterAction(HotkeyActions.OpenMirror, () => SafeExecute(OpenMirror));
-            _hotkeyManager.RegisterAction(HotkeyActions.DisableKbForNoClip,
-                () => _isNoClipKeyboardDisableEnabled = !IsNoClipKeyboardDisableEnabled);
-            _hotkeyManager.RegisterAction(HotkeyActions.Quitout, () => _utilityService.Quitout());
-            _hotkeyManager.RegisterAction(HotkeyActions.EndExpedition, () => _utilityService.EndExpedition());
-            _hotkeyManager.RegisterAction(HotkeyActions.OpenSpiritTuning, () => SafeExecute(OpenSpiritTuning));
-            _hotkeyManager.RegisterAction(HotkeyActions.DisableKbForNoClip,
-                () => _isNoClipKeyboardDisableEnabled = !IsNoClipKeyboardDisableEnabled);
+                () => IsHideCharactersEnabled = !IsHideCharactersEnabled);
+            _hotkeyManager.RegisterAction(HotkeyActions.OpenGarbShop, () => SafeExecute(OpenGarbShop));
+            _hotkeyManager.RegisterAction(HotkeyActions.OpenSparringEquipmentMenu,
+                () => SafeExecute(OpenSparringEquipmentMenu));
+            _hotkeyManager.RegisterAction(HotkeyActions.OpenSparringSettingsMenu,
+                () => SafeExecute(OpenSparringSettingsMenu));
+            _hotkeyManager.RegisterAction(HotkeyActions.Quitout, () => SafeExecute(_utilityService.Quitout));
+            _hotkeyManager.RegisterAction(HotkeyActions.EndExpedition,
+                () => SafeExecute(_utilityService.EndExpedition));
+            _hotkeyManager.RegisterAction(HotkeyActions.Crater,
+                () => ConjureShiftingEarth("0"));
+            _hotkeyManager.RegisterAction(HotkeyActions.Mountaintop,
+                () => ConjureShiftingEarth("1"));
+            _hotkeyManager.RegisterAction(HotkeyActions.RottedWoods,
+                () => ConjureShiftingEarth("2"));
+            _hotkeyManager.RegisterAction(HotkeyActions.Noklateo,
+                () => ConjureShiftingEarth("3"));
+            _hotkeyManager.RegisterAction(HotkeyActions.GreatHollow,
+                () => ConjureShiftingEarth("4"));
         }
 
         private void SafeExecute(Action action)
@@ -818,36 +761,98 @@ namespace NightfarerTool.ViewModels
         }
 
         private void OpenLevelUp() => _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.LevelUp);
-        private void OpenAllot() => _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.OpenAllot);
 
-        private void OpenAttunement() =>
-            _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.OpenAttunement);
+        private void OpenGarbShop()
+        {
+            bool additionalGarbs = _eventService.GetEvent(6060);
 
-        private void OpenPhysick() => _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.OpenPhysick);
-        private void OpenChest() => _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.OpenChest);
+            var additionalStart = additionalGarbs ? 14000 : -1;
+            var additionalEnd = additionalGarbs ? 14999 : -1;
 
-        private void OpenGreatRunes() =>
-            _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.OpenGreatRunes);
+            _ezStateService.ExecuteTalkCommand(
+                EzState.TalkCommands.OpenGarbShop(additionalStart, additionalEnd));
+        }
 
-        private void OpenAow() => _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.OpenAow);
+        private void OpenSparringEquipmentMenu() =>
+            _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.OpenSparringEquipmentMenu);
 
-        private void OpenAlterGarments() =>
-            _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.OpenAlterGarments);
+        private void OpenSparringSettingsMenu() =>
+            _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.OpenSparringSettingsMenu);
 
-        private void OpenRebirth() => _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.Rebirth);
+        private void OpenCommenceExpeditionMenu() =>
+            _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.OpenCommenceExpeditionMenu);
 
-        private void OpenMirror() => _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.OpenMirror);
-
-        private void OpenSpiritTuning() => _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.OpenSpiritTuning);
 
         private void OpenUpgrade()
         {
-            foreach (var upgradeMenuFlag in EzState.TalkCommands.UpgradeMenuFlags)
-            {
-                _ezStateService.ExecuteTalkCommand(upgradeMenuFlag);
-            }
-
+            _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.ClearTalkActionState);
             _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.OpenUpgrade);
+        }
+
+        private static readonly long[] ShiftingEarthFlags =
+            [6070, 6071, 6072, 6073, 6074];
+
+        private void OpenCatalogShop()
+        {
+            _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.OpenCatalogShop, _playerService.GetHandle());
+        }
+
+        private void OpenJarShop()
+        {
+            _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.OpenJarShop, _playerService.GetHandle());
+        }
+
+        private void OpenRelicMenu()
+        {
+            _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.OpenRelicMenu);
+        }
+
+        private bool IsAtRoundtable() =>
+            AreOptionsEnabled && (_playerService.GetBlockId() >> 24) == 10;
+
+        private void ConjureShiftingEarth(string? selection)
+        {
+            if (!IsAtRoundtable() ||
+                !int.TryParse(selection, out int index) ||
+                (uint)index >= (uint)ShiftingEarthFlags.Length)
+                return;
+
+            if (index == 4 && !IsDlcAvailable)
+                return;
+
+            _eventService.SetEvents(ShiftingEarthFlags, false);
+            _eventService.SetEvents([6080, 6081, 6082, 6083], false);
+            _eventService.SetEvents([6085, 6086, 6087, 6088], false);
+
+            _eventService.SetEvent(ShiftingEarthFlags[index], true);
+            _eventService.SetEvent(10002170, true);
+            _eventService.SetEvent(10002171, true);
+            _eventService.SetEvent(10001900 + index, true);
+        }
+
+        private void PassTime()
+        {
+            if (!IsAtRoundtable() ||
+                !ShiftingEarthFlags.Any(flag => _eventService.GetEvent(flag)))
+                return;
+
+            long requestFlag = _eventService.GetEvent(10002171)
+                ? 10002172
+                : 10002160;
+
+            _eventService.SetEvent(requestFlag, true);
+        }
+
+        private void OpenLegendaryEnhanceShop()
+        {
+            _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.ClearTalkActionState);
+            _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.OpenLegendaryEnhanceShop);
+        }
+
+        private void OpenReplicateArmamentMenu()
+        {
+            _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.ClearTalkActionState);
+            _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.OpenReplicateArmamentMenu);
         }
 
         private void OpenSell()
@@ -856,49 +861,6 @@ namespace NightfarerTool.ViewModels
             _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.OpenSell, playerHandle);
         }
 
-        private void OpenShopSelector()
-        {
-            if (_shopSelectorWindow != null && _shopSelectorWindow.IsVisible)
-            {
-                _shopSelectorWindow.Activate();
-                return;
-            }
-
-            _shopSelectorWindow = new ShopSelectorWindow
-            {
-                DataContext = this
-            };
-
-            ApplyFilter();
-            _shopSelectorWindow.Closed += (sender, args) => _shopSelectorWindow = null;
-            _shopSelectorWindow.Show();
-        }
-
-        private void ApplyFilter()
-        {
-            FilteredShops.Clear();
-
-            var filtered = _allShops.AsEnumerable();
-
-            if (!IsDlcAvailable)
-            {
-                filtered = filtered.Where(s => !s.IsDlc);
-            }
-
-            if (!string.IsNullOrWhiteSpace(ShopsSearchText))
-            {
-                var searchLower = ShopsSearchText.ToLowerInvariant();
-                filtered = filtered.Where(s =>
-                    s.Name.ToLowerInvariant().Contains(searchLower));
-            }
-
-            foreach (var shop in filtered)
-            {
-                FilteredShops.Add(shop);
-            }
-        }
-
-        private void OpenShop(ShopCommand shop) => _ezStateService.ExecuteTalkCommand(shop.Command);
 
         private void MoveCamToPlayer() => _utilityService.MoveCamToPlayer();
         private void MovePlayerToCam() => _utilityService.MovePlayerToCam();

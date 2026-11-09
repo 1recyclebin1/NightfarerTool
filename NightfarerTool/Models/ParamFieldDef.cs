@@ -12,11 +12,11 @@ public class ParamFieldDef
     public int? BitPos { get; set; }
     public int? BitWidth { get; set; }
     public string DisplayName { get; set; }
+    public string Description { get; set; }
     
     public double? Minimum { get; set; }
     public double? Maximum { get; set; }
     public int Offset { get; set; }
     
-    public string EnumType { get; set; }
     
 }

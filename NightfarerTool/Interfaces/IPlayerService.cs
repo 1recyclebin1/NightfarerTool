@@ -12,7 +12,8 @@ public interface IPlayerService
     Vector3 GetPlayerPos();
     void SetPlayerPos(Vector3 pos);
     void SavePos(int index);
-    void RestorePos(int index);
+    bool RestorePos(int index, out bool requiresLoading);
+    bool MoveToPositionNearby(Position position, bool snapToGround = false);
     void MoveToPosition(Position targetPosition);
     nint GetPlayerIns();
     uint GetBlockId();
@@ -35,7 +36,6 @@ public interface IPlayerService
     void ToggleNoDamage(bool isNoDamageEnabled);
     void ToggleNoHit(bool isNoHitEnabled);
     void ToggleLockHp(bool isEnabled);
-    void ToggleNoRuneGain(bool isNoRuneGainEnabled);
     void ToggleNoRuneLoss(bool isNoRuneLossEnabled);
     void GiveRunes(nint runes);
     void GiveMurks(nint murks);

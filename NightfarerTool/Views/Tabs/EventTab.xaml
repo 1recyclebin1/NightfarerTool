@@ -153,8 +153,9 @@
 
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="152" />
-                        <ColumnDefinition Width="170" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
 
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
@@ -168,36 +169,45 @@
                     <Button Grid.Row="0" Grid.Column="0"
                             Content="Unlock All Nightfarers"
                             IsEnabled="{Binding AreOptionsEnabled}"
-                            Command="{Binding UnlockWhetbladesCommand}"
-                            Width="152"
+                            Command="{Binding UnlockAllHeroesCommand}"
+                            Width="162"
                             HorizontalAlignment="Left"
                             Margin="0, 0, 0,2" />
 
 
                     <Button Grid.Row="0" Grid.Column="1"
-                            Content="Unlock All Skins"
-                            Command="{Binding FightEldenBeastCommand}"
-                            IsEnabled="{Binding AreOptionsEnabled}"
-                            Width="152"
-                            HorizontalAlignment="Left"
-                            Margin="10, 0, 0,2" />
-
-
-                    <Button Grid.Row="1" Grid.Column="0"
                             Content="Unlock All Expeditions"
-                            Command="{Binding FightFortissaxCommand}"
+                            Command="{Binding UnlockAllExpeditionsCommand}"
                             IsEnabled="{Binding AreOptionsEnabled}"
-                            Margin="0,5,0,2"
-                            Width="152"
+                            Margin="10,0,0,2"
+                            Width="162"
                             HorizontalAlignment="Left">
                     </Button>
-
-                    <Button Grid.Row="1" Grid.Column="1" Content="Unlock All Gestures"
+                    
+                    <Button Grid.Row="0" Grid.Column="2" Content="Unlock All Gestures"
                             IsEnabled="{Binding AreOptionsEnabled}"
                             Command="{Binding UnlockGesturesCommand}"
-                            Margin="10, 5, 0,2"
-                            Width="152"
+                            Margin="10, 0, 0,2"
+                            Width="162"
                             HorizontalAlignment="Left" />
+
+
+                    
+                    <Button Grid.Row="1" Grid.Column="0"
+                            Content="Unlock All Skins"
+                            Command="{Binding UnlockAllHeroSkinsCommand}"
+                            IsEnabled="{Binding AreOptionsEnabled}"
+                            Width="162"
+                            HorizontalAlignment="Left"
+                            Margin="0, 3, 0,2" />
+
+                    <Button Grid.Row="1" Grid.Column="1"
+                            Content="Unlock All Shifting Earths"
+                            Command="{Binding UnlockAllShiftingEarthsCommand}"
+                            IsEnabled="{Binding AreOptionsEnabled}"
+                            Width="162"
+                            HorizontalAlignment="Left"
+                            Margin="10, 3, 0,2" />
                 </Grid>
             </StackPanel>
         </Border>

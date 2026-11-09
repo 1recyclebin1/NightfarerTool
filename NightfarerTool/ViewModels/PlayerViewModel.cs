@@ -31,6 +31,7 @@ namespace NightfarerTool.ViewModels
         private readonly IPlayerService _playerService;
         private readonly IParamService _paramService;
 
+        private CharacterState _pendingRestoreState;
         private readonly CharacterState _saveState1 = new();
         private readonly CharacterState _saveState2 = new();
 
@@ -377,21 +378,7 @@ namespace NightfarerTool.ViewModels
                 }
             }
         }
-
-        private bool _isNoRollEnabled;
-
-        public bool IsNoRollEnabled
-        {
-            get => _isNoRollEnabled;
-            set
-            {
-                if (SetProperty(ref _isNoRollEnabled, value))
-                {
-                    _playerService.ToggleNoRoll(_isNoRollEnabled);
-                }
-            }
-        }
-
+        
         private bool _isSetRfbsOnLoadEnabled;
 
         public bool IsSetRfbsOnLoadEnabled
@@ -600,21 +587,6 @@ namespace NightfarerTool.ViewModels
                 if (SetProperty(ref _isNoRuneLossEnabled, value))
                 {
                     _playerService.ToggleNoRuneLoss(_isNoRuneLossEnabled);
-                }
-            }
-        }
-
-
-        private bool _isNoRuneGainEnabled;
-
-        public bool IsNoRuneGainEnabled
-        {
-            get => _isNoRuneGainEnabled;
-            set
-            {
-                if (SetProperty(ref _isNoRuneGainEnabled, value))
-                {
-                    _playerService.ToggleNoRuneGain(_isNoRuneGainEnabled);
                 }
             }
         }
@@ -921,7 +893,7 @@ namespace NightfarerTool.ViewModels
             RefreshHeroStats(true);
             _gameTickService.Subscribe(PlayerTick);
             _pauseUpdates = false;
-//            IsDlcAvailable = _dlcService.IsDlcAvailable;
+            IsDlcAvailable = _dlcService.IsDlcAvailable;
         }
 
         private void OnFadedIn()
@@ -930,11 +902,11 @@ namespace NightfarerTool.ViewModels
             if (IsNoDeathEnabled) _playerService.ToggleNoDeath(true);
             if (IsNoDamageEnabled) _playerService.ToggleNoDamage(true);
             if (IsNoHitEnabled) _playerService.ToggleNoHit(true);
-            if (IsNoRollEnabled) _playerService.ToggleNoRoll(true);
             if (IsNoSkillCooldownEnabled) _playerService.NoSkillCooldown(true);
             if (IsNoUltimateCooldownEnabled) _playerService.NoUltimateCooldown(true);
             if (IsInfiniteStaminaEnabled) _playerService.ToggleDebugFlag(ChrDbgFlags.InfiniteStam, true);
             if (IsInfiniteFpEnabled) _playerService.ToggleDebugFlag(ChrDbgFlags.InfiniteFp, true);
+            RestoreSavedState();
         }
 
         private void OnGameFirstLoaded()
@@ -944,7 +916,6 @@ namespace NightfarerTool.ViewModels
             if (IsInfinitePoiseEnabled) _playerService.ToggleInfinitePoise(true);
             if (IsSilentEnabled) _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.Silent, true);
             if (IsHiddenEnabled) _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.Hidden, true);
-            if (IsNoRuneGainEnabled) _playerService.ToggleNoRuneGain(true);
 
             if (IsDamageMultiplierEnabled)
                 _damageService.ToggleDamageMultiplier(true, OutgoingDamageMultiplier, IncomingDamageMultiplier);
@@ -966,6 +937,22 @@ namespace NightfarerTool.ViewModels
 
         private void RegisterHotkeys()
         {
+            _hotkeyManager.RegisterAction(HotkeyActions.SetMaxFp,
+                () => SafeExecute(SetMaxFp));
+            _hotkeyManager.RegisterAction(HotkeyActions.EmptyFp,
+                () => SafeExecute(EmptyFp));
+            _hotkeyManager.RegisterAction(HotkeyActions.PlayerSetCustomFp,
+                () => SafeExecute(SetCustomFp));
+            _hotkeyManager.RegisterAction(HotkeyActions.PlayerLevelUp,
+                () => SafeExecute(LevelUp));
+            _hotkeyManager.RegisterAction(HotkeyActions.GiveCurrency,
+                () => SafeExecute(GiveCurrency));
+            _hotkeyManager.RegisterAction(HotkeyActions.ChangeHero,
+                () => SafeExecute(ChangeHero));
+            _hotkeyManager.RegisterAction(HotkeyActions.NoSkillCooldown,
+                () => SafeExecute(() => IsNoSkillCooldownEnabled = !IsNoSkillCooldownEnabled));
+            _hotkeyManager.RegisterAction(HotkeyActions.NoUltimateCooldown,
+                () => SafeExecute(() => IsNoUltimateCooldownEnabled = !IsNoUltimateCooldownEnabled));
             _hotkeyManager.RegisterAction(HotkeyActions.SetRfbs, SetRfbs);
             _hotkeyManager.RegisterAction(HotkeyActions.SetMaxHp, SetMaxHp);
             _hotkeyManager.RegisterAction(HotkeyActions.SavePos1, () => SavePosition(0));
@@ -992,25 +979,18 @@ namespace NightfarerTool.ViewModels
                 () => SetSpeed(Math.Min(10, PlayerSpeed + 0.25f)));
             _hotkeyManager.RegisterAction(HotkeyActions.DecreasePlayerSpeed,
                 () => SetSpeed(Math.Max(0, PlayerSpeed - 0.25f)));
-            _hotkeyManager.RegisterAction(HotkeyActions.RuneArc, () => SafeExecute(ApplyRuneArc));
-            _hotkeyManager.RegisterAction(HotkeyActions.Rest, () => SafeExecute(Rest));
             _hotkeyManager.RegisterAction(HotkeyActions.PlayerSetCustomHp, SetCustomHp);
             _hotkeyManager.RegisterAction(HotkeyActions.NoHit, () => { IsNoHitEnabled = !IsNoHitEnabled; });
             _hotkeyManager.RegisterAction(HotkeyActions.HealOverTime, () => { IsHotEnabled = !IsHotEnabled; });
 
             _hotkeyManager.RegisterAction(HotkeyActions.RfbsOnLoad,
                 () => { IsSetRfbsOnLoadEnabled = !IsSetRfbsOnLoadEnabled; });
-            _hotkeyManager.RegisterAction(HotkeyActions.NoRunesFromEnemies,
-                () => { IsNoRuneGainEnabled = !IsNoRuneGainEnabled; });
             _hotkeyManager.RegisterAction(HotkeyActions.NoRuneLossOnDeath,
                 () => { IsNoRuneLossEnabled = !IsNoRuneLossEnabled; });
-            _hotkeyManager.RegisterAction(HotkeyActions.ToggleResetEnemiesWithRest,
-                () => { IsResetWorldIncluded = !IsResetWorldIncluded; });
             _hotkeyManager.RegisterAction(HotkeyActions.Level1, SetRuneLevelOne);
             _hotkeyManager.RegisterAction(HotkeyActions.MaxLevel, SetMaxLevel);
             _hotkeyManager.RegisterAction(HotkeyActions.FpRegen, () => { IsFpRegenEnabled = !IsFpRegenEnabled; });
             _hotkeyManager.RegisterAction(HotkeyActions.LockHp, () => { IsHpLocked = !IsHpLocked; });
-            _hotkeyManager.RegisterAction(HotkeyActions.NoRoll, () => { IsNoRollEnabled = !IsNoRollEnabled; });
         }
 
         private void SafeExecute(Action action)
@@ -1309,14 +1289,30 @@ namespace NightfarerTool.ViewModels
         {
             int index = Convert.ToInt32(parameter);
 
+            if (!AreOptionsEnabled || _pauseUpdates) return;
             if (index == 0 && !IsPos1Saved) return;
             if (index == 1 && !IsPos2Saved) return;
-            _playerService.RestorePos(index);
-            if (!IsStateIncluded) return;
 
-            var state = index == 0 ? _saveState1 : _saveState2;
-            if (IsStateIncluded && state.IncludesState)
+            if (!_playerService.RestorePos(index, out bool requiresLoading))
             {
+                return;
+            }
+
+            var saved = index == 0 ? _saveState1 : _saveState2;
+            if (!IsStateIncluded || !saved.IncludesState) return;
+
+            _pendingRestoreState = new CharacterState { Hp = saved.Hp, Fp = saved.Fp, Sp = saved.Sp };
+
+            if (!requiresLoading) RestoreSavedState();
+        }
+        
+        private void RestoreSavedState()
+        {
+            if (_pendingRestoreState != null)
+            {
+                var state = _pendingRestoreState;
+                _pendingRestoreState = null;
+
                 _playerService.SetHp(state.Hp);
                 _playerService.SetFp(state.Fp);
                 _playerService.SetSp(state.Sp);

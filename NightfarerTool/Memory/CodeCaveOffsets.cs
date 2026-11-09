@@ -65,7 +65,7 @@ namespace NightfarerTool.Memory
 
         public const int LookedUpChrIns = 0x1900;
         public const int LionCooldownHook = 0x1A00;
-        
+
 
         public const int InfinitePoise = 0x1b30; // 0x6F
 
@@ -109,5 +109,13 @@ namespace NightfarerTool.Memory
         public const int PoiseMultCode = 0x3600; // 0x70
         public const int PoiseOutFactor = 0x3680;
         public const int PoiseInFactor = 0x3684;
+
+        public enum NearbyRestore
+        {
+            Code = 0x4A00, // 0x270
+            Request = 0x4E00 // 0x100
+        }
+        
+        public const int ItemSpawn = 0x5000;
     }
 }

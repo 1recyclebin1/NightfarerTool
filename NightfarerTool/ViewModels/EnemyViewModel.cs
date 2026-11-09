@@ -6,8 +6,6 @@ using NightfarerTool.Core;
 using NightfarerTool.Enums;
 using NightfarerTool.GameIds;
 using NightfarerTool.Interfaces;
-using NightfarerTool.Memory;
-using NightfarerTool.Models;
 using NightfarerTool.Utilities;
 using System.Windows.Threading;
 
@@ -21,26 +19,28 @@ public class EnemyViewModel : BaseViewModel
     private readonly ISpEffectService _spEffectService;
     private readonly IParamService _paramService;
     private readonly IChrInsService _chrInsService;
+    private readonly IDlcService _dlcService;
 
-    public const uint LionBossEntityId = 20000800;
-    public const int LionBossNpcParamId = 52100088;
+    public const uint LionBossEntityId = 52110800;
+    public const int LionBossNpcParamId = 52100010;
 
     public const int LightningAnimationId = 20002;
-    public const int DeathblightAnimationId = 20003;
     public const int FrostAnimationId = 20004;
     public const int WindAnimationId = 20006;
 
-    public const int LightningPhaseSpEffectRowId = 20011210;
-    public const int DeathblightPhaseSpEffectRowId = 20011218;
-    public const int FrostPhaseSpEffectRowId = 20011211;
-    public const int WindPhaseSpEffectRowId = 20011212;
+    public const int LightningPhaseSpEffectRowId = 60210;
+    public const int FrostPhaseSpEffectRowId = 60211;
+    public const int WindPhaseSpEffectRowId = 60212;
     private const int SpEffectDurationOffset = 0x8;
     private const float SpEffectDuration = 120f;
     private const float LockedSpEffectDuration = -1f;
-    public const int LionPhaseTransition = 20011216;
+    public const int LionPhaseTransition = 60216;
     private const float LionPhaseTransitionDuration = 30f;
-    public const int LionTriplePhaseTransition = 20011237;
+    public const int LionTriplePhaseTransition = 60237;
+
     private const float LionTripleTransitionDuration = 15f;
+    // 60237
+    // 60216
 
     // Gladius
 
@@ -110,7 +110,6 @@ public class EnemyViewModel : BaseViewModel
     private static readonly uint[] LionBossPhaseSpEffectRowIds =
     {
         LightningPhaseSpEffectRowId,
-        DeathblightPhaseSpEffectRowId,
         FrostPhaseSpEffectRowId,
         WindPhaseSpEffectRowId
     };
@@ -118,16 +117,13 @@ public class EnemyViewModel : BaseViewModel
 
     public const int NpcParamTableIndex = 6;
     public const int NpcParamSlotIndex = 0;
-    public static readonly BitFlag InitializeDead = new(0x14D, 1 << 3);
 
-    public const int PhaseTransitionCooldownSpEffectId = 20011216;
+    public const int PhaseTransitionCooldownSpEffectId = 60216;
 
-
-    public SearchableGroupedCollection<string, BossRevive> BossRevives { get; }
 
     public EnemyViewModel(IEnemyService enemyService, IStateService stateService, HotkeyManager hotkeyManager,
         IEmevdService emevdService, ISpEffectService spEffectService,
-        IParamService paramService, IChrInsService chrInsService)
+        IParamService paramService, IChrInsService chrInsService, IDlcService dlcService)
     {
         _enemyService = enemyService;
         _hotkeyManager = hotkeyManager;
@@ -135,6 +131,7 @@ public class EnemyViewModel : BaseViewModel
         _spEffectService = spEffectService;
         _paramService = paramService;
         _chrInsService = chrInsService;
+        _dlcService = dlcService;
 
         stateService.Subscribe(State.Loaded, OnGameLoaded);
         stateService.Subscribe(State.NotLoaded, OnGameNotLoaded);
@@ -144,15 +141,8 @@ public class EnemyViewModel : BaseViewModel
         SetLionBossLightningPhaseCommand = new DelegateCommand(ForceLionBossLightningPhase);
         SetLionBossFrostPhaseCommand = new DelegateCommand(ForceLionBossFrostPhase);
         SetLionBossWindPhaseCommand = new DelegateCommand(ForceLionBossWindPhase);
-        SetLionBossDeathblightPhaseCommand = new DelegateCommand(ForceLionBossDeathblightPhase);
 
         _gladiusStateTimer.Tick += (_, _) => RefreshGladiusState();
-
-
-        BossRevives = new SearchableGroupedCollection<string, BossRevive>(
-            DataLoader.GetBossRevives(),
-            (bossRevive, search) => bossRevive.BossName.ToLower().Contains(search) ||
-                                    bossRevive.Area.ToLower().Contains(search));
 
         RegisterHotkeys();
     }
@@ -341,6 +331,7 @@ public class EnemyViewModel : BaseViewModel
     private void OnGameLoaded()
     {
         AreOptionsEnabled = true;
+        IsDlcAvailable = _dlcService.IsDlcAvailable;
         _gladiusStateTimer.Start();
     }
 
@@ -365,6 +356,14 @@ public class EnemyViewModel : BaseViewModel
             _enemyService.SetTargetViewMaxDist(ReducedTargetViewDistance);
     }
 
+    private bool _isDlcAvailable;
+
+    public bool IsDlcAvailable
+    {
+        get => _isDlcAvailable;
+        set => SetProperty(ref _isDlcAvailable, value);
+    }
+
     private void OnEnmemiesTabActivated()
     {
         if (!AreOptionsEnabled) return;
@@ -380,6 +379,10 @@ public class EnemyViewModel : BaseViewModel
 
     private void RegisterHotkeys()
     {
+        _hotkeyManager.RegisterAction(HotkeyActions.GladiusLockPhase,
+            () => SafeExecute(() => IsGladiusPhaseLockEnabled = !IsGladiusPhaseLockEnabled));
+        _hotkeyManager.RegisterAction(HotkeyActions.EverdarkGladiusLockPhase,
+            () => SafeExecute(() => IsEverdarkGladiusPhaseLockEnabled = !IsEverdarkGladiusPhaseLockEnabled));
         _hotkeyManager.RegisterAction(HotkeyActions.AllNoDeath, () => { IsNoDeathEnabled = !IsNoDeathEnabled; });
         _hotkeyManager.RegisterAction(HotkeyActions.AllNoDamage, () => { IsNoDamageEnabled = !IsNoDamageEnabled; });
         _hotkeyManager.RegisterAction(HotkeyActions.AllNoHit, () => { IsNoHitEnabled = !IsNoHitEnabled; });
@@ -407,24 +410,7 @@ public class EnemyViewModel : BaseViewModel
     }
 
     #region Lion stuff
-
-    private void ApplyLionSpEffects(uint entityId)
-    {
-        var chrIns = _chrInsService.ChrInsByEntityId(entityId);
-        if (chrIns == 0) return;
-        _spEffectService.ApplySpEffect(chrIns, PhaseTransitionCooldownSpEffectId);
-        _spEffectService.ApplySpEffect(chrIns,
-            LionTriplePhaseTransition); //Some 15sec duration speffect, needed for no triple phase attack in lightning phase
-        _spEffectService.ApplySpEffect(chrIns, 20011245); // Phase 2 active
-    }
-
-    private void RemoveLionSpEffects(uint entityId)
-    {
-        var chrIns = _chrInsService.ChrInsByEntityId(entityId);
-        if (chrIns == 0) return;
-        _spEffectService.RemoveSpEffect(chrIns, PhaseTransitionCooldownSpEffectId);
-        _spEffectService.RemoveSpEffect(chrIns, LionTriplePhaseTransition);
-    }
+    
 
     private void ForceLionBossLightningPhase()
     {
@@ -444,11 +430,6 @@ public class EnemyViewModel : BaseViewModel
             Emevd.EmevdCommands.ForceAnimationPlayback(LionBossEntityId, WindAnimationId));
     }
 
-    private void ForceLionBossDeathblightPhase()
-    {
-        _emevdService.ExecuteEmevdCommand(
-            Emevd.EmevdCommands.ForceAnimationPlayback(LionBossEntityId, DeathblightAnimationId));
-    }
 
     private bool _isLionPhaseLockEnabled;
 
@@ -457,52 +438,39 @@ public class EnemyViewModel : BaseViewModel
         get => _isLionPhaseLockEnabled;
         set
         {
-            if (!SetProperty(ref _isLionPhaseLockEnabled, value)) return;
-
-            _enemyService.ToggleLionCooldownHook(value, LionBossNpcParamId);
-
-            if (value) ApplyLionSpEffects(LionBossEntityId);
-            else RemoveLionSpEffects(LionBossEntityId);
-
-            SetLionPhaseSpEffectsLockState(
-                LionBossEntityId,
-                value,
-                LionBossPhaseSpEffectRowIds);
-
-            SetLionTransitionSpEffectsLockState(LionBossEntityId, value);
+            if (SetProperty(ref _isLionPhaseLockEnabled, value))
+                SetLionPhaseLock(value);
         }
     }
 
-    private void SetLionPhaseSpEffectsLockState(
-        uint entityId,
-        bool locked,
-        uint[] spEffectRowIds)
+    private void SetLionPhaseLock(bool locked)
     {
-        var chrIns = _chrInsService.ChrInsByEntityId(entityId);
-        if (chrIns == 0) return;
+        var chrIns = _chrInsService.ChrInsByEntityId(LionBossEntityId);
 
-        var duration = locked ? LockedSpEffectDuration : SpEffectDuration;
+        bool transitionUpdated = WriteSpEffectDuration(
+            LionPhaseTransition,
+            locked ? LockedSpEffectDuration : LionPhaseTransitionDuration);
 
-        foreach (var rowId in spEffectRowIds)
+        bool tripleTransitionUpdated = WriteSpEffectDuration(
+            LionTriplePhaseTransition,
+            locked ? LockedSpEffectDuration : LionTripleTransitionDuration);
+
+        float phaseDuration = locked ? LockedSpEffectDuration : SpEffectDuration;
+        foreach (uint id in LionBossPhaseSpEffectRowIds)
         {
-            if (!WriteSpEffectDuration(rowId, duration)) continue;
-
-            if (_spEffectService.HasSpEffect(chrIns, rowId))
-                _spEffectService.ApplySpEffect(chrIns, rowId);
+            if (WriteSpEffectDuration(id, phaseDuration) &&
+                chrIns != 0 && _spEffectService.HasSpEffect(chrIns, id))
+            {
+                _spEffectService.ApplySpEffect(chrIns, id);
+            }
         }
-    }
 
-    private void SetLionTransitionSpEffectsLockState(uint entityId, bool locked)
-    {
-        if (locked) return;
-
-        var chrIns = _chrInsService.ChrInsByEntityId(entityId);
         if (chrIns == 0) return;
 
-        if (WriteSpEffectDuration(LionPhaseTransition, LionPhaseTransitionDuration))
+        if (transitionUpdated)
             _spEffectService.ApplySpEffect(chrIns, LionPhaseTransition);
 
-        if (WriteSpEffectDuration(LionTriplePhaseTransition, LionTripleTransitionDuration))
+        if (tripleTransitionUpdated)
             _spEffectService.ApplySpEffect(chrIns, LionTriplePhaseTransition);
     }
 
@@ -564,6 +532,7 @@ public class EnemyViewModel : BaseViewModel
 
     private void RefreshGladiusState()
     {
+        if (!AreOptionsEnabled) return;
         if (_isGladiusPhaseLockEnabled)
             ClearOppositePhase(GladiusPhases, split: _isGladiusSplit);
 

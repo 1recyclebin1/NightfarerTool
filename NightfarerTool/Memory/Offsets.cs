@@ -100,12 +100,13 @@ namespace NightfarerTool.Memory
                 };
 
                 public static readonly int[] NpcParam = [0x5F0, 0x0];
-                
+
                 public static int NoGravity => Version switch
                 {
-                    Version1_3_3 => 0x1F2, // 0x1EA also works without bit, seems worse tho
+                     Version1_3_3 => 0x1F2, // 0x1EA also works without bit, seems worse tho
                     _ => 0
                 };
+
                 public const int NoGravityBit = 1 << 5;
             }
         }
@@ -225,7 +226,7 @@ namespace NightfarerTool.Memory
 
             public enum ChrTimeActOffsets
             {
-                AnimationId = 0x98, 
+                AnimationId = 0x98,
                 // 0x20, 0x70, 0x98 are all good but they keep showing additive 9 and that breaks the animation reading
                 // 0xF8 is good but it doesn't read swapping hands and updates slower
             }
@@ -272,7 +273,7 @@ namespace NightfarerTool.Memory
             {
                 Orientation = 0x50, // Basically where the player is turning ok
                 Coords = 0x70,
-                NoGravity = 0x1F2,
+                NoGravity = 0x1EA,
                 HurtCapsuleRadius = 0x344
             }
 
@@ -283,7 +284,7 @@ namespace NightfarerTool.Memory
                 public const int Backstab = 0x129;
             }
 
-            public static class ChrSkillOffsets 
+            public static class ChrSkillOffsets
             {
                 public const int CurrentUltimateGauge = 0x14; // float
                 public const int MaxUltimateGauge = 0x18; // Writeable, float
@@ -305,15 +306,16 @@ namespace NightfarerTool.Memory
             {
                 public const int NpcThinkParamId = 0x28;
                 public const int TopGoal = 0x60;
-                public const int LuaTimersArray = 0x8c; 
+                public const int LuaTimersArray = 0x8c;
                 public const int LuaNumbersArray = 0x6cc;
-                public const int AnimationRequest = 0xc428; 
+                public const int AnimationRequest = 0xc428;
                 public const int TargetingSystem = 0xc480;
-                public const int StringIndexedNumbersArray = 0x850; 
-
+                public const int StringIndexedNumbersArray = 0x850;
+                public const int Navigation = 0xD9B8;
+                
                 public static int SpEffectObserveComp => Version switch
                 {
-                    Version1_3_3 => 0xDB70, 
+                    Version1_3_3 => 0xDB70,
                     _ => 0,
                 };
 
@@ -402,7 +404,7 @@ namespace NightfarerTool.Memory
                     public const int TimeSinceLastAttack = 0x4;
                     public const int Cooldown = 0x8;
                 }
-                
+
                 public static class StringIndexedNumberEntry
                 {
                     public const int Value = 0x0;
@@ -420,6 +422,12 @@ namespace NightfarerTool.Memory
             public static readonly BitFlag BlueTargetView = new(0x1, 1 << 3);
             public static readonly BitFlag YellowTargetView = new(0x1, 1 << 4);
             public static readonly BitFlag WhiteLineToPlayer = new(0x1, 1 << 5);
+
+            public static class NavigationOffsets
+            {
+                public const int State = 0x118;
+                public const int DrawPath = 0xD9;
+            }
 
             public static readonly int[] NpcParam = [ChrManipulator, 0xC0, 0x18];
             public static readonly int[] NpcThinkParam = [ChrManipulator, 0xC0, 0x30];
@@ -452,7 +460,7 @@ namespace NightfarerTool.Memory
             public const int CamMode = 0xA4; // 1 for free cam
             public const int CSDebugCam = 0xB0;
             public const int CamCoords = 0x40;
-            
+
 
             public static int DrawTiles1 => Version switch
             {
@@ -519,22 +527,18 @@ namespace NightfarerTool.Memory
             {
                 // MasterFlag = 0x0,
                 ShouldShowGeom = 0x1,
-                Unk02 = 0x2,
-                Unk03 = 0x3,
-                Unk04 = 0x4,
-                Unk05 = 0x5,
-                Unk06 = 0x6,
-                Unk07 = 0x7,
-                Unk08 = 0x8,
-                ShouldShowMap = 0x9,
-                HideSomeAssets = 0xA,
-                ShouldShowMap2 = 0xB,
-                Unk0C = 0xC,
-                ShouldShowChrs = 0xD,
-                Unk0E = 0xE,
-                Unk0F = 0xF,
-                Unk10 = 0x10,
-                ShouldShowGrass = 0x11,
+                Unk02 = 0x02,
+                Unk03 = 0x03,
+                Unk04 = 0x04,
+                ShouldShowMap = 0x05,
+                HideSomeAssets = 0x06,
+                ShouldShowMap2 = 0x07,
+                Unk08 = 0x08,
+                ShouldShowChrs = 0x09,
+                Unk0A = 0x0A,
+                Unk0B = 0xB,
+                CharacterGroupGate = 0x0C,
+                ShouldShowGrass = 0x0D,
             }
         }
 
@@ -552,12 +556,14 @@ namespace NightfarerTool.Memory
 
             public static int LowHit => Version switch
             {
-                _ => -0x14,
+                Version1_3_3 => 0xC,
+                _ => 0,
             };
 
             public static int HighHit => Version switch
             {
-                _ => -0x13,
+                Version1_3_3 => 0xD,
+                _ => 0,
             };
 
             public static int Ragdoll => Version switch
@@ -567,7 +573,8 @@ namespace NightfarerTool.Memory
 
             public static int Mode => Version switch
             {
-                _ => 0x14,
+                Version1_3_3 => 0x14,
+                _ => 0,
             };
         }
 
@@ -650,6 +657,15 @@ namespace NightfarerTool.Memory
 
             public const int ShouldQuitout = 0x10;
             public const int EndExpedition = 0xAF1;
+
+            public const int RequestWarp = 0x10;
+            public const int WarpBlockId = 0x14;
+
+            public const int WarpPositionBlockId = 0xAB0;
+            public const int WarpPosition = 0xAB4;
+            public const int WarpRotation = 0xAC0;
+            public const int WarpSpawnId = 0xAD4;
+            public const int UseWarpPosition = 0xAD8;
         }
 
         public static class MapItemManImpl
@@ -701,7 +717,7 @@ namespace NightfarerTool.Memory
         public static class WorldChrManDbg
         {
             public static nint Base;
-            public const int PoiseBarsFlag = 0;
+            public const int PoiseBarsFlag = 0x69;
         }
 
         public static class ChrDbgFlags
@@ -731,6 +747,7 @@ namespace NightfarerTool.Memory
 
             public enum Flags
             {
+                PreOrderGestureCheck = 0x0,
                 DlcCheck = 0x1,
             }
         }
@@ -761,37 +778,27 @@ namespace NightfarerTool.Memory
             public static nint GetForceActIdx;
             public static nint TargetNoStagger;
             public static nint AttackInfo;
-            public static nint WarpCoordWrite;
-            public static nint WarpAngleWrite;
-            public static nint NoTimePassOnDeath;
             public static nint LionCooldownHook;
             public static nint SetActionRequested;
-            public static nint NoMapAcquiredPopup;
             public static nint NoGrab;
-            public static nint LoadScreenMsgLookup;
             public static nint EntityLockHp;
             public static nint PlayerLockHp;
             public static nint DamageApply;
             public static nint PoiseDamageApply;
-            public static nint SpeedyBuff;
+            public static nint ProcessNearbyRestore;
+            public static nint ItemSpawn;
         }
 
         public static class Functions
         {
-            public static nint GraceWarp;
             public static nint SetEvent;
             public static nint SetSpEffect;
             public static nint GiveRunes;
             public static nint GiveMurks;
             public static nint GiveSovereignSigils;
-            public static nint LookupByFieldInsHandle;
-            public static nint WarpToBlock;
             public static nint ExternalEventTempCtor;
             public static nint ExecuteTalkCommand;
             public static nint GetEvent;
-            public static nint GetPlayerItemQuantityById;
-            public static nint ItemSpawn;
-            public static nint MatrixVectorProduct;
             public static nint ChrInsByHandle;
             public static nint FindAndRemoveSpEffect;
             public static nint EmevdSwitch;
@@ -801,23 +808,22 @@ namespace NightfarerTool.Memory
             public static nint NpcEzStateTalkCtor;
             public static nint EzStateEnvQueryImplCtor;
             public static nint LocalToMapCoords;
+            public static nint MapToSceneCoords;
+            public static nint WarpPlayer;
             public static nint LuaDoString;
-            public static nint RefreshFromStorage;
-            public static nint LevelUp; // 40 53 48 83 EC 40 89 51 68 44 8B C2 48 8D 54 24 20
+            public static nint LevelUp; // 40 53 48 83 EC 40 89 51 68 44 8B C2 48 8D 54 24 20 < this was the old aob search, useful so keep
             public static nint ChangeHero; // CharaInit stuff
             public static nint ChangePlayerStats; // This only updates level and attributes
             public static nint ReflectChangedPlayerstats; // This tells the game to reflect the changes of the new stats
-            public static nint AiRequestAttackCooldown; 
+            public static nint AiRequestAttackCooldown;
         }
 
         public static class Patches
         {
-            public static nint NoRunesFromEnemies;
             public static nint NoRuneLossOnDeath;
             public static nint EnableFreeCam;
             public static nint CanDrawEvents1;
             public static nint CanDrawEvents2;
-            public static nint GetShopEvent;
             public static nint NoLogo;
             public static nint DebugFont;
             public static nint PlayerSound;
@@ -935,6 +941,7 @@ namespace NightfarerTool.Memory
 
             GroupMask.Base = moduleBase + Version switch
             {
+                Version1_3_3 => 0x39a8df0, // ?
                 _ => 0
             };
 
@@ -977,6 +984,7 @@ namespace NightfarerTool.Memory
 
             DrawPathing.Base = moduleBase + Version switch
             {
+                Version1_3_3 => 0x3C0A580,
                 _ => 0
             };
 
@@ -1003,7 +1011,7 @@ namespace NightfarerTool.Memory
 
             Functions.SetSpEffect = moduleBase + Version switch
             {
-                       Version1_3_3 => 0x3c7fd0, 
+                Version1_3_3 => 0x3c7fd0,
                 _ => 0
             };
 
@@ -1012,51 +1020,25 @@ namespace NightfarerTool.Memory
                 Version1_3_3 => 0x2098C0,
                 _ => 0
             };
-            
+
             Functions.GiveMurks = moduleBase + Version switch
             {
                 Version1_3_3 => 0x209730,
                 _ => 0
             };
-            
+
             Functions.GiveSovereignSigils = moduleBase + Version switch
             {
                 Version1_3_3 => 0x209970,
                 _ => 0
             };
 
-            Functions.LookupByFieldInsHandle = moduleBase + Version switch
-            {
-                _ => 0
-            };
-
-            Functions.WarpToBlock = moduleBase + Version switch
-            {
-                _ => 0
-            };
-
-
             Functions.GetEvent = moduleBase + Version switch
             {
                 Version1_3_3 => 0x60ce40,
                 _ => 0
             };
-
-            Functions.GetPlayerItemQuantityById = moduleBase + Version switch
-            {
-                _ => 0
-            };
-
-            Functions.ItemSpawn = moduleBase + Version switch
-            {
-                _ => 0
-            };
-
-            Functions.MatrixVectorProduct = moduleBase + Version switch
-            {
-                _ => 0
-            };
-
+            
             Functions.ChrInsByHandle = moduleBase + Version switch
             {
                 Version1_3_3 => 0x4f85c0,
@@ -1083,7 +1065,7 @@ namespace NightfarerTool.Memory
 
             Functions.GetMovement = moduleBase + Version switch
             {
-                Version1_3_3 => 0x27eb8e0, 
+                Version1_3_3 => 0x27eb8e0,
                 _ => 0
             };
 
@@ -1095,26 +1077,43 @@ namespace NightfarerTool.Memory
 
             Functions.NpcEzStateTalkCtor = moduleBase + Version switch
             {
+                Version1_3_3 => 0xfd4d30,
                 _ => 0
             };
 
             Functions.EzStateEnvQueryImplCtor = moduleBase + Version switch
             {
+                Version1_3_3 => 0x2314120,
                 _ => 0
             };
 
             Functions.ExternalEventTempCtor = moduleBase + Version switch
             {
+                Version1_3_3 => 0x22d92e0,
                 _ => 0
             };
 
             Functions.ExecuteTalkCommand = moduleBase + Version switch
             {
+                Version1_3_3 => 0xfdee30,
                 _ => 0
             };
 
             Functions.LocalToMapCoords = moduleBase + Version switch
             {
+                Version1_3_3 => 0x631740,
+                _ => 0
+            };
+
+            Functions.MapToSceneCoords = moduleBase + Version switch // loaded game environment
+            {
+                Version1_3_3 => 0x631530,
+                _ => 0
+            };
+
+            Functions.WarpPlayer = moduleBase + Version switch 
+            {
+                Version1_3_3 => 0x639230,
                 _ => 0
             };
 
@@ -1123,36 +1122,31 @@ namespace NightfarerTool.Memory
                 Version1_3_3 => 0x22bee50,
                 _ => 0
             };
-
-            Functions.RefreshFromStorage = moduleBase + Version switch
-            {
-                _ => 0
-            };
-
+            
             Functions.LevelUp = moduleBase + Version switch
             {
                 Version1_3_3 => 0x7ECD70,
                 _ => 0
             };
-            
+
             Functions.ChangeHero = moduleBase + Version switch
             {
                 Version1_3_3 => 0x202AA0,
                 _ => 0
             };
-            
+
             Functions.ChangePlayerStats = moduleBase + Version switch
             {
                 Version1_3_3 => 0x209E20,
                 _ => 0
             };
-            
+
             Functions.ReflectChangedPlayerstats = moduleBase + Version switch
             {
                 Version1_3_3 => 0x20DCD0,
                 _ => 0
             };
-            
+
             Functions.AiRequestAttackCooldown = moduleBase + Version switch
             {
                 Version1_3_3 => 0x275E80,
@@ -1210,6 +1204,7 @@ namespace NightfarerTool.Memory
 
             Hooks.ShouldUpdateAi = moduleBase + Version switch
             {
+                Version1_3_3 => 0x39c5c0,
                 _ => 0
             };
 
@@ -1222,35 +1217,23 @@ namespace NightfarerTool.Memory
 
             Hooks.AttackInfo = moduleBase + Version switch
             {
+                Version1_3_3 => 0x48DCAC,
                 _ => 0
             };
 
-            Hooks.WarpCoordWrite = moduleBase + Version switch
-            {
-                _ => 0
-            };
-
-            Hooks.WarpAngleWrite = moduleBase + Version switch
-            {
-                _ => 0
-            };
-
-            Hooks.NoTimePassOnDeath = moduleBase + Version switch
-            {
-                _ => 0
-            };
-
+            
+            
             Hooks.LionCooldownHook = moduleBase + Version switch
             {
                 _ => 0
             };
 
-            Hooks.SetActionRequested = moduleBase + Version switch 
+            Hooks.SetActionRequested = moduleBase + Version switch
                 // 3 weapon art, 5 backstep, 6 jump, 12 backstep again?, 13 is roll so it moved 2 from er | surely don't need extra stuff for other nightfarers :hu:
-            {
-                Version1_3_3 => 0x3E9849,
-                _ => 0
-            };
+                {
+                    Version1_3_3 => 0x3E9849,
+                    _ => 0
+                };
 
             Hooks.NoGrab = moduleBase + Version switch
             {
@@ -1258,15 +1241,9 @@ namespace NightfarerTool.Memory
                 _ => 0
             };
 
-            Hooks.LoadScreenMsgLookup = moduleBase + Version switch
-            {
-                _ => 0
-            };
-
             Hooks.TargetNoStagger = moduleBase + Version switch
             {
-                Version1_3_3 => 0x48E702, 
-                    //0x48e014,
+                Version1_3_3 => 0x48E702,
                 _ => 0
             };
 
@@ -1288,10 +1265,23 @@ namespace NightfarerTool.Memory
                 Version1_3_3 => 0x43BFB1,
                 _ => 0
             };
-            
+
             Hooks.PoiseDamageApply = moduleBase + Version switch
             {
                 Version1_3_3 => 0x48DCAC,
+                _ => 0
+            };
+
+
+            Hooks.ProcessNearbyRestore = moduleBase + Version switch
+            {
+                Version1_3_3 => 0xC3A9B9,
+                _ => 0
+            };
+            
+            Hooks.ItemSpawn = moduleBase + Version switch
+            {
+                Version1_3_3 => 0xc3a9be,
                 _ => 0
             };
 
@@ -1301,12 +1291,6 @@ namespace NightfarerTool.Memory
             Patches.NoLogo = moduleBase + Version switch // Title Step begin logo (look for JZ)
             {
                 Version1_3_3 => 0xc497cb,
-                _ => 0
-            };
-
-
-            Patches.NoRunesFromEnemies = moduleBase + Version switch
-            {
                 _ => 0
             };
 
@@ -1344,8 +1328,7 @@ namespace NightfarerTool.Memory
 
             Patches.PlayerSound = moduleBase + Version switch
             {
-              // I thought I figured it out but I in fact did not
-              // Version1_3_3 => ,
+                Version1_3_3 => 0x2F4FB5,
                 _ => 0
             };
 
@@ -1373,13 +1356,13 @@ namespace NightfarerTool.Memory
                 Version1_3_3 => 0x87E29F,
                 _ => 0
             };
-            
+
             Patches.NoSkillCooldown = moduleBase + Version switch // Confirm that this doesn't affect co-op later
             {
                 Version1_3_3 => 0x48B570,
                 _ => 0
             };
-            
+
             Patches.NoUltimateCooldown = moduleBase + Version switch // Confirm that this doesn't affect co-op later
             {
                 Version1_3_3 => 0x48B590,
@@ -1405,7 +1388,7 @@ namespace NightfarerTool.Memory
             PrintOffset("WorldHitMan.Base", WorldHitMan.Base);
             PrintOffset("WorldChrManDbg.Base", WorldChrManDbg.Base);
             PrintOffset("GameDataMan.Base", GameDataMan.Base);
-            //         PrintOffset("CsDlcImp.Base", CsDlcImp.Base);
+            PrintOffset("CsDlcImp.Base", CsDlcImp.Base);
             PrintOffset("MapItemManImpl.Base", MapItemManImpl.Base);
             PrintOffset("FD4PadManager.Base", FD4PadManager.Base);
             PrintOffset("CSEmkSystem.Base", CSEmkSystem.Base);
@@ -1424,7 +1407,6 @@ namespace NightfarerTool.Memory
 
             Console.WriteLine("\n--- Patches ---");
             PrintOffset("NoLogo", Patches.NoLogo);
-            PrintOffset("NoRunesFromEnemies", Patches.NoRunesFromEnemies);
             PrintOffset("NoRuneLossOnDeath", Patches.NoRuneLossOnDeath);
             PrintOffset("EnableFreeCam", Patches.EnableFreeCam);
             PrintOffset("CanDrawEvents1", Patches.CanDrawEvents1);
@@ -1432,7 +1414,6 @@ namespace NightfarerTool.Memory
             PrintOffset("DebugFont", Patches.DebugFont);
             PrintOffset("PlayerSound", Patches.PlayerSound);
             PrintOffset("IsWorldPaused", Patches.IsWorldPaused);
-            PrintOffset("GetShopEvent", Patches.GetShopEvent);
             PrintOffset("FpsCap", Patches.FpsCap);
             PrintOffset("ToggleRain", Patches.ToggleRain);
 
@@ -1449,31 +1430,20 @@ namespace NightfarerTool.Memory
             PrintOffset("ShouldUpdateAi", Hooks.ShouldUpdateAi);
             PrintOffset("GetForceActIdx", Hooks.GetForceActIdx);
             PrintOffset("AttackInfo", Hooks.AttackInfo);
-            PrintOffset("WarpCoordWrite", Hooks.WarpCoordWrite);
-            PrintOffset("WarpAngleWrite", Hooks.WarpAngleWrite);
-            PrintOffset("NoTimePassOnDeath", Hooks.NoTimePassOnDeath);
             PrintOffset("LionCooldownHook", Hooks.LionCooldownHook);
             PrintOffset("SetActionRequested", Hooks.SetActionRequested);
             PrintOffset("NoGrab", Hooks.NoGrab);
-            PrintOffset("LoadScreenMsgLookup", Hooks.LoadScreenMsgLookup);
             PrintOffset("TargetNoStagger", Hooks.TargetNoStagger);
-            PrintOffset("NoMapAcquiredPopup", Hooks.NoMapAcquiredPopup);
             PrintOffset("EntityLockHp", Hooks.EntityLockHp);
             PrintOffset("PlayerLockHp", Hooks.PlayerLockHp);
-            PrintOffset("SpeedyBuff", Hooks.SpeedyBuff);
             PrintOffset("DamageApply", Hooks.DamageApply);
+            PrintOffset("ItemSpawn", Hooks.ItemSpawn);
 
             Console.WriteLine("\n--- Functions ---");
-            PrintOffset("GraceWarp", Functions.GraceWarp);
             PrintOffset("SetEvent", Functions.SetEvent);
             PrintOffset("SetSpEffect", Functions.SetSpEffect);
             PrintOffset("GiveRunes", Functions.GiveRunes);
-            PrintOffset("LookupByFieldInsHandle", Functions.LookupByFieldInsHandle);
-            PrintOffset("WarpToBlock", Functions.WarpToBlock);
             PrintOffset("GetEvent", Functions.GetEvent);
-            PrintOffset("GetPlayerItemQuantityById", Functions.GetPlayerItemQuantityById);
-            PrintOffset("ItemSpawn", Functions.ItemSpawn);
-            PrintOffset("MatrixVectorProduct", Functions.MatrixVectorProduct);
             PrintOffset("ChrInsByHandle", Functions.ChrInsByHandle);
             PrintOffset("FindAndRemoveSpEffect", Functions.FindAndRemoveSpEffect);
             PrintOffset("EmevdSwitch", Functions.EmevdSwitch);
@@ -1486,7 +1456,6 @@ namespace NightfarerTool.Memory
             PrintOffset("ExecuteTalkCommand", Functions.ExecuteTalkCommand);
             PrintOffset("LocalToMapCoords", Functions.LocalToMapCoords);
             PrintOffset("LuaDoString", Functions.LuaDoString);
-            PrintOffset("RefreshFromStorage", Functions.RefreshFromStorage);
         }
 
         private static void PrintOffset(string name, nint value)
