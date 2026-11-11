@@ -16,4 +16,7 @@ public enum State
     AppStart,
     EventTabActivated,
     EnemiesTabActivated,
+    CheatsAllowed,
+    CheatsBlocked,
+    CheatsChecking
 }

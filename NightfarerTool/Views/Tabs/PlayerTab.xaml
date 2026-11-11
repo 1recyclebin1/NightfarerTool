@@ -50,7 +50,7 @@
                         Content="Lock HP"
                         ToolTip="Lock Current HP, Functions similar to ERTool's Max/1HP Toggles"
                         IsChecked="{Binding IsHpLocked}"
-                        IsEnabled="{Binding AreOptionsEnabled}"
+                        IsEnabled="{Binding AreTogglesEnabled}"
                         Margin="3,0,4,0"
                         Width="67" />
                     <Button
@@ -207,7 +207,8 @@
                                 Margin="10,0,0,5">
                         <StackPanel Orientation="Horizontal">
                             <CheckBox Content="Include State"
-                                      IsChecked="{Binding IsStateIncluded}" />
+                                      IsChecked="{Binding IsStateIncluded}"
+                                      IsEnabled="{Binding AreOptionsEnabled}"/>
 
                             <Border Background="#3498db"
                                     CornerRadius="10"
@@ -267,19 +268,19 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Margin="5,0,0,0">
-                    <CheckBox Content="No Death"
+                    <CheckBox IsEnabled="{Binding AreTogglesEnabled}" Content="No Death"
                               IsChecked="{Binding IsNoDeathEnabled}"
                               Margin="0,2" />
-                    <CheckBox Content="Infinite Stamina"
+                    <CheckBox IsEnabled="{Binding AreTogglesEnabled}" Content="Infinite Stamina"
                               IsChecked="{Binding IsInfiniteStaminaEnabled}"
                               Margin="0,2" />
-                    <CheckBox Content="Infinite Consumables"
+                    <CheckBox IsEnabled="{Binding AreTogglesEnabled}" Content="Infinite Consumables"
                               IsChecked="{Binding IsInfiniteConsumablesEnabled}"
                               Margin="0,2" />
-                    <CheckBox Content="Infinite FP"
+                    <CheckBox IsEnabled="{Binding AreTogglesEnabled}" Content="Infinite FP"
                               IsChecked="{Binding IsInfiniteFpEnabled}"
                               Margin="0,2" />
-                    <CheckBox Content="Infinite Poise"
+                    <CheckBox IsEnabled="{Binding AreTogglesEnabled}" Content="Infinite Poise"
                               IsChecked="{Binding IsInfinitePoiseEnabled}"
                               Margin="0,2" />
 
@@ -287,21 +288,21 @@
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Margin="5,0,0,0">
-                    <CheckBox Content="No Damage"
+                    <CheckBox IsEnabled="{Binding AreTogglesEnabled}" Content="No Damage"
                               IsChecked="{Binding IsNoDamageEnabled}"
                               Margin="0,2" />
-                    <CheckBox Content="Silent"
+                    <CheckBox IsEnabled="{Binding AreTogglesEnabled}" Content="Silent"
                               IsChecked="{Binding IsSilentEnabled}"
                               Margin="0,2" />
-                    <CheckBox Content="Hidden"
+                    <CheckBox IsEnabled="{Binding AreTogglesEnabled}" Content="Hidden"
                               IsChecked="{Binding IsHiddenEnabled}"
                               Margin="0,2" />
 
-                    <CheckBox Content="HP Regen"
+                    <CheckBox IsEnabled="{Binding AreTogglesEnabled}" Content="HP Regen"
                               ToolTip="Regenerate 3.3% of max HP per tick"
                               IsChecked="{Binding IsHotEnabled}"
                               Margin="0,2" />
-                    <CheckBox Content="FP Regen"
+                    <CheckBox IsEnabled="{Binding AreTogglesEnabled}" Content="FP Regen"
                               ToolTip="Regenerate 3.3% of max FP per tick"
                               IsChecked="{Binding IsFpRegenEnabled}"
                               Margin="0,2" />
@@ -309,19 +310,19 @@
                 </StackPanel>
 
                 <StackPanel Grid.Column="2" Margin="5, 0, 0, 0">
-                    <CheckBox Content="No Hit"
+                    <CheckBox IsEnabled="{Binding AreTogglesEnabled}" Content="No Hit"
                               IsChecked="{Binding IsNoHitEnabled}"
                               Margin="0,2" />
-                    <CheckBox Content="One Shot"
+                    <CheckBox IsEnabled="{Binding AreTogglesEnabled}" Content="One Shot"
                               IsChecked="{Binding IsOneShotEnabled}"
                               Margin="0,2" />
-                    <CheckBox Content="No Rune Loss on Death"
+                    <CheckBox IsEnabled="{Binding AreTogglesEnabled}" Content="No Rune Loss on Death"
                               IsChecked="{Binding IsNoRuneLossEnabled}"
                               Margin="0,2" />
-                    <CheckBox Content="No Skill Cooldown"
+                    <CheckBox IsEnabled="{Binding AreTogglesEnabled}" Content="No Skill Cooldown"
                               IsChecked="{Binding IsNoSkillCooldownEnabled}"
                               Margin="0,2" />
-                    <CheckBox Content="No Ultimate Cooldown"
+                    <CheckBox IsEnabled="{Binding AreTogglesEnabled}" Content="No Ultimate Cooldown"
                               IsChecked="{Binding IsNoUltimateCooldownEnabled}"
                               Margin="0,2" />
 
@@ -336,7 +337,7 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="5,0,0,0" VerticalAlignment="Center">
-                    <CheckBox Content="Damage Multiplier"
+                    <CheckBox IsEnabled="{Binding AreTogglesEnabled}" Content="Damage Multiplier"
                               IsChecked="{Binding IsDamageMultiplierEnabled}"
                               ToolTip="Scales the damage that is actually applied.&#x0a;Out = damage you deal to enemies, In = damage you take.&#x0a;1 = normal, 2 = double, 0.5 = half. Summon/pet damage counts as Out."
                               VerticalAlignment="Center"
@@ -404,7 +405,7 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="5,0,0,0" VerticalAlignment="Center">
-                    <CheckBox Content="Poise Multiplier"
+                    <CheckBox IsEnabled="{Binding AreTogglesEnabled}" Content="Poise Multiplier"
                               IsChecked="{Binding IsPoiseDamageMultiplierEnabled}"
                               ToolTip="Scales the poise damage that is actually applied.&#x0a;Out = damage you deal to enemies, In = damage you take.&#x0a;1 = normal, 2 = double, 0.5 = half. Summon/pet damage counts as Out."
                               VerticalAlignment="Center"
@@ -778,7 +779,8 @@
                             <StackPanel Orientation="Horizontal" Grid.Row="0" Grid.Column="0">
                                 <CheckBox Content="Remember Speed"
                                           IsChecked="{Binding IsRememberSpeedEnabled}"
-                                          Margin="0,2" />
+                                          Margin="0,2"
+                                          IsEnabled="{Binding AreOptionsEnabled}"/>
 
                                 <Border
                                     Background="#3498db"
@@ -826,18 +828,21 @@
                                     Command="{Binding LevelUpCommand}"
                                     Width="115"
                                     Height="25"
-                                    Margin="0,0,0,7" />
+                                    Margin="0,0,0,7"
+                                    IsEnabled="{Binding AreOptionsEnabled}"/>
                         <StackPanel Orientation="Horizontal">
                             <Button Content="Level 1"
                                     Command="{Binding SetRuneLevelOneCommand}"
                                     Width="56"
-                                    Height="25" />
+                                    Height="25"
+                                    IsEnabled="{Binding AreOptionsEnabled}"/>
 
                             <Button Content="Level 15"
                                     Command="{Binding SetMaxLevelCommand}"
                                     Width="56"
                                     Height="25"
-                                    Margin="5,0,0,0" />
+                                    Margin="5,0,0,0" 
+                                    IsEnabled="{Binding AreOptionsEnabled}"/>
 
                            
                         </StackPanel>

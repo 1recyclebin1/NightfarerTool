@@ -451,7 +451,8 @@
                             CornerRadius="3"
                             Padding="10">
                         <CheckBox Content="Spawn selected item/s at the start of an expedition"
-                                  IsChecked="{Binding AutoSpawnEnabled}" />
+                                  IsChecked="{Binding AutoSpawnEnabled}"
+                                  IsEnabled="{Binding IsTabEnabled}"/>
                     </Border>
                 </Grid>
             </Grid>

@@ -1,5 +1,8 @@
-﻿using System.ComponentModel;
+﻿using System;
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using NightfarerTool.Interfaces;
+using NightfarerTool.Utilities;
 
 namespace NightfarerTool.ViewModels
 {
@@ -19,6 +22,30 @@ namespace NightfarerTool.ViewModels
             OnPropertyChanged(propertyName);
             return true;
         }
-    }
 
+        protected virtual bool AreToggleWritesReady => true;
+
+        protected bool TrySetGuardedProperty(
+            ref bool field,
+            bool value,
+            IMultiplayerGuardService guard,
+            bool manual = true,
+            [CallerMemberName] string propertyName = null)
+        {
+            if (value && AreToggleWritesReady && !(manual ? guard.TryToEnableCheats() : guard.CanEnableCheats))
+            {
+                if (manual)
+                {
+                    System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        OnPropertyChanged(propertyName);
+                    }));
+                }
+
+                return false;
+            }
+
+            return SetProperty(ref field, value, propertyName);
+        }
+    }
 }

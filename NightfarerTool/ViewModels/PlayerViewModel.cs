@@ -30,6 +30,7 @@ namespace NightfarerTool.ViewModels
 
         private readonly IPlayerService _playerService;
         private readonly IParamService _paramService;
+        private readonly IMultiplayerGuardService _multiplayerGuardService;
 
         private CharacterState _pendingRestoreState;
         private readonly CharacterState _saveState1 = new();
@@ -54,11 +55,20 @@ namespace NightfarerTool.ViewModels
             new("Sebastian", 149610000)
         ];
 
+        private bool _isGameLoaded;
+
+        private bool _isFadedIn;
+        protected override bool AreToggleWritesReady => _isGameLoaded && _isFadedIn;
+
+        public bool AreTogglesEnabled =>
+            !AreToggleWritesReady || _multiplayerGuardService.CanEnableCheats;
+
 
         public PlayerViewModel(IPlayerService playerService, IStateService stateService, HotkeyManager hotkeyManager,
             IEventService eventService, ISpEffectService spEffectService, IEmevdService emevdService,
             IDlcService dlcService, IEzStateService ezStateService, IGameTickService gameTickService,
-            IParamService paramService, IDamageService damageService, IChrInsService chrInsService)
+            IParamService paramService, IMultiplayerGuardService multiplayerGuardService, IDamageService damageService,
+            IChrInsService chrInsService)
         {
             _playerService = playerService;
             _hotkeyManager = hotkeyManager;
@@ -69,6 +79,7 @@ namespace NightfarerTool.ViewModels
             _ezStateService = ezStateService;
             _gameTickService = gameTickService;
             _paramService = paramService;
+            _multiplayerGuardService = multiplayerGuardService;
             _damageService = damageService;
             _chrInsService = chrInsService;
 
@@ -78,28 +89,30 @@ namespace NightfarerTool.ViewModels
             stateService.Subscribe(State.FirstLoaded, OnGameFirstLoaded);
             stateService.Subscribe(State.NotLoaded, OnGameNotLoaded);
             stateService.Subscribe(State.FadedIn, OnFadedIn);
+            stateService.Subscribe(State.CheatsAllowed, OnCheatsAllowed);
+            stateService.Subscribe(State.CheatsBlocked, OnCheatsBlocked);
+            stateService.Subscribe(State.CheatsChecking, UpdateOptionsAvailability);
 
-            SetRfbsCommand = new DelegateCommand(SetRfbs);
-            SetMaxHpCommand = new DelegateCommand(SetMaxHp);
-            SetCustomHpCommand = new DelegateCommand(SetCustomHp);
-            DieCommand = new DelegateCommand(Die);
 
-            EmptyFpCommand = new DelegateCommand(EmptyFp);
-            SetMaxFpCommand = new DelegateCommand(SetMaxFp);
-            SetCustomFpCommand = new DelegateCommand(SetCustomFp);
+            SetRfbsCommand = new DelegateCommand(() => SafeExecute(SetRfbs));
+            SetMaxHpCommand = new DelegateCommand(() => SafeExecute(SetMaxHp));
+            SetCustomHpCommand = new DelegateCommand(() => SafeExecute(SetCustomHp));
+            DieCommand = new DelegateCommand(() => SafeExecute(Die));
 
-            SavePositionCommand = new DelegateCommand(SavePosition);
-            RestorePositionCommand = new DelegateCommand(RestorePosition);
+            EmptyFpCommand = new DelegateCommand(() => SafeExecute(EmptyFp));
+            SetMaxFpCommand = new DelegateCommand(() => SafeExecute(SetMaxFp));
+            SetCustomFpCommand = new DelegateCommand(() => SafeExecute(SetCustomFp));
 
-            GiveCurrencyCommand = new DelegateCommand(GiveCurrency);
-            ApplyRuneArcCommand = new DelegateCommand(ApplyRuneArc);
-            RestCommand = new DelegateCommand(Rest);
+            SavePositionCommand = new DelegateCommand(parameter => SafeExecute(() => SavePosition(parameter)));
+            RestorePositionCommand = new DelegateCommand(parameter => SafeExecute(() => RestorePosition(parameter)));
 
-            SetMaxLevelCommand = new DelegateCommand(SetMaxLevel);
-            SetRuneLevelOneCommand = new DelegateCommand(SetRuneLevelOne);
-            LevelUpCommand = new DelegateCommand(LevelUp);
-            GetPlayerInsCommand = new DelegateCommand(GetPlayerIns);
-            ChangeHeroCommand = new DelegateCommand(ChangeHero);
+            GiveCurrencyCommand = new DelegateCommand(() => SafeExecute(GiveCurrency));
+
+            SetMaxLevelCommand = new DelegateCommand(() => SafeExecute(SetMaxLevel));
+            SetRuneLevelOneCommand = new DelegateCommand(() => SafeExecute(SetRuneLevelOne));
+            LevelUpCommand = new DelegateCommand(() => SafeExecute(LevelUp));
+            GetPlayerInsCommand = new DelegateCommand(() => SafeExecute(GetPlayerIns));
+            ChangeHeroCommand = new DelegateCommand(() => SafeExecute(ChangeHero));
 
             ApplyPrefs();
         }
@@ -111,10 +124,10 @@ namespace NightfarerTool.ViewModels
             get => _isDamageMultiplierEnabled;
             set
             {
-                if (SetProperty(ref _isDamageMultiplierEnabled, value))
+                if (TrySetGuardedProperty(ref _isDamageMultiplierEnabled, value, _multiplayerGuardService) &&
+                    AreToggleWritesReady)
                 {
-                    _damageService.ToggleDamageMultiplier(_isDamageMultiplierEnabled, OutgoingDamageMultiplier,
-                        IncomingDamageMultiplier);
+                    _damageService.ToggleDamageMultiplier(value, OutgoingDamageMultiplier, IncomingDamageMultiplier);
                 }
             }
         }
@@ -128,7 +141,7 @@ namespace NightfarerTool.ViewModels
             {
                 if (SetProperty(ref _outgoingDamageMultiplier, value))
                 {
-                    if (!IsDamageMultiplierEnabled) return;
+                    if (!IsDamageMultiplierEnabled || !AreToggleWritesReady) return;
                     _damageService.SetOutgoingMultiplier(_outgoingDamageMultiplier);
                 }
             }
@@ -143,7 +156,7 @@ namespace NightfarerTool.ViewModels
             {
                 if (SetProperty(ref _incomingDamageMultiplier, value))
                 {
-                    if (!IsDamageMultiplierEnabled) return;
+                    if (!IsDamageMultiplierEnabled || !AreToggleWritesReady) return;
                     _damageService.SetIncomingMultiplier(_incomingDamageMultiplier);
                 }
             }
@@ -157,10 +170,11 @@ namespace NightfarerTool.ViewModels
             get => _isPoiseDamageMultiplierEnabled;
             set
             {
-                if (SetProperty(ref _isPoiseDamageMultiplierEnabled, value))
+                if (TrySetGuardedProperty(ref _isPoiseDamageMultiplierEnabled, value, _multiplayerGuardService) &&
+                    AreToggleWritesReady)
                 {
-                    _damageService.TogglePoiseDamageMultiplier(_isPoiseDamageMultiplierEnabled,
-                        OutgoingPoiseDamageMultiplier, IncomingDamageMultiplier);
+                    _damageService.TogglePoiseDamageMultiplier(value, OutgoingPoiseDamageMultiplier,
+                        IncomingPoiseDamageMultiplier);
                 }
             }
         }
@@ -174,7 +188,7 @@ namespace NightfarerTool.ViewModels
             {
                 if (SetProperty(ref _outgoingPoiseDamageMultiplier, value))
                 {
-                    if (!IsPoiseDamageMultiplierEnabled) return;
+                    if (!IsPoiseDamageMultiplierEnabled || !AreToggleWritesReady) return;
                     _damageService.SetPoiseOutgoingMultiplier(_outgoingPoiseDamageMultiplier);
                 }
             }
@@ -189,7 +203,7 @@ namespace NightfarerTool.ViewModels
             {
                 if (SetProperty(ref _incomingPoiseDamageMultiplier, value))
                 {
-                    if (!IsPoiseDamageMultiplierEnabled) return;
+                    if (!IsPoiseDamageMultiplierEnabled || !AreToggleWritesReady) return;
                     _damageService.SetPoiseIncomingMultiplier(_incomingPoiseDamageMultiplier);
                 }
             }
@@ -304,7 +318,7 @@ namespace NightfarerTool.ViewModels
         public bool IsHotEnabled
         {
             get => _isHotEnabled;
-            set => SetProperty(ref _isHotEnabled, value);
+            set => TrySetGuardedProperty(ref _isHotEnabled, value, _multiplayerGuardService);
         }
 
         private bool _isFpRegenEnabled;
@@ -312,8 +326,9 @@ namespace NightfarerTool.ViewModels
         public bool IsFpRegenEnabled
         {
             get => _isFpRegenEnabled;
-            set => SetProperty(ref _isFpRegenEnabled, value);
+            set => TrySetGuardedProperty(ref _isFpRegenEnabled, value, _multiplayerGuardService);
         }
+
 
         private bool _isNoSkillCooldownEnabled;
 
@@ -322,10 +337,11 @@ namespace NightfarerTool.ViewModels
             get => _isNoSkillCooldownEnabled;
             set
             {
-                if (SetProperty(ref _isNoSkillCooldownEnabled, value))
+                if (TrySetGuardedProperty(ref _isNoSkillCooldownEnabled, value, _multiplayerGuardService) &&
+                    AreToggleWritesReady)
                 {
-                    TryApplyNoSkillCooldown();
-                    _playerService.NoSkillCooldown(_isNoSkillCooldownEnabled);
+                    if (value) TryApplyNoSkillCooldown();
+                    _playerService.NoSkillCooldown(value);
                 }
             }
         }
@@ -337,10 +353,11 @@ namespace NightfarerTool.ViewModels
             get => _isNoUltimateCooldownEnabled;
             set
             {
-                if (SetProperty(ref _isNoUltimateCooldownEnabled, value))
+                if (TrySetGuardedProperty(ref _isNoUltimateCooldownEnabled, value, _multiplayerGuardService) &&
+                    AreToggleWritesReady)
                 {
-                    TryApplyNoUltimateCooldown();
-                    _playerService.NoUltimateCooldown(_isNoUltimateCooldownEnabled);
+                    if (value) TryApplyNoUltimateCooldown();
+                    _playerService.NoUltimateCooldown(value);
                 }
             }
         }
@@ -367,18 +384,14 @@ namespace NightfarerTool.ViewModels
             get => _isHpLocked;
             set
             {
-                if (SetProperty(ref _isHpLocked, value))
+                if (TrySetGuardedProperty(ref _isHpLocked, value, _multiplayerGuardService) && AreToggleWritesReady)
                 {
-                    _playerService.ToggleLockHp(_isHpLocked);
-                    _playerService.ToggleNoDamage(_isHpLocked);
-                    if (!_isHpLocked && !IsNoDamageEnabled)
-                    {
-                        _playerService.ToggleNoDamage(false);
-                    }
+                    _playerService.ToggleLockHp(value);
+                    _playerService.ToggleNoDamage(value || IsNoDamageEnabled);
                 }
             }
         }
-        
+
         private bool _isSetRfbsOnLoadEnabled;
 
         public bool IsSetRfbsOnLoadEnabled
@@ -443,10 +456,9 @@ namespace NightfarerTool.ViewModels
             get => _isNoDeathEnabled;
             set
             {
-                if (SetProperty(ref _isNoDeathEnabled, value))
-                {
+                if (TrySetGuardedProperty(ref _isNoDeathEnabled, value, _multiplayerGuardService) &&
+                    AreToggleWritesReady)
                     _playerService.ToggleNoDeath(_isNoDeathEnabled);
-                }
             }
         }
 
@@ -457,10 +469,9 @@ namespace NightfarerTool.ViewModels
             get => _isNoDamageEnabled;
             set
             {
-                if (SetProperty(ref _isNoDamageEnabled, value))
-                {
-                    _playerService.ToggleNoDamage(_isNoDamageEnabled);
-                }
+                if (TrySetGuardedProperty(ref _isNoDamageEnabled, value, _multiplayerGuardService) &&
+                    AreToggleWritesReady)
+                    _playerService.ToggleNoDamage(value || IsHpLocked);
             }
         }
 
@@ -471,10 +482,8 @@ namespace NightfarerTool.ViewModels
             get => _isNoHitEnabled;
             set
             {
-                if (SetProperty(ref _isNoHitEnabled, value))
-                {
-                    _playerService.ToggleNoHit(_isNoHitEnabled);
-                }
+                if (TrySetGuardedProperty(ref _isNoHitEnabled, value, _multiplayerGuardService) && AreToggleWritesReady)
+                    _playerService.ToggleNoHit(value);
             }
         }
 
@@ -485,10 +494,9 @@ namespace NightfarerTool.ViewModels
             get => _isInfiniteStaminaEnabled;
             set
             {
-                if (SetProperty(ref _isInfiniteStaminaEnabled, value))
-                {
+                if (TrySetGuardedProperty(ref _isInfiniteStaminaEnabled, value, _multiplayerGuardService) &&
+                    AreToggleWritesReady)
                     _playerService.ToggleDebugFlag(ChrDbgFlags.InfiniteStam, _isInfiniteStaminaEnabled);
-                }
             }
         }
 
@@ -499,10 +507,9 @@ namespace NightfarerTool.ViewModels
             get => _isInfiniteConsumablesEnabled;
             set
             {
-                if (SetProperty(ref _isInfiniteConsumablesEnabled, value))
-                {
+                if (TrySetGuardedProperty(ref _isInfiniteConsumablesEnabled, value, _multiplayerGuardService) &&
+                    AreToggleWritesReady)
                     _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.InfiniteGoods, _isInfiniteConsumablesEnabled);
-                }
             }
         }
 
@@ -514,10 +521,9 @@ namespace NightfarerTool.ViewModels
             get => _isInfiniteFpEnabled;
             set
             {
-                if (SetProperty(ref _isInfiniteFpEnabled, value))
-                {
+                if (TrySetGuardedProperty(ref _isInfiniteFpEnabled, value, _multiplayerGuardService) &&
+                    AreToggleWritesReady)
                     _playerService.ToggleDebugFlag(ChrDbgFlags.InfiniteFp, _isInfiniteFpEnabled);
-                }
             }
         }
 
@@ -528,10 +534,9 @@ namespace NightfarerTool.ViewModels
             get => _isOneShotEnabled;
             set
             {
-                if (SetProperty(ref _isOneShotEnabled, value))
-                {
+                if (TrySetGuardedProperty(ref _isOneShotEnabled, value, _multiplayerGuardService) &&
+                    AreToggleWritesReady)
                     _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.OneShot, _isOneShotEnabled);
-                }
             }
         }
 
@@ -542,10 +547,9 @@ namespace NightfarerTool.ViewModels
             get => _isInfinitePoiseEnabled;
             set
             {
-                if (SetProperty(ref _isInfinitePoiseEnabled, value))
-                {
+                if (TrySetGuardedProperty(ref _isInfinitePoiseEnabled, value, _multiplayerGuardService) &&
+                    AreToggleWritesReady)
                     _playerService.ToggleInfinitePoise(_isInfinitePoiseEnabled);
-                }
             }
         }
 
@@ -556,10 +560,9 @@ namespace NightfarerTool.ViewModels
             get => _isSilentEnabled;
             set
             {
-                if (SetProperty(ref _isSilentEnabled, value))
-                {
+                if (TrySetGuardedProperty(ref _isSilentEnabled, value, _multiplayerGuardService) &&
+                    AreToggleWritesReady)
                     _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.Silent, _isSilentEnabled, true);
-                }
             }
         }
 
@@ -570,10 +573,9 @@ namespace NightfarerTool.ViewModels
             get => _isHiddenEnabled;
             set
             {
-                if (SetProperty(ref _isHiddenEnabled, value))
-                {
+                if (TrySetGuardedProperty(ref _isHiddenEnabled, value, _multiplayerGuardService) &&
+                    AreToggleWritesReady)
                     _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.Hidden, _isHiddenEnabled, true);
-                }
             }
         }
 
@@ -584,10 +586,9 @@ namespace NightfarerTool.ViewModels
             get => _isNoRuneLossEnabled;
             set
             {
-                if (SetProperty(ref _isNoRuneLossEnabled, value))
-                {
+                if (TrySetGuardedProperty(ref _isNoRuneLossEnabled, value, _multiplayerGuardService) &&
+                    AreToggleWritesReady)
                     _playerService.ToggleNoRuneLoss(_isNoRuneLossEnabled);
-                }
             }
         }
 
@@ -632,6 +633,7 @@ namespace NightfarerTool.ViewModels
             get => _currentCocktail;
             set
             {
+                if (!_multiplayerGuardService.CanEnableCheats) return;
                 if (!SetProperty(ref _currentCocktail, value)) return;
                 if (!CanEditMixcraft || !value.HasValue) return;
 
@@ -645,7 +647,11 @@ namespace NightfarerTool.ViewModels
         public Ingredient MixcraftIngredient1
         {
             get => _mixcraftIngredient1;
-            set => SetMixcraftIngredient(ref _mixcraftIngredient1, value, 0, nameof(MixcraftIngredient1));
+            set
+            {
+                if (!_multiplayerGuardService.CanEnableCheats) return;
+                SetMixcraftIngredient(ref _mixcraftIngredient1, value, 0, nameof(MixcraftIngredient1));
+            }
         }
 
         private Ingredient _mixcraftIngredient2;
@@ -653,7 +659,11 @@ namespace NightfarerTool.ViewModels
         public Ingredient MixcraftIngredient2
         {
             get => _mixcraftIngredient2;
-            set => SetMixcraftIngredient(ref _mixcraftIngredient2, value, 1, nameof(MixcraftIngredient2));
+            set
+            {
+                if (!_multiplayerGuardService.CanEnableCheats) return;
+                SetMixcraftIngredient(ref _mixcraftIngredient2, value, 1, nameof(MixcraftIngredient2));
+            }
         }
 
         private Ingredient _mixcraftIngredient3;
@@ -661,7 +671,11 @@ namespace NightfarerTool.ViewModels
         public Ingredient MixcraftIngredient3
         {
             get => _mixcraftIngredient3;
-            set => SetMixcraftIngredient(ref _mixcraftIngredient3, value, 2, nameof(MixcraftIngredient3));
+            set
+            {
+                if (!_multiplayerGuardService.CanEnableCheats) return;
+                SetMixcraftIngredient(ref _mixcraftIngredient3, value, 2, nameof(MixcraftIngredient3));
+            }
         }
 
 
@@ -737,21 +751,6 @@ namespace NightfarerTool.ViewModels
             set => SetProperty(ref _arcane, value);
         }
 
-        private int _scadu;
-
-        public int Scadu
-        {
-            get => _scadu;
-            set => SetProperty(ref _scadu, value);
-        }
-
-        private int _spiritAsh;
-
-        public int SpiritAsh
-        {
-            get => _spiritAsh;
-            set => SetProperty(ref _spiritAsh, value);
-        }
 
         public KeyValuePair<Currency, string>[] CurrencyOptions { get; } =
         [
@@ -792,13 +791,18 @@ namespace NightfarerTool.ViewModels
             get => _playerSpeed;
             set
             {
+                if (!AreToggleWritesReady || !_multiplayerGuardService.CanEnableCheats)
+                {
+                    System.Windows.Application.Current.Dispatcher.BeginInvoke(
+                        new Action(() => OnPropertyChanged(nameof(PlayerSpeed))));
+                    return;
+                }
+
                 if (SetProperty(ref _playerSpeed, value))
                 {
                     _playerService.SetSpeed(value);
                     if (IsRememberSpeedEnabled && Math.Abs(value - DefaultSpeed) > Epsilon)
-                    {
                         SettingsManager.Default.PlayerSpeed = value;
-                    }
                 }
             }
         }
@@ -831,22 +835,6 @@ namespace NightfarerTool.ViewModels
             }
         }
 
-        private bool _isAutoSetNewGameSevenEnabled;
-
-        public bool IsAutoSetNewGameSevenEnabled
-        {
-            get => _isAutoSetNewGameSevenEnabled;
-            set => SetProperty(ref _isAutoSetNewGameSevenEnabled, value);
-        }
-
-        private bool _isResetWorldIncluded;
-
-        public bool IsResetWorldIncluded
-        {
-            get => _isResetWorldIncluded;
-            set => SetProperty(ref _isResetWorldIncluded, value);
-        }
-
         private MapLocation _mapLocation;
 
         public MapLocation MapLocation
@@ -867,13 +855,33 @@ namespace NightfarerTool.ViewModels
 
         #region Public Methods
 
-        public void PauseUpdates() => _pauseUpdates = true;
-        public void ResumeUpdates() => _pauseUpdates = false;
-        public void SetHp(int hp) => _playerService.SetHp(hp);
-        public void SetFp(int fp) => _playerService.SetFp(fp);
+        public void PauseUpdates()
+        {
+            _pauseUpdates = true;
+            UpdateOptionsAvailability();
+        }
+
+        public void ResumeUpdates()
+        {
+            _pauseUpdates = false;
+            UpdateOptionsAvailability();
+        }
+
+        public void SetHp(int hp)
+        {
+            if (!_multiplayerGuardService.CanEnableCheats) return;
+            _playerService.SetHp(hp);
+        }
+
+        public void SetFp(int fp)
+        {
+            if (!_multiplayerGuardService.CanEnableCheats) return;
+            _playerService.SetFp(fp);
+        }
 
         public void SetStat(string statName, int value)
         {
+            if (!_multiplayerGuardService.CanEnableCheats) return;
             if (Enum.TryParse<Offsets.GameDataMan.PlayerGameDataOffsets>(statName, out var offset))
             {
                 _playerService.SetStat((int)offset, value);
@@ -886,9 +894,114 @@ namespace NightfarerTool.ViewModels
 
         #region Private Methods
 
+        private void UpdateOptionsAvailability()
+        {
+            AreOptionsEnabled = AreToggleWritesReady && !_pauseUpdates &&
+                                _multiplayerGuardService.CanEnableCheats;
+            OnPropertyChanged(nameof(AreTogglesEnabled));
+        }
+
+        private bool _waitingForFriendCheck;
+
+        private void OnCheatsAllowed()
+        {
+            UpdateOptionsAvailability();
+            if (!_waitingForFriendCheck || !AreToggleWritesReady)
+                return;
+            _waitingForFriendCheck = false;
+            ApplyEnabledOptions();
+        }
+
+        private void ApplyEnabledOptions()
+        {
+            if (IsSetRfbsOnLoadEnabled)
+                SetRfbs();
+            if (IsNoDeathEnabled)
+                _playerService.ToggleNoDeath(true);
+            if (IsHpLocked)
+                _playerService.ToggleLockHp(true);
+            if (IsNoDamageEnabled || IsHpLocked)
+                _playerService.ToggleNoDamage(true);
+            if (IsNoHitEnabled)
+                _playerService.ToggleNoHit(true);
+            if (IsNoSkillCooldownEnabled)
+            {
+                TryApplyNoSkillCooldown();
+                _playerService.NoSkillCooldown(true);
+            }
+
+            if (IsNoUltimateCooldownEnabled)
+            {
+                TryApplyNoUltimateCooldown();
+                _playerService.NoUltimateCooldown(true);
+            }
+
+            if (IsInfiniteStaminaEnabled)
+                _playerService.ToggleDebugFlag(ChrDbgFlags.InfiniteStam, true);
+            if (IsInfiniteFpEnabled)
+                _playerService.ToggleDebugFlag(ChrDbgFlags.InfiniteFp, true);
+            if (IsInfiniteConsumablesEnabled)
+                _playerService.ToggleDebugFlag(ChrDbgFlags.InfiniteGoods, true);
+            if (IsOneShotEnabled)
+                _playerService.ToggleDebugFlag(ChrDbgFlags.OneShot, true);
+            if (IsInfinitePoiseEnabled)
+                _playerService.ToggleInfinitePoise(true);
+            if (IsSilentEnabled)
+                _playerService.ToggleDebugFlag(ChrDbgFlags.Silent, true);
+            if (IsHiddenEnabled)
+                _playerService.ToggleDebugFlag(ChrDbgFlags.Hidden, true);
+            if (IsNoRuneLossEnabled)
+                _playerService.ToggleNoRuneLoss(true);
+            if (IsDamageMultiplierEnabled)
+                _damageService.ToggleDamageMultiplier(true, OutgoingDamageMultiplier, IncomingDamageMultiplier);
+            if (IsPoiseDamageMultiplierEnabled)
+                _damageService.TogglePoiseDamageMultiplier(true, OutgoingPoiseDamageMultiplier,
+                    IncomingPoiseDamageMultiplier);
+            RestoreSavedState();
+        }
+
+        private void OnCheatsBlocked()
+        {
+            UpdateOptionsAvailability();
+            _pendingRestoreState = null;
+
+            if (AreToggleWritesReady && _playerService.GetPlayerIns() != 0)
+                DisablePlayerCheats();
+        }
+
+        private void DisablePlayerCheats()
+        {
+            IsNoDeathEnabled = false;
+            IsNoDamageEnabled = false;
+            IsHpLocked = false;
+            IsNoHitEnabled = false;
+            IsInfiniteStaminaEnabled = false;
+            IsInfiniteFpEnabled = false;
+            IsInfiniteConsumablesEnabled = false;
+            IsOneShotEnabled = false;
+            IsInfinitePoiseEnabled = false;
+            IsSilentEnabled = false;
+            IsHiddenEnabled = false;
+            IsNoRuneLossEnabled = false;
+            IsDamageMultiplierEnabled = false;
+            IsPoiseDamageMultiplierEnabled = false;
+            IsNoSkillCooldownEnabled = false;
+            IsNoUltimateCooldownEnabled = false;
+            IsHotEnabled = false;
+            IsFpRegenEnabled = false;
+            _pendingRestoreState = null;
+            _playerDesiredSpeed = -1f;
+
+            if (!IsApproximately(_playerService.GetSpeed(), DefaultSpeed))
+                _playerService.SetSpeed(DefaultSpeed);
+
+            SetProperty(ref _playerSpeed, DefaultSpeed, nameof(PlayerSpeed));
+        }
+
         private void OnGameLoaded()
         {
-            AreOptionsEnabled = true;
+            _isGameLoaded = true;
+            UpdateOptionsAvailability();
 
             RefreshHeroStats(true);
             _gameTickService.Subscribe(PlayerTick);
@@ -898,36 +1011,89 @@ namespace NightfarerTool.ViewModels
 
         private void OnFadedIn()
         {
-            if (IsSetRfbsOnLoadEnabled) SetRfbs();
-            if (IsNoDeathEnabled) _playerService.ToggleNoDeath(true);
-            if (IsNoDamageEnabled) _playerService.ToggleNoDamage(true);
-            if (IsNoHitEnabled) _playerService.ToggleNoHit(true);
-            if (IsNoSkillCooldownEnabled) _playerService.NoSkillCooldown(true);
-            if (IsNoUltimateCooldownEnabled) _playerService.NoUltimateCooldown(true);
-            if (IsInfiniteStaminaEnabled) _playerService.ToggleDebugFlag(ChrDbgFlags.InfiniteStam, true);
-            if (IsInfiniteFpEnabled) _playerService.ToggleDebugFlag(ChrDbgFlags.InfiniteFp, true);
-            RestoreSavedState();
+            _waitingForFriendCheck = false;
+            _isFadedIn = true;
+            _multiplayerGuardService.RefreshSession();
+            UpdateOptionsAvailability();
+            if (!_multiplayerGuardService.CanEnableCheats)
+            {
+                _waitingForFriendCheck = _multiplayerGuardService.IsCheckingFriendship;
+                if (!_multiplayerGuardService.IsCheckingFriendship)
+                    DisablePlayerCheats();
+                return;
+            }
+
+            ApplyEnabledOptions();
         }
 
         private void OnGameFirstLoaded()
         {
-            if (IsInfiniteConsumablesEnabled) _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.InfiniteGoods, true);
-            if (IsOneShotEnabled) _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.OneShot, true);
-            if (IsInfinitePoiseEnabled) _playerService.ToggleInfinitePoise(true);
-            if (IsSilentEnabled) _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.Silent, true);
-            if (IsHiddenEnabled) _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.Hidden, true);
+            if (IsInfiniteConsumablesEnabled)
+            {
+                if (_multiplayerGuardService.CanEnableCheats)
+                    _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.InfiniteGoods, true);
+                else
+                    IsInfiniteConsumablesEnabled = false;
+            }
+
+            if (IsOneShotEnabled)
+            {
+                if (_multiplayerGuardService.CanEnableCheats)
+                    _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.OneShot, true);
+                else
+                    IsOneShotEnabled = false;
+            }
+
+            if (IsInfinitePoiseEnabled)
+            {
+                if (_multiplayerGuardService.CanEnableCheats)
+                    _playerService.ToggleInfinitePoise(true);
+                else
+                    IsInfinitePoiseEnabled = false;
+            }
+
+            if (IsSilentEnabled)
+            {
+                if (_multiplayerGuardService.CanEnableCheats)
+                    _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.Silent, true);
+                else
+                    IsSilentEnabled = false;
+            }
+
+            if (IsHiddenEnabled)
+            {
+                if (_multiplayerGuardService.CanEnableCheats)
+                    _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.Hidden, true);
+                else
+                    IsHiddenEnabled = false;
+            }
 
             if (IsDamageMultiplierEnabled)
-                _damageService.ToggleDamageMultiplier(true, OutgoingDamageMultiplier, IncomingDamageMultiplier);
+            {
+                if (_multiplayerGuardService.CanEnableCheats)
+                    _damageService.ToggleDamageMultiplier(true, OutgoingDamageMultiplier, IncomingDamageMultiplier);
+                else
+                    IsDamageMultiplierEnabled = false;
+            }
+
             if (IsPoiseDamageMultiplierEnabled)
-                _damageService.TogglePoiseDamageMultiplier(true, OutgoingPoiseDamageMultiplier,
-                    IncomingDamageMultiplier);
+            {
+                if (_multiplayerGuardService.CanEnableCheats)
+                    _damageService.TogglePoiseDamageMultiplier(true, OutgoingPoiseDamageMultiplier,
+                        IncomingDamageMultiplier);
+                else
+                    IsPoiseDamageMultiplierEnabled = false;
+            }
+
             _pauseUpdates = false;
         }
 
         private void OnGameNotLoaded()
         {
-            AreOptionsEnabled = false;
+            _isGameLoaded = false;
+            _isFadedIn = false;
+            _waitingForFriendCheck = false;
+            UpdateOptionsAvailability();
             _pauseUpdates = true;
             _gameTickService.Unsubscribe(PlayerTick);
             CurrentHeroId = default;
@@ -937,28 +1103,31 @@ namespace NightfarerTool.ViewModels
 
         private void RegisterHotkeys()
         {
-            _hotkeyManager.RegisterAction(HotkeyActions.SetMaxFp,
-                () => SafeExecute(SetMaxFp));
-            _hotkeyManager.RegisterAction(HotkeyActions.EmptyFp,
-                () => SafeExecute(EmptyFp));
-            _hotkeyManager.RegisterAction(HotkeyActions.PlayerSetCustomFp,
-                () => SafeExecute(SetCustomFp));
-            _hotkeyManager.RegisterAction(HotkeyActions.PlayerLevelUp,
-                () => SafeExecute(LevelUp));
-            _hotkeyManager.RegisterAction(HotkeyActions.GiveCurrency,
-                () => SafeExecute(GiveCurrency));
-            _hotkeyManager.RegisterAction(HotkeyActions.ChangeHero,
-                () => SafeExecute(ChangeHero));
+            void Register(HotkeyActions hotkey, Action action) =>
+                _hotkeyManager.RegisterAction(hotkey, () => SafeExecute(action));
+
+            Register(HotkeyActions.SetMaxFp,
+                SetMaxFp);
+            Register(HotkeyActions.EmptyFp,
+                EmptyFp);
+            Register(HotkeyActions.PlayerSetCustomFp,
+                SetCustomFp);
+            Register(HotkeyActions.PlayerLevelUp,
+                LevelUp);
+            Register(HotkeyActions.GiveCurrency,
+                GiveCurrency);
+            Register(HotkeyActions.ChangeHero,
+                ChangeHero);
             _hotkeyManager.RegisterAction(HotkeyActions.NoSkillCooldown,
-                () => SafeExecute(() => IsNoSkillCooldownEnabled = !IsNoSkillCooldownEnabled));
+                () => IsNoSkillCooldownEnabled = !IsNoSkillCooldownEnabled);
             _hotkeyManager.RegisterAction(HotkeyActions.NoUltimateCooldown,
-                () => SafeExecute(() => IsNoUltimateCooldownEnabled = !IsNoUltimateCooldownEnabled));
-            _hotkeyManager.RegisterAction(HotkeyActions.SetRfbs, SetRfbs);
-            _hotkeyManager.RegisterAction(HotkeyActions.SetMaxHp, SetMaxHp);
-            _hotkeyManager.RegisterAction(HotkeyActions.SavePos1, () => SavePosition(0));
-            _hotkeyManager.RegisterAction(HotkeyActions.SavePos2, () => SavePosition(1));
-            _hotkeyManager.RegisterAction(HotkeyActions.RestorePos1, () => RestorePosition(0));
-            _hotkeyManager.RegisterAction(HotkeyActions.RestorePos2, () => RestorePosition(1));
+                () => IsNoUltimateCooldownEnabled = !IsNoUltimateCooldownEnabled);
+            Register(HotkeyActions.SetRfbs, SetRfbs);
+            Register(HotkeyActions.SetMaxHp, SetMaxHp);
+            Register(HotkeyActions.SavePos1, () => SavePosition(0));
+            Register(HotkeyActions.SavePos2, () => SavePosition(1));
+            Register(HotkeyActions.RestorePos1, () => RestorePosition(0));
+            Register(HotkeyActions.RestorePos2, () => RestorePosition(1));
             _hotkeyManager.RegisterAction(HotkeyActions.NoDeath,
                 () => { IsNoDeathEnabled = !IsNoDeathEnabled; });
             _hotkeyManager.RegisterAction(HotkeyActions.NoDamage,
@@ -974,12 +1143,12 @@ namespace NightfarerTool.ViewModels
                 () => { IsInfinitePoiseEnabled = !IsInfinitePoiseEnabled; });
             _hotkeyManager.RegisterAction(HotkeyActions.Silent, () => { IsSilentEnabled = !IsSilentEnabled; });
             _hotkeyManager.RegisterAction(HotkeyActions.Hidden, () => { IsHiddenEnabled = !IsHiddenEnabled; });
-            _hotkeyManager.RegisterAction(HotkeyActions.TogglePlayerSpeed, ToggleSpeed);
-            _hotkeyManager.RegisterAction(HotkeyActions.IncreasePlayerSpeed,
+            Register(HotkeyActions.TogglePlayerSpeed, ToggleSpeed);
+            Register(HotkeyActions.IncreasePlayerSpeed,
                 () => SetSpeed(Math.Min(10, PlayerSpeed + 0.25f)));
-            _hotkeyManager.RegisterAction(HotkeyActions.DecreasePlayerSpeed,
+            Register(HotkeyActions.DecreasePlayerSpeed,
                 () => SetSpeed(Math.Max(0, PlayerSpeed - 0.25f)));
-            _hotkeyManager.RegisterAction(HotkeyActions.PlayerSetCustomHp, SetCustomHp);
+            Register(HotkeyActions.PlayerSetCustomHp, SetCustomHp);
             _hotkeyManager.RegisterAction(HotkeyActions.NoHit, () => { IsNoHitEnabled = !IsNoHitEnabled; });
             _hotkeyManager.RegisterAction(HotkeyActions.HealOverTime, () => { IsHotEnabled = !IsHotEnabled; });
 
@@ -987,15 +1156,16 @@ namespace NightfarerTool.ViewModels
                 () => { IsSetRfbsOnLoadEnabled = !IsSetRfbsOnLoadEnabled; });
             _hotkeyManager.RegisterAction(HotkeyActions.NoRuneLossOnDeath,
                 () => { IsNoRuneLossEnabled = !IsNoRuneLossEnabled; });
-            _hotkeyManager.RegisterAction(HotkeyActions.Level1, SetRuneLevelOne);
-            _hotkeyManager.RegisterAction(HotkeyActions.MaxLevel, SetMaxLevel);
+            Register(HotkeyActions.Level1, SetRuneLevelOne);
+            Register(HotkeyActions.MaxLevel, SetMaxLevel);
             _hotkeyManager.RegisterAction(HotkeyActions.FpRegen, () => { IsFpRegenEnabled = !IsFpRegenEnabled; });
             _hotkeyManager.RegisterAction(HotkeyActions.LockHp, () => { IsHpLocked = !IsHpLocked; });
         }
 
         private void SafeExecute(Action action)
         {
-            if (!AreOptionsEnabled) return;
+            if (!AreToggleWritesReady || _pauseUpdates) return;
+            if (!_multiplayerGuardService.TryToEnableCheats()) return;
             action();
         }
 
@@ -1004,19 +1174,22 @@ namespace NightfarerTool.ViewModels
             if (_pauseUpdates) return;
             if (_playerService.GetPlayerIns() == 0) return;
 
-            if (IsHotEnabled) TryApplyHot();
-
-            if (IsFpRegenEnabled) TryApplyFpRegen();
+            if (AreToggleWritesReady && _multiplayerGuardService.CanEnableCheats)
+            {
+                if (IsHotEnabled) TryApplyHot();
+                if (IsFpRegenEnabled) TryApplyFpRegen();
+                if (IsNoSkillCooldownEnabled) TryApplyNoSkillCooldown();
+                if (IsNoUltimateCooldownEnabled) TryApplyNoUltimateCooldown();
+            }
 
             CurrentHp = _playerService.GetCurrentHp();
             CurrentMaxHp = _playerService.GetMaxHp();
             CurrentFp = _playerService.GetCurrentFp();
             CurrentMaxFp = _playerService.GetMaxFp();
-            PlayerSpeed = _playerService.GetSpeed();
+            SetProperty(ref _playerSpeed, _playerService.GetSpeed(), nameof(PlayerSpeed));
             CurrentAnimation = _playerService.GetCurrentAnimation();
             if (ShowPlayerLocation) MapLocation = _playerService.GetMapLocation();
-            if (IsNoSkillCooldownEnabled) TryApplyNoSkillCooldown();
-            if (IsNoUltimateCooldownEnabled) TryApplyNoUltimateCooldown();
+
             RefreshHeroStats();
             RefreshRevenantSummons();
             RefreshMixcraft();
@@ -1024,6 +1197,7 @@ namespace NightfarerTool.ViewModels
 
         private void ChangeHero()
         {
+            if (!_multiplayerGuardService.CanEnableCheats) return;
             if (!AreOptionsEnabled || _pauseUpdates) return;
 
             _playerService.ChangeHero(SelectedHeroId, SelectedOutfit);
@@ -1049,6 +1223,7 @@ namespace NightfarerTool.ViewModels
 
         private void TryApplyHot()
         {
+            if (!_multiplayerGuardService.CanEnableCheats) return;
             int currentHp = _playerService.GetCurrentHp();
             int maxHp = _playerService.GetMaxHp();
 
@@ -1059,6 +1234,7 @@ namespace NightfarerTool.ViewModels
 
         private void TryApplyFpRegen()
         {
+            if (!_multiplayerGuardService.CanEnableCheats) return;
             int currentFp = _playerService.GetCurrentFp();
             int maxFp = _playerService.GetMaxFp();
 
@@ -1069,6 +1245,7 @@ namespace NightfarerTool.ViewModels
 
         private void TryApplyNoSkillCooldown()
         {
+            if (!_multiplayerGuardService.CanEnableCheats) return;
             float currentSkillCooldown = _playerService.GetCurrentSkillTimer();
             float maxSkillCooldown = _playerService.GetMaxSkillTimer();
 
@@ -1078,6 +1255,7 @@ namespace NightfarerTool.ViewModels
 
         private void TryApplyNoUltimateCooldown()
         {
+            if (!_multiplayerGuardService.CanEnableCheats) return;
             float currentUltimateCooldown = _playerService.GetCurrentUltimateTimer();
             float maxUltimateCooldown = _playerService.GetMaxUltimateTimer();
 
@@ -1136,6 +1314,7 @@ namespace NightfarerTool.ViewModels
         private void SetMixcraftIngredient(ref Ingredient field,
             Ingredient value, int slot, string propertyName)
         {
+            if (!_multiplayerGuardService.CanEnableCheats) return;
             if (!SetProperty(ref field, value, propertyName)) return;
             if (!CanEditMixcraft) return;
 
@@ -1178,6 +1357,7 @@ namespace NightfarerTool.ViewModels
 
         private ChrInsEntry GetRevenantSummon(RevenantSummonViewModel summon)
         {
+            if (!_multiplayerGuardService.CanEnableCheats) return null;
             if (!AreOptionsEnabled || _pauseUpdates || !IsRevenant)
                 return null;
 
@@ -1193,6 +1373,7 @@ namespace NightfarerTool.ViewModels
 
         private void HealRevenantSummon(RevenantSummonViewModel summon)
         {
+            if (!_multiplayerGuardService.CanEnableCheats) return;
             var entry = GetRevenantSummon(summon);
             if (entry == null) return;
 
@@ -1205,14 +1386,34 @@ namespace NightfarerTool.ViewModels
             summon.Update(_chrInsService.GetCurrentHp(entry.ChrIns), maxHp);
         }
 
-        private void SetRfbs() => _playerService.SetRfbs();
-        private void SetMaxHp() => _playerService.SetFullHp();
-        private void SetMaxFp() => _playerService.SetFullFp();
-        private void EmptyFp() => _playerService.SetFp(0);
+        private void SetRfbs()
+        {
+            _playerService.SetRfbs();
+        }
+
+        private void SetMaxHp()
+        {
+            if (!_multiplayerGuardService.CanEnableCheats) return;
+            _playerService.SetFullHp();
+        }
+
+        private void SetMaxFp()
+        {
+            if (!_multiplayerGuardService.CanEnableCheats) return;
+            _playerService.SetFullFp();
+        }
+
+        private void EmptyFp()
+        {
+            if (!_multiplayerGuardService.CanEnableCheats) return;
+            _playerService.SetFp(0);
+        }
+
         private void Die() => _playerService.SetHp(0);
 
         private void SetCustomHp()
         {
+            if (!_multiplayerGuardService.CanEnableCheats) return;
             if (!_customHpHasBeenSet) return;
             var (customHp, error) = ParseCustomVal(CustomHp, CurrentMaxHp);
             if (customHp == null)
@@ -1231,6 +1432,7 @@ namespace NightfarerTool.ViewModels
 
         private void SetCustomFp()
         {
+            if (!_multiplayerGuardService.CanEnableCheats) return;
             if (!_customFpHasBeenSet) return;
             var (customFp, error) = ParseCustomVal(CustomFp, CurrentMaxFp);
             if (customFp == null)
@@ -1269,6 +1471,7 @@ namespace NightfarerTool.ViewModels
 
         private void SavePosition(object parameter)
         {
+            if (!_multiplayerGuardService.CanEnableCheats) return;
             int index = Convert.ToInt32(parameter);
             var state = index == 0 ? _saveState1 : _saveState2;
             if (index == 0) IsPos1Saved = true;
@@ -1287,6 +1490,7 @@ namespace NightfarerTool.ViewModels
 
         private void RestorePosition(object parameter)
         {
+            if (!_multiplayerGuardService.CanEnableCheats) return;
             int index = Convert.ToInt32(parameter);
 
             if (!AreOptionsEnabled || _pauseUpdates) return;
@@ -1305,9 +1509,10 @@ namespace NightfarerTool.ViewModels
 
             if (!requiresLoading) RestoreSavedState();
         }
-        
+
         private void RestoreSavedState()
         {
+            if (!_multiplayerGuardService.CanEnableCheats) return;
             if (_pendingRestoreState != null)
             {
                 var state = _pendingRestoreState;
@@ -1319,15 +1524,9 @@ namespace NightfarerTool.ViewModels
             }
         }
 
-        private void ApplyRuneArc()
-        {
-            var playerIns = _playerService.GetPlayerIns();
-            _spEffectService.ApplySpEffect(playerIns, SpEffect.RuneArc);
-        }
-
-
         private void GiveCurrency()
         {
+            if (!_multiplayerGuardService.CanEnableCheats) return;
             if (!AreOptionsEnabled || _pauseUpdates) return;
 
             switch (SelectedCurrency)
@@ -1348,6 +1547,7 @@ namespace NightfarerTool.ViewModels
 
         private void ToggleSpeed()
         {
+            if (!_multiplayerGuardService.CanEnableCheats) return;
             if (!AreOptionsEnabled) return;
 
             if (!IsApproximately(PlayerSpeed, DefaultSpeed))
@@ -1366,28 +1566,25 @@ namespace NightfarerTool.ViewModels
             return Math.Abs(a - b) < Epsilon;
         }
 
-        private void Rest()
-        {
-            if (IsResetWorldIncluded) _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.FadeOutAndPassTime(true));
-            else _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.Rest);
-        }
-
 
         private void ApplyPrefs()
         {
             _isRememberSpeedEnabled = SettingsManager.Default.RememberPlayerSpeed;
             OnPropertyChanged(nameof(IsRememberSpeedEnabled));
-            if (_isRememberSpeedEnabled) _playerDesiredSpeed = SettingsManager.Default.PlayerSpeed;
+            if (_isRememberSpeedEnabled)
+                _playerDesiredSpeed = SettingsManager.Default.PlayerSpeed;
         }
 
 
         private void SetRuneLevelOne()
         {
+            if (!_multiplayerGuardService.CanEnableCheats) return;
             _playerService.SetRuneLevel(1);
         }
 
         private void LevelUp()
         {
+            if (!_multiplayerGuardService.CanEnableCheats) return;
             var currentLevel = _playerService.GetRuneLevel();
             if (currentLevel < 1 || currentLevel >= 15) return;
             _playerService.SetRuneLevel(currentLevel + 1);
@@ -1395,6 +1592,7 @@ namespace NightfarerTool.ViewModels
 
         private void SetMaxLevel()
         {
+            if (!_multiplayerGuardService.CanEnableCheats) return;
             _playerService.SetRuneLevel(15);
         }
 

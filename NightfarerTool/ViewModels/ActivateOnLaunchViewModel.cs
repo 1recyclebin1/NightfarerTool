@@ -16,7 +16,7 @@ public class ActivateOnLaunchViewModel : BaseViewModel
         EnemyViewModel enemyViewModel,
         UtilityViewModel utilityViewModel,
         ActivateOnLaunchManager activateOnLaunchManager,
-        IStateService stateService)
+        IStateService stateService, IMultiplayerGuardService multiplayerGuardService)
     {
         _playerViewModel = playerViewModel;
         _enemyViewModel = enemyViewModel;
@@ -36,7 +36,6 @@ public class ActivateOnLaunchViewModel : BaseViewModel
         // Player
         if (IsNoDeathChecked) _playerViewModel.IsNoDeathEnabled = true;
         if (IsNoDamageChecked) _playerViewModel.IsNoDamageEnabled = true;
-        if (IsNoHitChecked) _playerViewModel.IsNoHitEnabled = true;
         if (IsInfiniteStaminaChecked) _playerViewModel.IsInfiniteStaminaEnabled = true;
         if (IsInfiniteConsumablesChecked) _playerViewModel.IsInfiniteConsumablesEnabled = true;
         if (IsInfiniteFpChecked) _playerViewModel.IsInfiniteFpEnabled = true;
@@ -71,6 +70,7 @@ public class ActivateOnLaunchViewModel : BaseViewModel
     {
         if (!IsEnabled) return;
 
+        if (IsNoHitChecked) _playerViewModel.IsNoHitEnabled = true;
         if (IsNoSkillCooldownChecked) _playerViewModel.IsNoSkillCooldownEnabled = true;
         if (IsNoUltimateCooldownChecked) _playerViewModel.IsNoUltimateCooldownEnabled = true;
         if (IsDrawHitboxChecked) _utilityViewModel.IsDrawHitboxEnabled = true;

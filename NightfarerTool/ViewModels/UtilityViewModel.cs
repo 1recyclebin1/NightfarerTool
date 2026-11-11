@@ -32,6 +32,7 @@ namespace NightfarerTool.ViewModels
         private readonly IDlcService _dlcService;
         private readonly ISpEffectService _spEffectService;
         private readonly IParamService _paramService;
+        private readonly IMultiplayerGuardService _multiplayerGuardService;
         private readonly IEventService _eventService;
 
         public const int MaterialId01Offset = 0x0;
@@ -46,6 +47,9 @@ namespace NightfarerTool.ViewModels
         private List<byte[]>? _originalReinforcePriceRate;
         private List<byte[]>? _originalBaseChangePriceRate;
 
+        public bool AreTogglesEnabled =>
+            !AreToggleWritesReady || _multiplayerGuardService.CanEnableCheats;
+
 
         private readonly List<EquipMtrlUpgrades> _equipMtrlUpgrades = DataLoader.GetEquipMtrlUpgrades();
         private readonly Dictionary<uint, (int Material, int ItemNum)> _originalEquipMtrlUpgradeMaterials = new();
@@ -54,6 +58,7 @@ namespace NightfarerTool.ViewModels
             IEzStateService ezStateService, IPlayerService playerService, HotkeyManager hotkeyManager,
             PlayerViewModel playerViewModel, IDlcService dlcService,
             ISpEffectService spEffectService, IParamService paramService,
+            IMultiplayerGuardService multiplayerGuardService,
             IEventService eventService)
         {
             _utilityService = utilityService;
@@ -64,6 +69,7 @@ namespace NightfarerTool.ViewModels
             _dlcService = dlcService;
             _spEffectService = spEffectService;
             _paramService = paramService;
+            _multiplayerGuardService = multiplayerGuardService;
             _eventService = eventService;
 
             stateService.Subscribe(State.AppStart, OnAppStart);
@@ -71,29 +77,32 @@ namespace NightfarerTool.ViewModels
             stateService.Subscribe(State.NotLoaded, OnGameNotLoaded);
             stateService.Subscribe(State.FirstLoaded, OnGameFirstLoaded);
             stateService.Subscribe(State.FadedIn, OnFadedIn);
+            stateService.Subscribe(State.CheatsAllowed, OnCheatsAllowed);
+            stateService.Subscribe(State.CheatsChecking, UpdateOptionsAvailability);
+            stateService.Subscribe(State.CheatsBlocked, OnCheatsBlocked);
 
 
-            OpenLevelUpCommand = new DelegateCommand(OpenLevelUp);
-            OpenUpgradeCommand = new DelegateCommand(OpenUpgrade);
-            OpenSellCommand = new DelegateCommand(OpenSell);
-            OpenGarbShopCommand = new DelegateCommand(OpenGarbShop);
-            OpenSparringEquipmentMenuCommand = new DelegateCommand(OpenSparringEquipmentMenu);
-            OpenSparringSettingsMenuCommand = new DelegateCommand(OpenSparringSettingsMenu);
-            OpenCommenceExpeditionMenuCommand = new DelegateCommand(OpenCommenceExpeditionMenu);
+            OpenUpgradeCommand = new DelegateCommand(() => SafeExecute(OpenUpgrade));
+            OpenSellCommand = new DelegateCommand(() => SafeExecute(OpenSell));
+            OpenGarbShopCommand = new DelegateCommand(() => SafeExecute(OpenGarbShop));
+            OpenSparringEquipmentMenuCommand = new DelegateCommand(() => SafeExecute(OpenSparringEquipmentMenu));
+            OpenSparringSettingsMenuCommand = new DelegateCommand(() => SafeExecute(OpenSparringSettingsMenu));
+            OpenCommenceExpeditionMenuCommand = new DelegateCommand(() => SafeExecute(OpenCommenceExpeditionMenu));
 
-            OpenCatalogShopCommand = new DelegateCommand(OpenCatalogShop);
-            OpenJarShopCommand = new DelegateCommand(OpenJarShop);
-            OpenRelicMenuCommand = new DelegateCommand(OpenRelicMenu);
-            ConjureShiftingEarthCommand = new DelegateCommand<string>(ConjureShiftingEarth);
-            PassTimeCommand = new DelegateCommand(PassTime);
-            OpenLegendaryEnhanceShopCommand = new DelegateCommand(OpenLegendaryEnhanceShop);
-            OpenReplicateArmamentMenuCommand = new DelegateCommand(OpenReplicateArmamentMenu);
+            OpenCatalogShopCommand = new DelegateCommand(() => SafeExecute(OpenCatalogShop));
+            OpenJarShopCommand = new DelegateCommand(() => SafeExecute(OpenJarShop));
+            OpenRelicMenuCommand = new DelegateCommand(() => SafeExecute(OpenRelicMenu));
+            ConjureShiftingEarthCommand =
+                new DelegateCommand<string>(selection => SafeExecute(() => ConjureShiftingEarth(selection)));
+            PassTimeCommand = new DelegateCommand(() => SafeExecute(PassTime));
+            OpenLegendaryEnhanceShopCommand = new DelegateCommand(() => SafeExecute(OpenLegendaryEnhanceShop));
+            OpenReplicateArmamentMenuCommand = new DelegateCommand(() => SafeExecute(OpenReplicateArmamentMenu));
 
 
-            MoveCamToPlayerCommand = new DelegateCommand(MoveCamToPlayer);
-            MovePlayerToCamCommand = new DelegateCommand(MovePlayerToCam);
-            QuitoutCommand = new DelegateCommand(() => _utilityService.Quitout());
-            EndExpeditionCommand = new DelegateCommand(() => _utilityService.EndExpedition());
+            MoveCamToPlayerCommand = new DelegateCommand(() => SafeExecute(MoveCamToPlayer));
+            MovePlayerToCamCommand = new DelegateCommand(() => SafeExecute(MovePlayerToCam));
+            QuitoutCommand = new DelegateCommand(() => SafeExecute(() => _utilityService.Quitout()));
+            EndExpeditionCommand = new DelegateCommand(() => SafeExecute(() => _utilityService.EndExpedition()));
 
 
             RegisterHotkeys();
@@ -148,7 +157,10 @@ namespace NightfarerTool.ViewModels
             get => _isNoClipEnabled;
             set
             {
-                if (!SetProperty(ref _isNoClipEnabled, value)) return;
+                if (!TrySetGuardedProperty(ref _isNoClipEnabled, value, _multiplayerGuardService))
+                    return;
+                if (!AreToggleWritesReady)
+                    return;
                 if (_isNoClipEnabled)
                 {
                     _utilityService.WriteNoClipSpeed(NoClipSpeed);
@@ -163,7 +175,7 @@ namespace NightfarerTool.ViewModels
                 {
                     _utilityService.ToggleNoClip(_isNoClipEnabled, IsNoClipKeyboardDisableEnabled);
 
-                    _playerViewModel.IsNoDeathEnabled = _wasNoDeathEnabled;
+                    _playerViewModel.IsNoDeathEnabled = _wasNoDeathEnabled && _multiplayerGuardService.CanEnableCheats;
                 }
             }
         }
@@ -177,7 +189,8 @@ namespace NightfarerTool.ViewModels
             {
                 if (SetProperty(ref _noClipSpeedMultiplier, value))
                 {
-                    if (!IsNoClipEnabled) return;
+                    if (!AreToggleWritesReady || !_multiplayerGuardService.CanEnableCheats || !IsNoClipEnabled)
+                        return;
                     _utilityService.WriteNoClipSpeed(_noClipSpeedMultiplier);
                 }
             }
@@ -191,7 +204,7 @@ namespace NightfarerTool.ViewModels
             set
             {
                 if (!SetProperty(ref _isNoClipKeyboardDisableEnabled, value)) return;
-                if (IsNoClipEnabled)
+                if (AreToggleWritesReady && _multiplayerGuardService.CanEnableCheats && IsNoClipEnabled)
                 {
                     _utilityService.ToggleNoclipKeyboardHook(_isNoClipKeyboardDisableEnabled);
                 }
@@ -209,6 +222,10 @@ namespace NightfarerTool.ViewModels
             get => _gameSpeed;
             set
             {
+                if (!AreToggleWritesReady)
+                    return;
+                if (!_multiplayerGuardService.TryToEnableCheats())
+                    return;
                 if (SetProperty(ref _gameSpeed, value))
                 {
                     _utilityService.SetSpeed(value);
@@ -268,7 +285,10 @@ namespace NightfarerTool.ViewModels
             get => _isFreeCamEnabled;
             set
             {
-                if (!SetProperty(ref _isFreeCamEnabled, value)) return;
+                if (!TrySetGuardedProperty(ref _isFreeCamEnabled, value, _multiplayerGuardService))
+                    return;
+                if (!AreToggleWritesReady)
+                    return;
                 if (_isFreeCamEnabled)
                 {
                     IsNoClipEnabled = false;
@@ -290,7 +310,10 @@ namespace NightfarerTool.ViewModels
             get => _isPlayerMovementEnabled;
             set
             {
-                if (!SetProperty(ref _isPlayerMovementEnabled, value)) return;
+                if (!TrySetGuardedProperty(ref _isPlayerMovementEnabled, value, _multiplayerGuardService))
+                    return;
+                if (!AreToggleWritesReady)
+                    return;
                 if (!IsFreeCamEnabled) return;
                 _utilityService.TogglePlayerMovementForFreeCam(_isPlayerMovementEnabled);
             }
@@ -303,7 +326,10 @@ namespace NightfarerTool.ViewModels
             get => _isRainToggleEnabled;
             set
             {
-                if (!SetProperty(ref _isRainToggleEnabled, value)) return;
+                if (!TrySetGuardedProperty(ref _isRainToggleEnabled, value, _multiplayerGuardService))
+                    return;
+                if (!AreToggleWritesReady)
+                    return;
                 _utilityService.ToggleRain(_isRainToggleEnabled);
             }
         }
@@ -315,7 +341,10 @@ namespace NightfarerTool.ViewModels
             get => _isFreezeWorldEnabled;
             set
             {
-                if (!SetProperty(ref _isFreezeWorldEnabled, value)) return;
+                if (!TrySetGuardedProperty(ref _isFreezeWorldEnabled, value, _multiplayerGuardService))
+                    return;
+                if (!AreToggleWritesReady)
+                    return;
                 _utilityService.ToggleFreezeWorld(_isFreezeWorldEnabled);
             }
         }
@@ -327,7 +356,10 @@ namespace NightfarerTool.ViewModels
             get => _isDrawHitboxEnabled;
             set
             {
-                if (!SetProperty(ref _isDrawHitboxEnabled, value)) return;
+                if (!TrySetGuardedProperty(ref _isDrawHitboxEnabled, value, _multiplayerGuardService))
+                    return;
+                if (!AreToggleWritesReady)
+                    return;
                 _utilityService.ToggleDrawHitbox(_isDrawHitboxEnabled);
             }
         }
@@ -339,7 +371,10 @@ namespace NightfarerTool.ViewModels
             get => _isDrawLowHitEnabled;
             set
             {
-                if (!SetProperty(ref _isDrawLowHitEnabled, value)) return;
+                if (!TrySetGuardedProperty(ref _isDrawLowHitEnabled, value, _multiplayerGuardService))
+                    return;
+                if (!AreToggleWritesReady)
+                    return;
                 _utilityService.SetColDrawMode(_isDrawLowHitEnabled ? ColDrawMode : 0);
                 _utilityService.ToggleDrawLowHit(_isDrawLowHitEnabled);
             }
@@ -352,7 +387,10 @@ namespace NightfarerTool.ViewModels
             get => _isDrawHighHitEnabled;
             set
             {
-                if (!SetProperty(ref _isDrawHighHitEnabled, value)) return;
+                if (!TrySetGuardedProperty(ref _isDrawHighHitEnabled, value, _multiplayerGuardService))
+                    return;
+                if (!AreToggleWritesReady)
+                    return;
                 _utilityService.SetColDrawMode(_isDrawHighHitEnabled ? ColDrawMode : 0);
                 _utilityService.ToggleDrawHighHit(_isDrawHighHitEnabled);
             }
@@ -365,7 +403,10 @@ namespace NightfarerTool.ViewModels
             get => _colDrawMode;
             set
             {
-                if (!SetProperty(ref _colDrawMode, value)) return;
+                if (!SetProperty(ref _colDrawMode, value))
+                    return;
+                if (!AreToggleWritesReady || !_multiplayerGuardService.CanEnableCheats)
+                    return;
                 if (!IsDrawHighHitEnabled && !IsDrawLowHitEnabled) return;
                 _utilityService.SetColDrawMode(_colDrawMode);
             }
@@ -378,7 +419,10 @@ namespace NightfarerTool.ViewModels
             get => _isDrawRagdollEnabled;
             set
             {
-                if (!SetProperty(ref _isDrawRagdollEnabled, value)) return;
+                if (!TrySetGuardedProperty(ref _isDrawRagdollEnabled, value, _multiplayerGuardService))
+                    return;
+                if (!AreToggleWritesReady)
+                    return;
                 _utilityService.ToggleDrawRagdolls(_isDrawRagdollEnabled);
             }
         }
@@ -390,7 +434,10 @@ namespace NightfarerTool.ViewModels
             get => _isDrawPoiseBarsEnabled;
             set
             {
-                if (!SetProperty(ref _isDrawPoiseBarsEnabled, value)) return;
+                if (!TrySetGuardedProperty(ref _isDrawPoiseBarsEnabled, value, _multiplayerGuardService))
+                    return;
+                if (!AreToggleWritesReady)
+                    return;
 
                 if (_isDrawPoiseBarsEnabled)
                 {
@@ -408,7 +455,10 @@ namespace NightfarerTool.ViewModels
             get => _isDrawPlayerSoundEnabled;
             set
             {
-                if (!SetProperty(ref _isDrawPlayerSoundEnabled, value)) return;
+                if (!TrySetGuardedProperty(ref _isDrawPlayerSoundEnabled, value, _multiplayerGuardService))
+                    return;
+                if (!AreToggleWritesReady)
+                    return;
                 if (_isDrawPlayerSoundEnabled)
                 {
                     _utilityService.PatchDebugFont();
@@ -426,7 +476,10 @@ namespace NightfarerTool.ViewModels
             get => _isHideCharactersEnabled;
             set
             {
-                if (!SetProperty(ref _isHideCharactersEnabled, value)) return;
+                if (!TrySetGuardedProperty(ref _isHideCharactersEnabled, value, _multiplayerGuardService))
+                    return;
+                if (!AreToggleWritesReady)
+                    return;
                 _utilityService.ToggleHideChr(_isHideCharactersEnabled);
             }
         }
@@ -438,7 +491,10 @@ namespace NightfarerTool.ViewModels
             get => _isHideMapEnabled;
             set
             {
-                if (!SetProperty(ref _isHideMapEnabled, value)) return;
+                if (!TrySetGuardedProperty(ref _isHideMapEnabled, value, _multiplayerGuardService))
+                    return;
+                if (!AreToggleWritesReady)
+                    return;
                 _utilityService.ToggleHideMap(_isHideMapEnabled);
             }
         }
@@ -537,11 +593,21 @@ namespace NightfarerTool.ViewModels
 
         #region Public Methods
 
+        public bool AreFpsOptionsEnabled => _isGameLoaded;
+
         public void SetSpeed(float value) => GameSpeed = value;
 
         #endregion
 
         #region Private Methods
+
+        private bool _isGameLoaded;
+
+        private bool _isFadedIn;
+
+        protected override bool AreToggleWritesReady => _isGameLoaded && _isFadedIn;
+
+        public bool IsTabEnabled => _multiplayerGuardService.CanEnableCheats;
 
         private void OnAppStart()
         {
@@ -550,34 +616,114 @@ namespace NightfarerTool.ViewModels
 
         private void OnGameLoaded()
         {
-            AreOptionsEnabled = true;
-            GameSpeed = _utilityService.GetSpeed();
-            Fps = _utilityService.GetFps();
-
-            if (IsDrawHitboxEnabled) _utilityService.ToggleDrawHitbox(true);
-            if (IsDrawPoiseBarsEnabled)
-            {
-                _utilityService.PatchDebugFont();
-                _utilityService.ToggleDrawPoiseBars(true);
-            }
-
-            {
-                _utilityService.PatchDebugFont();
-            }
-
-            if (IsHideCharactersEnabled) _utilityService.ToggleHideChr(true);
-            if (IsHideMapEnabled) _utilityService.ToggleHideMap(true);
-            if (IsDrawRagdollsEnabled) _utilityService.ToggleDrawRagdolls(true);
-            _isRainToggleEnabled = _utilityService.IsToggleRainEnabled();
-            OnPropertyChanged(nameof(IsRainToggleEnabled));
-
+            _isGameLoaded = true;
+            _isFadedIn = false;
+            SetProperty(ref _gameSpeed, _utilityService.GetSpeed(), nameof(GameSpeed));
+            SetProperty(ref _fps, _utilityService.GetFps(), nameof(Fps));
+            UpdateOptionsAvailability();
+            OnPropertyChanged(nameof(AreFpsOptionsEnabled));
             _ezStateService.RequestNewNpcTalk();
+        }
+
+
+        private void SafeExecuteFps(Action action)
+        {
+            if (_isGameLoaded)
+                action();
+        }
+
+        private void UpdateOptionsAvailability()
+        {
+            AreOptionsEnabled = AreToggleWritesReady && _multiplayerGuardService.CanEnableCheats;
+            OnPropertyChanged(nameof(IsTabEnabled));
+        }
+
+        private bool _waitingForFriendCheck;
+
+        private void OnCheatsAllowed()
+        {
+            UpdateOptionsAvailability();
+            if (!_waitingForFriendCheck || !AreToggleWritesReady)
+                return;
+            _waitingForFriendCheck = false;
+            ApplyEnabledOptions();
+        }
+
+        private void ApplyEnabledOptions()
+        {
+            if (IsNoClipEnabled)
+            {
+                _utilityService.WriteNoClipSpeed(NoClipSpeed);
+                _wasNoDeathEnabled = _playerViewModel.IsNoDeathEnabled;
+                _playerViewModel.IsNoDeathEnabled = true;
+                _utilityService.ToggleNoClip(true, IsNoClipKeyboardDisableEnabled);
+            }
+
+            if (IsFreeCamEnabled)
+            {
+                IsNoClipEnabled = false;
+                _utilityService.ToggleFreeCam(true);
+                if (IsPlayerMovementEnabled)
+                    _utilityService.TogglePlayerMovementForFreeCam(true);
+            }
+
+            if (IsRainToggleEnabled)
+                _utilityService.ToggleRain(true);
+            if (IsFreezeWorldEnabled)
+                _utilityService.ToggleFreezeWorld(true);
+            if (IsDrawHitboxEnabled)
+                _utilityService.ToggleDrawHitbox(true);
+            if (IsDrawLowHitEnabled)
+                _utilityService.ToggleDrawLowHit(true);
+            if (IsDrawHighHitEnabled)
+                _utilityService.ToggleDrawHighHit(true);
+            if (IsDrawLowHitEnabled || IsDrawHighHitEnabled)
+                _utilityService.SetColDrawMode(ColDrawMode);
+            if (IsDrawRagdollsEnabled)
+                _utilityService.ToggleDrawRagdolls(true);
+            if (IsDrawPoiseBarsEnabled)
+                _utilityService.ToggleDrawPoiseBars(true);
+            if (IsDrawPlayerSoundEnabled)
+                _utilityService.TogglePlayerSound(true);
+            if (IsHideCharactersEnabled)
+                _utilityService.ToggleHideChr(true);
+            if (IsHideMapEnabled)
+                _utilityService.ToggleHideMap(true);
+        }
+
+
+        private void OnCheatsBlocked()
+        {
+            UpdateOptionsAvailability();
+            if (!AreToggleWritesReady)
+                return;
+            IsNoClipEnabled = false;
+            IsPlayerMovementEnabled = false;
+            IsFreeCamEnabled = false;
+            IsRainToggleEnabled = false;
+            IsFreezeWorldEnabled = false;
+            IsDrawHitboxEnabled = false;
+            IsDrawLowHitEnabled = false;
+            IsDrawHighHitEnabled = false;
+            IsDrawRagdollsEnabled = false;
+            IsDrawPoiseBarsEnabled = false;
+            IsDrawPlayerSoundEnabled = false;
+            IsHideCharactersEnabled = false;
+            IsHideMapEnabled = false;
+            IsNoUpgradeCostEnabled = false;
+            _is7xSpeedActive = false;
+            _utilityService.SetSpeed(DefaultGameSpeed);
+            SetProperty(ref _gameSpeed, DefaultGameSpeed, nameof(GameSpeed));
         }
 
         private void OnGameNotLoaded()
         {
-            AreOptionsEnabled = false;
             IsFreeCamEnabled = false;
+            _isGameLoaded = false;
+            _isFadedIn = false;
+            _waitingForFriendCheck = false;
+            UpdateOptionsAvailability();
+            OnPropertyChanged(nameof(AreFpsOptionsEnabled));
             if (IsDrawLowHitEnabled)
             {
                 _utilityService.ToggleDrawLowHit(false);
@@ -590,6 +736,7 @@ namespace NightfarerTool.ViewModels
                 _utilityService.SetColDrawMode(0);
             }
         }
+
 
         private void OnGameFirstLoaded()
         {
@@ -605,17 +752,19 @@ namespace NightfarerTool.ViewModels
 
         private void OnFadedIn()
         {
-            if (IsDrawLowHitEnabled)
+            _waitingForFriendCheck = false;
+            _isFadedIn = true;
+            _multiplayerGuardService.RefreshSession();
+            UpdateOptionsAvailability();
+            if (!IsTabEnabled)
             {
-                _utilityService.ToggleDrawLowHit(true);
-                _utilityService.SetColDrawMode(ColDrawMode);
+                _waitingForFriendCheck = _multiplayerGuardService.IsCheckingFriendship;
+                if (!_multiplayerGuardService.IsCheckingFriendship)
+                    OnCheatsBlocked();
+                return;
             }
 
-            if (IsDrawHighHitEnabled)
-            {
-                _utilityService.ToggleDrawHighHit(true);
-                _utilityService.SetColDrawMode(ColDrawMode);
-            }
+            ApplyEnabledOptions();
         }
 
         private void RegisterHotkeys()
@@ -626,49 +775,46 @@ namespace NightfarerTool.ViewModels
                 () => SafeExecute(() => IsRainToggleEnabled = !IsRainToggleEnabled));
             _hotkeyManager.RegisterAction(HotkeyActions.OpenCommenceExpeditionMenu,
                 () => SafeExecute(OpenCommenceExpeditionMenu));
-            _hotkeyManager.RegisterAction(HotkeyActions.OpenCatalogShop,
-                () => SafeExecute(OpenCatalogShop));
-            _hotkeyManager.RegisterAction(HotkeyActions.OpenJarShop,
-                () => SafeExecute(OpenJarShop));
-            _hotkeyManager.RegisterAction(HotkeyActions.OpenRelicMenu,
-                () => SafeExecute(OpenRelicMenu));
-            _hotkeyManager.RegisterAction(HotkeyActions.PassTime,
-                () => SafeExecute(PassTime));
+            _hotkeyManager.RegisterAction(HotkeyActions.OpenCatalogShop, () => SafeExecute(OpenCatalogShop));
+            _hotkeyManager.RegisterAction(HotkeyActions.OpenJarShop, () => SafeExecute(OpenJarShop));
+            _hotkeyManager.RegisterAction(HotkeyActions.OpenRelicMenu, () => SafeExecute(OpenRelicMenu));
+            _hotkeyManager.RegisterAction(HotkeyActions.PassTime, () => SafeExecute(PassTime));
             _hotkeyManager.RegisterAction(HotkeyActions.OpenLegendaryEnhanceShop,
                 () => SafeExecute(OpenLegendaryEnhanceShop));
             _hotkeyManager.RegisterAction(HotkeyActions.OpenReplicateArmamentMenu,
                 () => SafeExecute(OpenReplicateArmamentMenu));
             _hotkeyManager.RegisterAction(HotkeyActions.Noclip, () => { IsNoClipEnabled = !IsNoClipEnabled; });
-            _hotkeyManager.RegisterAction(HotkeyActions.IncreaseNoClipSpeed, () =>
+            _hotkeyManager.RegisterAction(HotkeyActions.IncreaseNoClipSpeed, () => SafeExecute(() =>
             {
-                if (IsNoClipEnabled) NoClipSpeed = Math.Min(5, NoClipSpeed + 0.50f);
-            });
-
-            _hotkeyManager.RegisterAction(HotkeyActions.DecreaseNoClipSpeed, () =>
+                if (IsNoClipEnabled)
+                    NoClipSpeed = Math.Min(5, NoClipSpeed + 0.50f);
+            }));
+            _hotkeyManager.RegisterAction(HotkeyActions.DecreaseNoClipSpeed, () => SafeExecute(() =>
             {
-                if (IsNoClipEnabled) NoClipSpeed = Math.Max(0.5f, NoClipSpeed - 0.50f);
-            });
-
-            _hotkeyManager.RegisterAction(HotkeyActions.ToggleGameSpeed, ToggleSpeed);
-            _hotkeyManager.RegisterAction(HotkeyActions.ToggleSevenSpeed, Toggle7xSpeed);
+                if (IsNoClipEnabled)
+                    NoClipSpeed = Math.Max(0.5f, NoClipSpeed - 0.50f);
+            }));
+            _hotkeyManager.RegisterAction(HotkeyActions.ToggleGameSpeed, () => SafeExecute(ToggleSpeed));
+            _hotkeyManager.RegisterAction(HotkeyActions.ToggleSevenSpeed, () => SafeExecute(Toggle7xSpeed));
             _hotkeyManager.RegisterAction(HotkeyActions.IncreaseGameSpeed,
-                () => SetSpeed(Math.Min(10, GameSpeed + 0.50f)));
+                () => SafeExecute(() => SetSpeed(Math.Min(10, GameSpeed + 0.50f))));
             _hotkeyManager.RegisterAction(HotkeyActions.DecreaseGameSpeed,
-                () => SetSpeed(Math.Max(0.5f, GameSpeed - 0.50f)));
-
+                () => SafeExecute(() => SetSpeed(Math.Max(0.5f, GameSpeed - 0.50f))));
             _hotkeyManager.RegisterAction(HotkeyActions.ToggleFreeCam, () => IsFreeCamEnabled = !IsFreeCamEnabled);
             _hotkeyManager.RegisterAction(HotkeyActions.ToggleFreezeWorld,
                 () => IsFreezeWorldEnabled = !IsFreezeWorldEnabled);
-            _hotkeyManager.RegisterAction(HotkeyActions.MoveCamToPlayer, () =>
+            _hotkeyManager.RegisterAction(HotkeyActions.MoveCamToPlayer, () => SafeExecute(() =>
             {
-                if (!IsFreeCamEnabled) return;
+                if (!IsFreeCamEnabled)
+                    return;
                 MoveCamToPlayer();
-            });
-            _hotkeyManager.RegisterAction(HotkeyActions.MovePlayerToCam, () =>
+            }));
+            _hotkeyManager.RegisterAction(HotkeyActions.MovePlayerToCam, () => SafeExecute(() =>
             {
-                if (!IsFreeCamEnabled) return;
+                if (!IsFreeCamEnabled)
+                    return;
                 MovePlayerToCam();
-            });
+            }));
             _hotkeyManager.RegisterAction(HotkeyActions.DrawHitbox, () => IsDrawHitboxEnabled = !IsDrawHitboxEnabled);
             _hotkeyManager.RegisterAction(HotkeyActions.DrawPlayerSound,
                 () => IsDrawPlayerSoundEnabled = !IsDrawPlayerSoundEnabled);
@@ -678,25 +824,23 @@ namespace NightfarerTool.ViewModels
             _hotkeyManager.RegisterAction(HotkeyActions.DrawHighHit,
                 () => IsDrawHighHitEnabled = !IsDrawHighHitEnabled);
             _hotkeyManager.RegisterAction(HotkeyActions.Upgrade, () => SafeExecute(OpenUpgrade));
-
-            _hotkeyManager.RegisterAction(HotkeyActions.ToggleFreeCamPlayerMovement, () =>
+            _hotkeyManager.RegisterAction(HotkeyActions.ToggleFreeCamPlayerMovement, () => SafeExecute(() =>
             {
-                if (!IsFreeCamEnabled) return;
+                if (!IsFreeCamEnabled)
+                    return;
                 IsPlayerMovementEnabled = !IsPlayerMovementEnabled;
-            });
+            }));
             _hotkeyManager.RegisterAction(HotkeyActions.DrawPoiseBars,
                 () => IsDrawPoiseBarsEnabled = !IsDrawPoiseBarsEnabled);
-            _hotkeyManager.RegisterAction(HotkeyActions.Set20Fps, () => SafeExecute(() => Fps = 20));
-            _hotkeyManager.RegisterAction(HotkeyActions.Set30Fps, () => SafeExecute(() => Fps = 30));
-            _hotkeyManager.RegisterAction(HotkeyActions.Set60Fps, () => SafeExecute(() => Fps = 60));
-            _hotkeyManager.RegisterAction(HotkeyActions.Set90Fps, () => SafeExecute(() => Fps = 90));
-            _hotkeyManager.RegisterAction(HotkeyActions.Set120Fps, () => SafeExecute(() => Fps = 120));
-            _hotkeyManager.RegisterAction(HotkeyActions.Set180Fps, () => SafeExecute(() => Fps = 180));
-            _hotkeyManager.RegisterAction(HotkeyActions.Set240Fps, () => SafeExecute(() => Fps = 240));
+            _hotkeyManager.RegisterAction(HotkeyActions.Set20Fps, () => SafeExecuteFps(() => Fps = 20));
+            _hotkeyManager.RegisterAction(HotkeyActions.Set30Fps, () => SafeExecuteFps(() => Fps = 30));
+            _hotkeyManager.RegisterAction(HotkeyActions.Set60Fps, () => SafeExecuteFps(() => Fps = 60));
+            _hotkeyManager.RegisterAction(HotkeyActions.Set90Fps, () => SafeExecuteFps(() => Fps = 90));
+            _hotkeyManager.RegisterAction(HotkeyActions.Set120Fps, () => SafeExecuteFps(() => Fps = 120));
+            _hotkeyManager.RegisterAction(HotkeyActions.Set180Fps, () => SafeExecuteFps(() => Fps = 180));
+            _hotkeyManager.RegisterAction(HotkeyActions.Set240Fps, () => SafeExecuteFps(() => Fps = 240));
             _hotkeyManager.RegisterAction(HotkeyActions.NoUpgradeCost,
                 () => SafeExecute(() => { IsNoUpgradeCostEnabled = !IsNoUpgradeCostEnabled; }));
-
-
             _hotkeyManager.RegisterAction(HotkeyActions.HideMap, () => IsHideMapEnabled = !IsHideMapEnabled);
             _hotkeyManager.RegisterAction(HotkeyActions.HideCharacters,
                 () => IsHideCharactersEnabled = !IsHideCharactersEnabled);
@@ -708,23 +852,25 @@ namespace NightfarerTool.ViewModels
             _hotkeyManager.RegisterAction(HotkeyActions.Quitout, () => SafeExecute(_utilityService.Quitout));
             _hotkeyManager.RegisterAction(HotkeyActions.EndExpedition,
                 () => SafeExecute(_utilityService.EndExpedition));
-            _hotkeyManager.RegisterAction(HotkeyActions.Crater,
-                () => ConjureShiftingEarth("0"));
+            _hotkeyManager.RegisterAction(HotkeyActions.Crater, () => SafeExecute(() => ConjureShiftingEarth("0")));
             _hotkeyManager.RegisterAction(HotkeyActions.Mountaintop,
-                () => ConjureShiftingEarth("1"));
+                () => SafeExecute(() => ConjureShiftingEarth("1")));
             _hotkeyManager.RegisterAction(HotkeyActions.RottedWoods,
-                () => ConjureShiftingEarth("2"));
-            _hotkeyManager.RegisterAction(HotkeyActions.Noklateo,
-                () => ConjureShiftingEarth("3"));
+                () => SafeExecute(() => ConjureShiftingEarth("2")));
+            _hotkeyManager.RegisterAction(HotkeyActions.Noklateo, () => SafeExecute(() => ConjureShiftingEarth("3")));
             _hotkeyManager.RegisterAction(HotkeyActions.GreatHollow,
-                () => ConjureShiftingEarth("4"));
+                () => SafeExecute(() => ConjureShiftingEarth("4")));
         }
 
         private void SafeExecute(Action action)
         {
-            if (!AreOptionsEnabled) return;
+            if (!AreToggleWritesReady)
+                return;
+            if (!_multiplayerGuardService.TryToEnableCheats())
+                return;
             action();
         }
+
 
         private void SafeExecuteIfNotBusy(Action action, bool isBusy)
         {
@@ -759,8 +905,6 @@ namespace NightfarerTool.ViewModels
         {
             return Math.Abs(a - b) < Epsilon;
         }
-
-        private void OpenLevelUp() => _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.LevelUp);
 
         private void OpenGarbShop()
         {

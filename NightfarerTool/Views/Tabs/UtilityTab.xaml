@@ -48,17 +48,16 @@
                             Width="80"
                             Minimum="1"
                             Maximum="1000"
-                            IsEnabled="{Binding AreOptionsEnabled}"
                             BorderBrush="#3F3F46">
                         </xctk:IntegerUpDown>
                         <TextBlock Margin="10,3,20,0" Text="Set FPS cap"></TextBlock>
                         <Button Content="Instant Quitout"
-                                IsEnabled="{Binding AreOptionsEnabled}"
+                                IsEnabled="{Binding IsTabEnabled}"
                                 Padding="5,3"
                                 Command="{Binding QuitoutCommand}"
                                 Margin="0,0,20,0" />
                         <Button Content="End Expedition"
-                                IsEnabled="{Binding AreOptionsEnabled}"
+                                IsEnabled="{Binding IsTabEnabled}"
                                 Padding="5,3"
                                 Command="{Binding EndExpeditionCommand}"
                                 Margin="0,0,20,0" />
@@ -66,7 +65,8 @@
                                       IsChecked="{Binding IsRainToggleEnabled}"
                                       Content="{Binding IsRainToggleEnabled,
                                       Converter={StaticResource BoolToTextConverter}, ConverterParameter='Stop Waves|Waves Stopped'}"
-                                      Width="100" />
+                                      Width="100"
+                                      IsEnabled="{Binding IsTabEnabled}"/>
                     </StackPanel>
 
                 </StackPanel>
@@ -95,14 +95,16 @@
                                         Minimum="0"
                                         Increment="0.50"
                                         FormatString="F2"
-                                        BorderBrush="#3F3F46" />
+                                        BorderBrush="#3F3F46" 
+                                        IsEnabled="{Binding IsTabEnabled}"/>
                                     <TextBlock Text="Speed" VerticalAlignment="Center" Margin="5,0,0,0" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                                     <CheckBox Content="Remember Speed"
                                               IsChecked="{Binding IsRememberSpeedEnabled}"
                                               VerticalAlignment="Center"
-                                              Margin="0,0,5,0" />
+                                              Margin="0,0,5,0" 
+                                              IsEnabled="{Binding AreOptionsEnabled}"/>
                                     <Border Background="#3498db" CornerRadius="10" Width="12" Height="12"
                                             Margin="3,2.5,0,0" VerticalAlignment="Center"
                                             ToolTip="Remember toggled speed across app restarts"
@@ -117,7 +119,7 @@
                                           IsChecked="{Binding IsFreezeWorldEnabled}"
                                           VerticalAlignment="Center"
                                           Margin="0,0,5,0"
-                                          IsEnabled="{Binding AreOptionsEnabled}" />
+                                          IsEnabled="{Binding IsTabEnabled}" />
                                 <Border Background="#3498db" CornerRadius="10" Width="12" Height="12"
                                         Margin="3,2.5,0,0" VerticalAlignment="Center"
                                         ToolTip="Advance by frame by pressing triangle on controller, F6 on keyboard"
@@ -149,7 +151,7 @@
                                 <StackPanel Orientation="Horizontal">
                                     <CheckBox Content="No Clip"
                                               IsChecked="{Binding IsNoClipEnabled}"
-                                              IsEnabled="{Binding AreOptionsEnabled}"
+                                              IsEnabled="{Binding IsTabEnabled}"
                                               VerticalAlignment="Center"
                                               Margin="0,0,5,0" />
                                     <Border
@@ -311,21 +313,25 @@
                     <CheckBox Content="Ragdolls"
                               IsChecked="{Binding IsDrawRagdollsEnabled}"
                               Grid.Column="0" Grid.Row="2"
-                              Margin="0,0,5,0" />
+                              Margin="0,0,5,0" 
+                              IsEnabled="{Binding IsTabEnabled}"/>
                     <CheckBox Content="Poise Bars"
                               IsChecked="{Binding IsDrawPoiseBarsEnabled}"
                               Grid.Column="0" Grid.Row="3"
-                              Margin="0,0,5,0" />
+                              Margin="0,0,5,0" 
+                              IsEnabled="{Binding IsTabEnabled}"/>
 
                     <CheckBox Content="Draw Low Hit"
                               IsChecked="{Binding IsDrawLowHitEnabled}"
                               Grid.Column="1" Grid.Row="0"
-                              Margin="5,2" />
+                              Margin="5,2" 
+                              IsEnabled="{Binding IsTabEnabled}"/>
 
                     <CheckBox Content="Draw High Hit"
                               IsChecked="{Binding IsDrawHighHitEnabled}"
                               Grid.Column="1" Grid.Row="1"
-                              Margin="5,2,5,2" />
+                              Margin="5,2,5,2" 
+                              IsEnabled="{Binding IsTabEnabled}"/>
                     <StackPanel Grid.Column="1" Grid.Row="2" Orientation="Horizontal"
                                 Margin="10,2,5,0">
                         <TextBlock Text="Mode: " Margin="0,0,10,0" VerticalAlignment="Center" />
@@ -345,12 +351,14 @@
                     <CheckBox Content="Hide Map"
                               IsChecked="{Binding IsHideMapEnabled}"
                               Grid.Column="3" Grid.Row="0"
-                              Margin="5, 0, 0,2" />
+                              Margin="5, 0, 0,2" 
+                              IsEnabled="{Binding IsTabEnabled}"/>
 
                     <CheckBox Content="Hide Characters"
                               IsChecked="{Binding IsHideCharactersEnabled}"
                               Grid.Column="3" Grid.Row="1"
-                              Margin="5, 0, 0,2" />
+                              Margin="5, 0, 0,2" 
+                              IsEnabled="{Binding IsTabEnabled}"/>
 
                 </Grid>
             </StackPanel>

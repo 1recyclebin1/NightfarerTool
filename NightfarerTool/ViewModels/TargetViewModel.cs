@@ -39,15 +39,18 @@ namespace NightfarerTool.ViewModels
         private readonly IEmevdService _emevdService;
         private readonly IGameTickService _gameTickService;
         private readonly IAiWindowService _aiWindowService;
+        private readonly IMultiplayerGuardService _multiplayerGuardService;
 
         private DateTime _forceActSequenceLastExecuted = DateTime.MinValue;
         private static readonly TimeSpan ForceActSequenceCooldown = TimeSpan.FromSeconds(2);
 
-        public TargetViewModel(ITargetService targetService, IStateService stateService, IEnemyService enemyService,
+        public TargetViewModel(ITargetService targetService, IStateService stateService,
+            IMultiplayerGuardService multiplayerGuardService, IEnemyService enemyService,
             IAttackInfoService attackInfoService, HotkeyManager hotkeyManager, ISpEffectService spEffectService,
             IEmevdService emevdService, IGameTickService gameTickService, IAiWindowService aiWindowService)
         {
             _targetService = targetService;
+            _multiplayerGuardService = multiplayerGuardService;
             _enemyService = enemyService;
             _attackInfoService = attackInfoService;
 
@@ -72,14 +75,18 @@ namespace NightfarerTool.ViewModels
 
             stateService.Subscribe(State.Loaded, OnGameLoaded);
             stateService.Subscribe(State.NotLoaded, OnGameNotLoaded);
+            stateService.Subscribe(State.FadedIn, OnFadedIn);
+            stateService.Subscribe(State.CheatsAllowed, OnCheatsAllowed);
+            stateService.Subscribe(State.CheatsChecking, UpdateOptionsAvailability);
+            stateService.Subscribe(State.CheatsBlocked, OnCheatsBlocked);
 
-            SetHpCommand = new DelegateCommand(SetHp);
-            SetHpPercentageCommand = new DelegateCommand(SetHpPercentage);
-            SetCustomHpCommand = new DelegateCommand(SetCustomHp);
-            ForActSequenceCommand = new DelegateCommand(ForceActSequence);
-            KillAllCommand = new DelegateCommand(KillAllBesidesTarget);
-            ResetPositionCommand = new DelegateCommand(ResetPosition);
-            PlayAnimationCommand = new DelegateCommand(PlayAnimation);
+            SetHpCommand = new DelegateCommand(parameter => SafeExecute(() => SetHp(parameter)));
+            SetHpPercentageCommand = new DelegateCommand(parameter => SafeExecute(() => SetHpPercentage(parameter)));
+            SetCustomHpCommand = new DelegateCommand(() => SafeExecute(SetCustomHp));
+            ForActSequenceCommand = new DelegateCommand(() => SafeExecute(ForceActSequence));
+            KillAllCommand = new DelegateCommand(() => SafeExecute(KillAllBesidesTarget));
+            ResetPositionCommand = new DelegateCommand(() => SafeExecute(ResetPosition));
+            PlayAnimationCommand = new DelegateCommand(() => SafeExecute(PlayAnimation));
         }
 
         #region Commands
@@ -119,9 +126,11 @@ namespace NightfarerTool.ViewModels
             get => _isTargetOptionsEnabled;
             set
             {
-                if (!SetProperty(ref _isTargetOptionsEnabled, value)) return;
+                if (!TrySetGuardedProperty(ref _isTargetOptionsEnabled, value, _multiplayerGuardService))
+                    return;
                 if (value)
                 {
+                    if (!AreToggleWritesReady) return;
                     _targetService.ToggleTargetHook(true);
                     _gameTickService.Subscribe(TargetTick);
                 }
@@ -544,6 +553,8 @@ namespace NightfarerTool.ViewModels
             get => _isFreezeAiEnabled;
             set
             {
+                if (value && (!AreOptionsEnabled || !IsTargetOptionsEnabled))
+                    return;
                 if (SetProperty(ref _isFreezeAiEnabled, value))
                 {
                     _targetService.ToggleTargetAi(_isFreezeAiEnabled);
@@ -558,6 +569,8 @@ namespace NightfarerTool.ViewModels
             get => _isNoAttackEnabled;
             set
             {
+                if (value && (!AreOptionsEnabled || !IsTargetOptionsEnabled))
+                    return;
                 if (SetProperty(ref _isNoAttackEnabled, value))
                 {
                     _targetService.ToggleNoAttack(_isNoAttackEnabled);
@@ -572,6 +585,8 @@ namespace NightfarerTool.ViewModels
             get => _isNoMoveEnabled;
             set
             {
+                if (value && (!AreOptionsEnabled || !IsTargetOptionsEnabled))
+                    return;
                 if (SetProperty(ref _isNoMoveEnabled, value))
                 {
                     _targetService.ToggleNoMove(_isNoMoveEnabled);
@@ -586,6 +601,8 @@ namespace NightfarerTool.ViewModels
             get => _isRepeatActEnabled;
             set
             {
+                if (value && (!AreOptionsEnabled || !IsTargetOptionsEnabled))
+                    return;
                 if (!SetProperty(ref _isRepeatActEnabled, value)) return;
 
                 bool isRepeating = _targetService.IsTargetRepeating();
@@ -611,6 +628,8 @@ namespace NightfarerTool.ViewModels
             get => _forceAct;
             set
             {
+                if (!AreOptionsEnabled && value != 0) return;
+                if (!_isGameLoaded) return;
                 if (!SetProperty(ref _forceAct, value)) return;
                 _targetService.ForceAct(_forceAct);
                 if (_forceAct == 0) IsRepeatActEnabled = false;
@@ -632,7 +651,7 @@ namespace NightfarerTool.ViewModels
             get => _currentAnimation;
             set => SetProperty(ref _currentAnimation, value);
         }
-        
+
         private string _forceAnimationId;
 
         public string ForceAnimationId
@@ -690,9 +709,11 @@ namespace NightfarerTool.ViewModels
             get => _isFreezeHealthEnabled;
             set
             {
+                if (value && (!AreOptionsEnabled || !IsTargetOptionsEnabled))
+                    return;
                 SetProperty(ref _isFreezeHealthEnabled, value);
-                        _targetService.ToggleTargetNoDamage(_isFreezeHealthEnabled);
-                        _targetService.ToggleLockHp(_isFreezeHealthEnabled);
+                _targetService.ToggleTargetNoDamage(_isFreezeHealthEnabled);
+                _targetService.ToggleLockHp(_isFreezeHealthEnabled);
             }
         }
 
@@ -718,6 +739,10 @@ namespace NightfarerTool.ViewModels
             get => _targetSpeed;
             set
             {
+                if (!AreOptionsEnabled && value != DefaultSpeed)
+                    return;
+                if (!_isGameLoaded)
+                    return;
                 if (SetProperty(ref _targetSpeed, value))
                 {
                     _targetService.SetSpeed(value);
@@ -732,6 +757,8 @@ namespace NightfarerTool.ViewModels
             get => _isTargetingViewEnabled;
             set
             {
+                if (value && (!AreOptionsEnabled || !IsTargetOptionsEnabled))
+                    return;
                 if (!SetProperty(ref _isTargetingViewEnabled, value)) return;
                 _targetService.ToggleTargetingView(_isTargetingViewEnabled);
             }
@@ -744,6 +771,8 @@ namespace NightfarerTool.ViewModels
             get => _isNoStaggerEnabled;
             set
             {
+                if (value && (!AreOptionsEnabled || !IsTargetOptionsEnabled))
+                    return;
                 if (!SetProperty(ref _isNoStaggerEnabled, value)) return;
                 _targetService.ToggleNoStagger(_isNoStaggerEnabled);
             }
@@ -756,6 +785,8 @@ namespace NightfarerTool.ViewModels
             get => _isDisableAllExceptTargetEnabled;
             set
             {
+                if (value && (!AreOptionsEnabled || !IsTargetOptionsEnabled))
+                    return;
                 if (!SetProperty(ref _isDisableAllExceptTargetEnabled, value)) return;
                 _targetService.ToggleDisableAllExceptTarget(_isDisableAllExceptTargetEnabled);
             }
@@ -776,6 +807,8 @@ namespace NightfarerTool.ViewModels
             get => _isShowDefensesEnabled;
             set
             {
+                if (value && (!AreOptionsEnabled || !IsTargetOptionsEnabled))
+                    return;
                 if (!SetProperty(ref _isShowDefensesEnabled, value)) return;
                 if (_isShowDefensesEnabled) OpenDefenseWindow();
                 else CloseDefensesWindow();
@@ -789,6 +822,8 @@ namespace NightfarerTool.ViewModels
             get => _isShowAttackInfoEnabled;
             set
             {
+                if (value && (!AreOptionsEnabled || !IsTargetOptionsEnabled))
+                    return;
                 if (SetProperty(ref _isShowAttackInfoEnabled, value))
                 {
                     if (_isShowAttackInfoEnabled) OpenAttackInfoWindow();
@@ -806,6 +841,8 @@ namespace NightfarerTool.ViewModels
             get => _isShowSpEffectEnabled;
             set
             {
+                if (value && (!AreOptionsEnabled || !IsTargetOptionsEnabled))
+                    return;
                 if (SetProperty(ref _isShowSpEffectEnabled, value))
                 {
                     if (_isShowSpEffectEnabled) OpenSpEffectsWindow();
@@ -821,6 +858,8 @@ namespace NightfarerTool.ViewModels
             get => _isShowAiInfoEnabled;
             set
             {
+                if (value && (!AreOptionsEnabled || !IsTargetOptionsEnabled))
+                    return;
                 if (SetProperty(ref _isShowAiInfoEnabled, value))
                 {
                     if (_isShowAiInfoEnabled) OpenAiWindow();
@@ -836,6 +875,8 @@ namespace NightfarerTool.ViewModels
             get => _isDrawCritViewEnabled;
             set
             {
+                if (value && (!AreOptionsEnabled || !IsTargetOptionsEnabled))
+                    return;
                 if (!SetProperty(ref _isDrawCritViewEnabled, value)) return;
                 _targetService.SetDrawCritView(_isDrawCritViewEnabled);
             }
@@ -848,11 +889,13 @@ namespace NightfarerTool.ViewModels
             get => _isDrawBackstabViewEnabled;
             set
             {
+                if (value && (!AreOptionsEnabled || !IsTargetOptionsEnabled))
+                    return;
                 if (!SetProperty(ref _isDrawBackstabViewEnabled, value)) return;
                 _targetService.SetDrawBackstabView(_isDrawBackstabViewEnabled);
             }
         }
-        
+
         private bool _isDrawNavigationPathEnabled;
 
         public bool IsDrawNavigationPathEnabled
@@ -860,6 +903,8 @@ namespace NightfarerTool.ViewModels
             get => _isDrawNavigationPathEnabled;
             set
             {
+                if (value && (!AreOptionsEnabled || !IsTargetOptionsEnabled))
+                    return;
                 if (!SetProperty(ref _isDrawNavigationPathEnabled, value)) return;
                 _targetService.SetDrawNavigationPath(_isDrawNavigationPathEnabled);
             }
@@ -880,6 +925,8 @@ namespace NightfarerTool.ViewModels
             get => _isResistancesWindowOpen;
             set
             {
+                if (value && (!AreOptionsEnabled || !IsTargetOptionsEnabled))
+                    return;
                 if (!SetProperty(ref _isResistancesWindowOpen, value)) return;
                 if (value)
                     OpenResistancesWindow();
@@ -900,135 +947,202 @@ namespace NightfarerTool.ViewModels
 
         #region Private Methods
 
+        private bool _isGameLoaded;
+
+        private bool _isFadedIn;
+
+        protected override bool AreToggleWritesReady => _isGameLoaded && _isFadedIn;
+        public bool IsTabEnabled => _multiplayerGuardService.CanEnableCheats;
+
         private void OnGameLoaded()
         {
-            if (IsTargetOptionsEnabled)
+            _isGameLoaded = true;
+            _isFadedIn = false;
+            UpdateOptionsAvailability();
+        }
+
+
+        private void OnCheatsAllowed()
+        {
+            UpdateOptionsAvailability();
+            ResumeTargetUpdates();
+        }
+
+        private void ResumeTargetUpdates()
+        {
+            if (!AreToggleWritesReady || !IsTargetOptionsEnabled || !_multiplayerGuardService.CanEnableCheats)
+                return;
+            _targetService.ToggleTargetHook(true);
+            _gameTickService.Subscribe(TargetTick);
+        }
+
+        private void OnFadedIn()
+        {
+            _isFadedIn = true;
+            _multiplayerGuardService.RefreshSession();
+            UpdateOptionsAvailability();
+            if (!IsTabEnabled)
             {
-                _targetService.ToggleTargetHook(true);
-                _gameTickService.Subscribe(TargetTick);
+                if (!_multiplayerGuardService.IsCheckingFriendship)
+                    OnCheatsBlocked();
+                return;
             }
 
-            _targetService.ToggleTargetAi(false);
-            AreOptionsEnabled = true;
+            ResumeTargetUpdates();
+        }
+
+        private void OnCheatsBlocked()
+        {
+            UpdateOptionsAvailability();
+            IsTargetOptionsEnabled = false;
+        }
+
+        private void UpdateOptionsAvailability()
+        {
+            AreOptionsEnabled = AreToggleWritesReady && _multiplayerGuardService.CanEnableCheats;
+            OnPropertyChanged(nameof(IsTabEnabled));
+        }
+
+        private void SafeExecute(Action action)
+        {
+            if (!AreToggleWritesReady)
+                return;
+            if (!_multiplayerGuardService.TryToEnableCheats())
+                return;
+            action();
         }
 
         private void OnGameNotLoaded()
         {
             _gameTickService.Unsubscribe(TargetTick);
+            _isGameLoaded = false;
+            _isFadedIn = false;
+            _currentTargetChrIns = 0;
+            IsValidTarget = false;
             LastAct = 0;
-            ForceAct = 0;
-            AreOptionsEnabled = false;
-            IsDisableAllExceptTargetEnabled = false;
-            _targetService.ToggleLockHp(false);
-            _enemyService.UnhookForceAct();
-            IsShowAiInfoEnabled = false;
+            _forceAct = 0;
+            OnPropertyChanged(nameof(ForceAct));
+            UpdateOptionsAvailability();
         }
 
         private void RegisterHotkeys()
         {
             _hotkeyManager.RegisterAction(HotkeyActions.EnableTargetOptions,
-                () => { IsTargetOptionsEnabled = !IsTargetOptionsEnabled; });
-            _hotkeyManager.RegisterAction(HotkeyActions.KillTarget, () =>
-                ExecuteTargetAction(() => SetHp(0)));
-            _hotkeyManager.RegisterAction(HotkeyActions.SetTargetMaxHp, () =>
-                ExecuteTargetAction(() => SetHpPercentage(100)));
-            _hotkeyManager.RegisterAction(HotkeyActions.SetTargetCustomHp, () =>
-                ExecuteTargetAction(() => SetHp(CustomHp)));
-            _hotkeyManager.RegisterAction(HotkeyActions.ShowAllResistances, () =>
+                () => SafeExecute(() => { IsTargetOptionsEnabled = !IsTargetOptionsEnabled; }));
+            _hotkeyManager.RegisterAction(HotkeyActions.KillTarget,
+                () => SafeExecute(() => ExecuteTargetAction(() => SetHp(0))));
+            _hotkeyManager.RegisterAction(HotkeyActions.SetTargetMaxHp,
+                () => SafeExecute(() => ExecuteTargetAction(() => SetHpPercentage(100))));
+            _hotkeyManager.RegisterAction(HotkeyActions.SetTargetCustomHp,
+                () => SafeExecute(() => ExecuteTargetAction(() => SetHp(CustomHp))));
+            _hotkeyManager.RegisterAction(HotkeyActions.ShowAllResistances, () => SafeExecute(() =>
             {
-                if (!IsTargetOptionsEnabled) IsTargetOptionsEnabled = true;
+                if (!IsTargetOptionsEnabled)
+                    IsTargetOptionsEnabled = true;
                 _showAllResistances = !_showAllResistances;
                 UpdateResistancesDisplay();
-            });
+            }));
             _hotkeyManager.RegisterAction(HotkeyActions.FreezeTargetHp,
-                () => ExecuteTargetAction(() => IsFreezeHealthEnabled = !IsFreezeHealthEnabled));
-            _hotkeyManager.RegisterAction(HotkeyActions.IncreaseTargetSpeed, () =>
-                ExecuteTargetAction(() => SetSpeed(Math.Min(5, TargetSpeed + 0.25f))));
-            _hotkeyManager.RegisterAction(HotkeyActions.DecreaseTargetSpeed, () =>
-                ExecuteTargetAction(() => SetSpeed(Math.Max(0, TargetSpeed - 0.25f))));
-            _hotkeyManager.RegisterAction(HotkeyActions.ToggleTargetSpeed, () =>
-                ExecuteTargetAction(ToggleTargetSpeed));
-            _hotkeyManager.RegisterAction(HotkeyActions.IncrementForceAct, () =>
+                () => SafeExecute(() => ExecuteTargetAction(() => IsFreezeHealthEnabled = !IsFreezeHealthEnabled)));
+            _hotkeyManager.RegisterAction(HotkeyActions.IncreaseTargetSpeed,
+                () => SafeExecute(() => ExecuteTargetAction(() => SetSpeed(Math.Min(5, TargetSpeed + 0.25f)))));
+            _hotkeyManager.RegisterAction(HotkeyActions.DecreaseTargetSpeed,
+                () => SafeExecute(() => ExecuteTargetAction(() => SetSpeed(Math.Max(0, TargetSpeed - 0.25f)))));
+            _hotkeyManager.RegisterAction(HotkeyActions.ToggleTargetSpeed,
+                () => SafeExecute(() => ExecuteTargetAction(ToggleTargetSpeed)));
+            _hotkeyManager.RegisterAction(HotkeyActions.IncrementForceAct, () => SafeExecute(() =>
                 ExecuteTargetAction(() =>
                 {
-                    if (ForceAct + 1 > 99) ForceAct = 0;
-                    else ForceAct += 1;
-                }));
-            _hotkeyManager.RegisterAction(HotkeyActions.DecrementForceAct, () =>
+                    if (ForceAct + 1 > 99)
+                        ForceAct = 0;
+                    else
+                        ForceAct += 1;
+                })));
+            _hotkeyManager.RegisterAction(HotkeyActions.DecrementForceAct, () => SafeExecute(() =>
                 ExecuteTargetAction(() =>
                 {
-                    if (ForceAct - 1 < 0) ForceAct = 99;
-                    else ForceAct -= 1;
-                }));
-
-            _hotkeyManager.RegisterAction(HotkeyActions.SetForceActToZero, () =>
-                ExecuteTargetAction(() => ForceAct = 0));
+                    if (ForceAct - 1 < 0)
+                        ForceAct = 99;
+                    else
+                        ForceAct -= 1;
+                })));
+            _hotkeyManager.RegisterAction(HotkeyActions.SetForceActToZero,
+                () => SafeExecute(() => ExecuteTargetAction(() => ForceAct = 0)));
             _hotkeyManager.RegisterAction(HotkeyActions.DisableTargetAi,
-                () => ExecuteTargetAction(() => IsFreezeAiEnabled = !IsFreezeAiEnabled));
+                () => SafeExecute(() => ExecuteTargetAction(() => IsFreezeAiEnabled = !IsFreezeAiEnabled)));
             _hotkeyManager.RegisterAction(HotkeyActions.DisableAllExceptTargetAi,
-                () => ExecuteTargetAction(() => IsDisableAllExceptTargetEnabled = !IsDisableAllExceptTargetEnabled));
+                () => SafeExecute(() =>
+                    ExecuteTargetAction(() => IsDisableAllExceptTargetEnabled = !IsDisableAllExceptTargetEnabled)));
             _hotkeyManager.RegisterAction(HotkeyActions.TargetNoStagger,
-                () => ExecuteTargetAction(() => IsNoStaggerEnabled = !IsNoStaggerEnabled));
+                () => SafeExecute(() => ExecuteTargetAction(() => IsNoStaggerEnabled = !IsNoStaggerEnabled)));
             _hotkeyManager.RegisterAction(HotkeyActions.TargetRepeatAct,
-                () => ExecuteTargetAction(() => IsRepeatActEnabled = !IsRepeatActEnabled));
+                () => SafeExecute(() => ExecuteTargetAction(() => IsRepeatActEnabled = !IsRepeatActEnabled)));
             _hotkeyManager.RegisterAction(HotkeyActions.TargetTargetingView,
-                () => ExecuteTargetAction(() => IsTargetingViewEnabled = !IsTargetingViewEnabled));
+                () => SafeExecute(() => ExecuteTargetAction(() => IsTargetingViewEnabled = !IsTargetingViewEnabled)));
             _hotkeyManager.RegisterAction(HotkeyActions.ShowAttackInfo,
-                () => ExecuteWindowAction(() => IsShowAttackInfoEnabled = !IsShowAttackInfoEnabled));
+                () => SafeExecute(() => ExecuteWindowAction(() => IsShowAttackInfoEnabled = !IsShowAttackInfoEnabled)));
             _hotkeyManager.RegisterAction(HotkeyActions.ShowDefenses,
-                () => ExecuteWindowAction(() => IsShowDefensesEnabled = !IsShowDefensesEnabled));
+                () => SafeExecute(() => ExecuteWindowAction(() => IsShowDefensesEnabled = !IsShowDefensesEnabled)));
             _hotkeyManager.RegisterAction(HotkeyActions.ShowTargetSpEffects,
-                () => ExecuteWindowAction(() => IsShowSpEffectEnabled = !IsShowSpEffectEnabled));
+                () => SafeExecute(() => ExecuteWindowAction(() => IsShowSpEffectEnabled = !IsShowSpEffectEnabled)));
             _hotkeyManager.RegisterAction(HotkeyActions.TargetNoMove,
-                () => ExecuteTargetAction(() => IsNoMoveEnabled = !IsNoMoveEnabled));
+                () => SafeExecute(() => ExecuteTargetAction(() => IsNoMoveEnabled = !IsNoMoveEnabled)));
             _hotkeyManager.RegisterAction(HotkeyActions.TargetNoAttack,
-                () => ExecuteTargetAction(() => IsNoAttackEnabled = !IsNoAttackEnabled));
+                () => SafeExecute(() => ExecuteTargetAction(() => IsNoAttackEnabled = !IsNoAttackEnabled)));
             _hotkeyManager.RegisterAction(HotkeyActions.PopoutResistances,
-                () => ExecuteWindowAction(() => IsResistancesWindowOpen = !IsResistancesWindowOpen));
+                () => SafeExecute(() => ExecuteWindowAction(() => IsResistancesWindowOpen = !IsResistancesWindowOpen)));
             _hotkeyManager.RegisterAction(HotkeyActions.ForceActSequence,
-                () => ExecuteTargetAction(ForceActSequence));
+                () => SafeExecute(() => ExecuteTargetAction(ForceActSequence)));
             _hotkeyManager.RegisterAction(HotkeyActions.KillAllExceptTarget,
-                () => ExecuteTargetAction(KillAllBesidesTarget));
+                () => SafeExecute(() => ExecuteTargetAction(KillAllBesidesTarget)));
             _hotkeyManager.RegisterAction(HotkeyActions.ResetTargetPosition,
-                () => ExecuteTargetAction(ResetPosition));
-            _hotkeyManager.RegisterAction(HotkeyActions.TogglePoise, () => ShowPoise = !ShowPoise);
-            _hotkeyManager.RegisterAction(HotkeyActions.ToggleSleep, () => ShowSleep = !ShowSleep);
-            _hotkeyManager.RegisterAction(HotkeyActions.TogglePoison, () => ShowPoison = !ShowPoison);
-            _hotkeyManager.RegisterAction(HotkeyActions.ToggleRot, () => ShowRot = !ShowRot);
-            _hotkeyManager.RegisterAction(HotkeyActions.ToggleFrost, () => ShowFrost = !ShowFrost);
-            _hotkeyManager.RegisterAction(HotkeyActions.ToggleBleed, () => ShowBleed = !ShowBleed);
-            _hotkeyManager.RegisterAction(HotkeyActions.AiInfo, () => ExecuteTargetAction(OpenAiWindow));
-            _hotkeyManager.RegisterAction(HotkeyActions.ToggleMadness, () => ShowMadness = !ShowMadness);
-            _hotkeyManager.RegisterAction(HotkeyActions.ToggleDeathblight, () => ShowDeathBlight = !ShowDeathBlight);
-            _hotkeyManager.RegisterAction(HotkeyActions.DrawStance, () => IsDrawCritViewEnabled = !IsDrawCritViewEnabled);
-            _hotkeyManager.RegisterAction(HotkeyActions.DrawBackstab, () => IsDrawBackstabViewEnabled = !IsDrawBackstabViewEnabled);
-            _hotkeyManager.RegisterAction(HotkeyActions.PlayAnimation, () => ExecuteTargetAction(PlayAnimation));
+                () => SafeExecute(() => ExecuteTargetAction(ResetPosition)));
+            _hotkeyManager.RegisterAction(HotkeyActions.TogglePoise, () => SafeExecute(() => ShowPoise = !ShowPoise));
+            _hotkeyManager.RegisterAction(HotkeyActions.ToggleSleep, () => SafeExecute(() => ShowSleep = !ShowSleep));
+            _hotkeyManager.RegisterAction(HotkeyActions.TogglePoison,
+                () => SafeExecute(() => ShowPoison = !ShowPoison));
+            _hotkeyManager.RegisterAction(HotkeyActions.ToggleRot, () => SafeExecute(() => ShowRot = !ShowRot));
+            _hotkeyManager.RegisterAction(HotkeyActions.ToggleFrost, () => SafeExecute(() => ShowFrost = !ShowFrost));
+            _hotkeyManager.RegisterAction(HotkeyActions.ToggleBleed, () => SafeExecute(() => ShowBleed = !ShowBleed));
+            _hotkeyManager.RegisterAction(HotkeyActions.AiInfo,
+                () => SafeExecute(() => ExecuteTargetAction(OpenAiWindow)));
+            _hotkeyManager.RegisterAction(HotkeyActions.ToggleMadness,
+                () => SafeExecute(() => ShowMadness = !ShowMadness));
+            _hotkeyManager.RegisterAction(HotkeyActions.ToggleDeathblight,
+                () => SafeExecute(() => ShowDeathBlight = !ShowDeathBlight));
+            _hotkeyManager.RegisterAction(HotkeyActions.DrawStance,
+                () => SafeExecute(() => IsDrawCritViewEnabled = !IsDrawCritViewEnabled));
+            _hotkeyManager.RegisterAction(HotkeyActions.DrawBackstab,
+                () => SafeExecute(() => IsDrawBackstabViewEnabled = !IsDrawBackstabViewEnabled));
+            _hotkeyManager.RegisterAction(HotkeyActions.PlayAnimation,
+                () => SafeExecute(() => ExecuteTargetAction(PlayAnimation)));
         }
 
-        private void ExecuteTargetAction(Action action)
+        private async void ExecuteTargetAction(Action action)
         {
+            if (!AreOptionsEnabled)
+                return;
             if (!IsTargetOptionsEnabled)
             {
                 IsTargetOptionsEnabled = true;
-                Task.Run(async () =>
-                {
-                    await Task.Delay(100);
-                    if (EnsureValidTarget()) action();
-                });
-                return;
+                if (!IsTargetOptionsEnabled)
+                    return;
+                await Task.Delay(100);
             }
 
-            if (!IsValidTarget) return;
+            if (!AreOptionsEnabled || !IsTargetOptionsEnabled || !EnsureValidTarget())
+                return;
             action();
         }
 
         private void ExecuteWindowAction(Action action)
         {
+            if (!AreOptionsEnabled)
+                return;
             if (!IsTargetOptionsEnabled)
-            {
                 IsTargetOptionsEnabled = true;
-            }
-
+            if (!IsTargetOptionsEnabled)
+                return;
             action();
         }
 
@@ -1141,12 +1255,12 @@ namespace NightfarerTool.ViewModels
 
 
                 IsFreezeHealthEnabled = _targetService.IsNoDamageEnabled();
-               _targetService.ToggleLockHp(IsFreezeHealthEnabled);
+                _targetService.ToggleLockHp(IsFreezeHealthEnabled);
 
                 if (IsShowAiInfoEnabled) UpdateAiWindow(_currentTargetChrIns, chrIns);
                 IsDrawCritViewEnabled = _targetService.IsDrawCritViewEnabled();
                 IsDrawBackstabViewEnabled = _targetService.IsDrawBackstabViewEnabled();
-                IsDrawNavigationPathEnabled =  _targetService.IsDrawNavigationPathEnabled();
+                IsDrawNavigationPathEnabled = _targetService.IsDrawNavigationPathEnabled();
 
                 _currentTargetChrIns = chrIns;
                 MaxPoise = _targetService.GetMaxPoise();
@@ -1158,10 +1272,10 @@ namespace NightfarerTool.ViewModels
 
 
             CurrentHealth = _targetService.GetCurrentHp();
-            MaxHealth = _targetService.GetMaxHp(); 
+            MaxHealth = _targetService.GetMaxHp();
             LastAct = _targetService.GetLastAct();
             CurrentAnimation = _targetService.GetCurrentAnimation();
-            TargetSpeed = _targetService.GetSpeed();
+            SetProperty(ref _targetSpeed, _targetService.GetSpeed(), nameof(TargetSpeed));
             CurrentPoise = _targetService.GetCurrentPoise();
             PoiseTimer = _targetService.GetPoiseTimer();
 
@@ -1169,7 +1283,7 @@ namespace NightfarerTool.ViewModels
 
             UpdateResistances();
 
-            
+
             if (IsShowAttackInfoEnabled)
             {
                 var attackInfo = _attackInfoService.PollAttackInfo();
@@ -1178,15 +1292,14 @@ namespace NightfarerTool.ViewModels
                     _attackInfoViewModel.AddAttacks(attackInfo);
                 }
             }
-            
+
             if (IsShowSpEffectEnabled)
             {
                 var spEffects = _spEffectService.GetActiveSpEffectList(_targetService.GetTargetChrIns());
                 _spEffectViewModel.RefreshEffects(spEffects);
             }
-            
         }
-        
+
 
         private void UpdateResistances()
         {
@@ -1439,7 +1552,7 @@ namespace NightfarerTool.ViewModels
             uint entityId = _targetService.GetEntityId();
             _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.ForceAnimationPlayback(entityId, animationId));
         }
-        
+
         private void OpenAiWindow()
         {
             var chrInsEntry = CreateChrInsEntry(_currentTargetChrIns);

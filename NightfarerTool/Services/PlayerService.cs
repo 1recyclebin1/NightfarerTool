@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Numerics;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using NightfarerTool.Enums;
@@ -22,7 +24,6 @@ namespace NightfarerTool.Services
         IChrInsService chrInsService,
         IActionRequestService actionRequestService) : IPlayerService
     {
-
         private const float InitialLevelUpCost = 0.1f;
         private const float InitialLevelUpOffset = 1f;
         private const float LevelUpCostIncrease = 0.02f;
@@ -142,8 +143,8 @@ namespace NightfarerTool.Services
                 (Offsets.WorldChrMan.Base, 0x248),
                 (Offsets.Functions.MapToSceneCoords, 0x250),
                 (Offsets.Functions.WarpPlayer, 0x258),
-                (memoryService.BaseAddress + 0x3C1E028, 0x260), // CSHavokMan global
-                (memoryService.BaseAddress + 0xDAC2B0, 0x268) // TestFloor
+                (Offsets.CSHavokMan.Base, 0x260), // CSHavokMan global
+                (Offsets.Functions.TestFloor, 0x268) // TestFloor
             });
 
             AsmHelper.WriteRelativeOffset(
@@ -159,6 +160,134 @@ namespace NightfarerTool.Services
 
 
             return true;
+        }
+
+        private nint MultiplayerWorkCode =>
+            CodeCaveOffsets.Base + (int)CodeCaveOffsets.MultiplayerGuard.WorkerCode;
+
+        private nint MultiplayerWorkRequest =>
+            CodeCaveOffsets.Base + (int)CodeCaveOffsets.MultiplayerGuard.WorkerRequest;
+
+        private bool EnsureMultiplayerWorkerInstalled()
+        {
+            nint worker = MultiplayerWorkCode;
+            nint origin = Offsets.Hooks.ProcessMultiplayer;
+            if (CodeCaveOffsets.Base == 0 || origin == 0)
+                return false;
+            if (hookManager.IsHookInstalled(worker)) return true;
+
+            byte[] original = [0x48, 0x8D, 0x54, 0x24, 0x20];
+            if (!memoryService.ReadBytes(origin, original.Length).SequenceEqual(original))
+                return false;
+
+            var bytes = AsmLoader.GetAsmBytes(AsmScript.MultiplayerGameThread);
+            AsmHelper.WriteAbsoluteAddresses(bytes, new[]
+            {
+                (MultiplayerWorkRequest, 0xD8),
+                (origin + original.Length, 0xE0)
+            });
+
+            memoryService.WriteBytes(MultiplayerWorkRequest, new byte[0x50]);
+            memoryService.WriteBytes(worker, bytes);
+            hookManager.InstallHook(worker, origin, original);
+            return true;
+        }
+
+        public bool? TryGetSteamFriend(ulong steamId)
+        {
+            var process = memoryService.TargetProcess;
+            if (process == null || !EnsureMultiplayerWorkerInstalled()) return false;
+
+            nint request = MultiplayerWorkRequest;
+            int state = memoryService.Read<int>(request + 0x04);
+            if (state == 1) return null;
+
+            if (state is 2 or 3 or 4)
+            {
+                ulong completedId = memoryService.Read<ulong>(request + 0x38);
+                memoryService.Write(request + 0x04, 0);
+                if (completedId == steamId) return state == 2;
+            }
+
+            if (memoryService.Read<nint>(request + 0x40) == 0)
+            {
+                var steam = process.Modules.Cast<ProcessModule>().FirstOrDefault(module =>
+                    string.Equals(module.ModuleName, "steam_api64.dll", StringComparison.OrdinalIgnoreCase));
+                if (steam == null) return false;
+
+                nint getFriends = FindSteamExport(steam.BaseAddress, "SteamAPI_SteamFriends_v017");
+                nint hasFriend = FindSteamExport(steam.BaseAddress, "SteamAPI_ISteamFriends_HasFriend");
+                if (getFriends == 0 || hasFriend == 0) return false;
+
+                memoryService.Write(request + 0x48, hasFriend);
+                memoryService.Write(request + 0x40, getFriends);
+            }
+
+            memoryService.Write(request + 0x38, steamId);
+            memoryService.Write(request + 0x04, 1);
+            return null;
+        }
+
+        public void UninstallPlayerUpdateHooks()
+        {
+            if (!memoryService.IsAttached || CodeCaveOffsets.Base == 0) return;
+
+            hookManager.UninstallHook(MultiplayerWorkCode);
+            hookManager.UninstallHook(NearbyRestoreCode);
+        }
+
+        private nint FindSteamExport(nint module, string name)
+        {
+            int peOffset = memoryService.Read<int>(module + 0x3C);
+            nint pe = module + peOffset;
+            if (peOffset <= 0 || memoryService.Read<uint>(pe) != 0x4550 ||
+                memoryService.Read<ushort>(pe + 0x18) != 0x20B)
+                return 0;
+
+            int exportRva = memoryService.Read<int>(pe + 0x88);
+            int exportSize = memoryService.Read<int>(pe + 0x8C);
+            if (exportRva <= 0 || exportSize <= 0) return 0;
+
+            nint exports = module + exportRva;
+            int functionCount = memoryService.Read<int>(exports + 0x14);
+            int nameCount = memoryService.Read<int>(exports + 0x18);
+            nint functions = module + memoryService.Read<int>(exports + 0x1C);
+            nint names = module + memoryService.Read<int>(exports + 0x20);
+            nint ordinals = module + memoryService.Read<int>(exports + 0x24);
+            byte[] expected = Encoding.ASCII.GetBytes(name + "\0");
+
+            int first = 0;
+            int last = nameCount - 1;
+            while (first <= last)
+            {
+                int index = first + (last - first) / 2;
+                int nameRva = memoryService.Read<int>(names + index * 4);
+                byte[] actual = memoryService.ReadBytes(module + nameRva, expected.Length);
+                int comparison = 0;
+                for (int i = 0; i < expected.Length && comparison == 0; i++)
+                    comparison = actual[i].CompareTo(expected[i]);
+
+                if (comparison < 0)
+                {
+                    first = index + 1;
+                    continue;
+                }
+
+                if (comparison > 0)
+                {
+                    last = index - 1;
+                    continue;
+                }
+
+                ushort ordinal = memoryService.Read<ushort>(ordinals + index * 2);
+                if (ordinal >= functionCount) return 0;
+
+                int rva = memoryService.Read<int>(functions + ordinal * 4);
+                if (rva <= 0 || (rva >= exportRva && rva - exportRva < exportSize)) return 0;
+                return module + rva;
+            }
+
+            return 0;
         }
 
         public bool
@@ -464,7 +593,6 @@ namespace NightfarerTool.Services
         }
 
 
-        
         public void ToggleNoRuneLoss(bool isEnabled) =>
             memoryService.WriteBytes(Patches.NoRuneLossOnDeath, isEnabled
                 ? [0x90, 0x90, 0x90, 0x90, 0x90]

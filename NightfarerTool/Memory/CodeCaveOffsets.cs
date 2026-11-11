@@ -115,7 +115,15 @@ namespace NightfarerTool.Memory
             Code = 0x4A00, // 0x270
             Request = 0x4E00 // 0x100
         }
-        
+
         public const int ItemSpawn = 0x5000;
+
+        public enum MultiplayerGuard
+        {
+            QuickMatchCount = 0x5A04,
+            QuickMatchCode = 0x5A40,
+            WorkerCode = 0x5B00,
+            WorkerRequest = 0x5D00,
+        }
     }
 }

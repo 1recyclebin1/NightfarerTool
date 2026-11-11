@@ -30,6 +30,7 @@ public class AdvancedViewModel : BaseViewModel
     private readonly IGameTickService _gameTickService;
     private readonly IAiService _aiService;
     private readonly IChrInsService _chrInsService;
+    private readonly IAiWindowService _aiWindowService;
 
     private readonly IUtilityService _utilityService;
     private readonly ChrInsWindowViewModel _chrInsWindowViewModel;
@@ -38,17 +39,20 @@ public class AdvancedViewModel : BaseViewModel
     private ParamEditorWindow _paramEditorWindow;
 
     private readonly IPlayerService _playerService;
+    private readonly IMultiplayerGuardService _multiplayerGuardService;
 
     private bool _hasNotifiedInitialOpen;
 
     public AdvancedViewModel(IItemService itemService, IStateService stateService,
-        IParamService paramService, IParamRepository paramRepository, ISpEffectService spEffectService,
+        IParamService paramService, IParamRepository paramRepository, IMultiplayerGuardService multiplayerGuardService,
+        ISpEffectService spEffectService,
         IPlayerService playerService, HotkeyManager hotkeyManager, IGameTickService gameTickService,
         IAiService aiService, IUtilityService utilityService,
         IChrInsService chrInsService, IAiWindowService aiWindowService)
     {
         _itemService = itemService;
         _spEffectService = spEffectService;
+        _multiplayerGuardService = multiplayerGuardService;
         _playerService = playerService;
         _hotkeyManager = hotkeyManager;
         _gameTickService = gameTickService;
@@ -57,22 +61,24 @@ public class AdvancedViewModel : BaseViewModel
         _utilityService = utilityService;
         _hotkeyManager = hotkeyManager;
         _chrInsService = chrInsService;
+        _aiWindowService = aiWindowService;
 
         RegisterHotkeys();
 
         stateService.Subscribe(State.Loaded, OnGameLoaded);
         stateService.Subscribe(State.NotLoaded, OnGameNotLoaded);
+        stateService.Subscribe(State.FadedIn, OnFadedIn);
+        stateService.Subscribe(State.CheatsChecking, UpdateOptionsAvailability);
+        stateService.Subscribe(State.CheatsAllowed, UpdateOptionsAvailability);
+        stateService.Subscribe(State.CheatsBlocked, OnCheatsBlocked);
 
-        SpawnWithEquipIdCommand = new DelegateCommand(SpawnWithEquipId);
-        SwapCharaInitParamIdCommand = new DelegateCommand(SwapCharaInitParamId);
-        OpenParamEditorCommand = new DelegateCommand(OpenParamEditor);
-        ApplySpEffectCommand = new DelegateCommand(ApplySpEffect);
-        RemoveSpEffectCommand = new DelegateCommand(RemoveSpEffect);
+        SwapCharaInitParamIdCommand = new DelegateCommand(() => SafeExecute(SwapCharaInitParamId));
+        OpenParamEditorCommand = new DelegateCommand(() => SafeExecute(OpenParamEditor));
+        ApplySpEffectCommand = new DelegateCommand(() => SafeExecute(ApplySpEffect));
+        RemoveSpEffectCommand = new DelegateCommand(() => SafeExecute(RemoveSpEffect));
         AboutSpEffectsCommand = new DelegateCommand(ShowAboutSpEffects);
-        OpenAiWindowCommand = new DelegateCommand(OpenAiWindow);
-        InjectScriptCommand = new DelegateCommand(InjectScript);
-
-        SelectedEquipType = EquipTypes[0].Value;
+        OpenAiWindowCommand = new DelegateCommand(() => SafeExecute(OpenAiWindow));
+        InjectScriptCommand = new DelegateCommand(() => SafeExecute(InjectScript));
 
         _paramEditorViewModel = new ParamEditorViewModel(paramRepository, paramService);
         _chrInsWindowViewModel =
@@ -94,15 +100,6 @@ public class AdvancedViewModel : BaseViewModel
     #endregion
 
     #region Properties
-
-    public ObservableCollection<KeyValuePair<string, uint>> EquipTypes { get; } = new()
-    {
-        new("Accessory", 0x20000000),
-        new("Gem", 0x80000000),
-        new("Goods", 0x40000000),
-        new("Protector", 0x10000000),
-        new("Weapon", 0x00000000)
-    };
 
     public ObservableCollection<KeyValuePair<string, int>> ChrTypes { get; } = new(
         Enum.GetValues(typeof(ChrType)).Cast<ChrType>()
@@ -158,22 +155,7 @@ public class AdvancedViewModel : BaseViewModel
         }
     }
 
-    private uint _selectedEquipType;
 
-    public uint SelectedEquipType
-    {
-        get => _selectedEquipType;
-        set => SetProperty(ref _selectedEquipType, value);
-    }
-
-    private string _equipId;
-
-    public string EquipId
-    {
-        get => _equipId;
-        set => SetProperty(ref _equipId, value);
-    }
-    
     private string _CharaInitId;
 
     public string CharaInitId
@@ -232,6 +214,20 @@ public class AdvancedViewModel : BaseViewModel
 
     #region Private Methods
 
+    private bool _isGameLoaded;
+
+    private bool _isFadedIn;
+
+    protected override bool AreToggleWritesReady => _isGameLoaded && _isFadedIn;
+
+    public bool IsTabEnabled => _multiplayerGuardService.CanEnableCheats;
+
+    private void UpdateOptionsAvailability()
+    {
+        AreOptionsEnabled = AreToggleWritesReady && _multiplayerGuardService.CanEnableCheats;
+        OnPropertyChanged(nameof(IsTabEnabled));
+    }
+
     private void OnGameLoaded()
     {
         AreOptionsEnabled = true;
@@ -244,7 +240,6 @@ public class AdvancedViewModel : BaseViewModel
             () => SafeExecute(SwapCharaInitParamId));
         _hotkeyManager.RegisterAction(HotkeyActions.ApplySpEffect, () => SafeExecute(ApplySpEffect));
         _hotkeyManager.RegisterAction(HotkeyActions.RemoveSpEffect, () => SafeExecute(RemoveSpEffect));
-        _hotkeyManager.RegisterAction(HotkeyActions.SpawnCustomItem, () => SafeExecute(SpawnWithEquipId));
         _hotkeyManager.RegisterAction(HotkeyActions.OpenParamPatcher, () => SafeExecute(OpenParamEditor));
         _hotkeyManager.RegisterAction(HotkeyActions.OpenCharactersList, () => SafeExecute(OpenAiWindow));
         _hotkeyManager.RegisterAction(HotkeyActions.InjectAiScript, () => SafeExecute(InjectScript));
@@ -252,26 +247,45 @@ public class AdvancedViewModel : BaseViewModel
 
     private void SafeExecute(Action action)
     {
-        if (!AreOptionsEnabled) return;
+        if (!AreToggleWritesReady)
+            return;
+        if (!_multiplayerGuardService.TryToEnableCheats())
+            return;
         action();
+    }
+
+    private void OnFadedIn()
+    {
+        _isFadedIn = true;
+        _multiplayerGuardService.RefreshSession();
+        UpdateOptionsAvailability();
+        if (!IsTabEnabled)
+            if (!_multiplayerGuardService.IsCheckingFriendship)
+                OnCheatsBlocked();
+    }
+
+    private void OnCheatsBlocked()
+    {
+        UpdateOptionsAvailability();
+        IsSpEffectWindowOpen = false;
+        _gameTickService.Unsubscribe(SpEffectsTick);
+        CloseAdvancedWindows();
+    }
+
+    private void CloseAdvancedWindows()
+    {
+        _chrInsWindow?.Close();
+        _paramEditorWindow?.Close();
+        _aiWindowService.CloseAllAiWindows();
     }
 
     private void OnGameNotLoaded()
     {
-        AreOptionsEnabled = false;
+        CloseAdvancedWindows();
+        _isGameLoaded = false;
+        _isFadedIn = false;
+        UpdateOptionsAvailability();
         if (IsSpEffectWindowOpen) _gameTickService.Unsubscribe(SpEffectsTick);
-    }
-
-    private void SpawnWithEquipId()
-    {
-        if (!uint.TryParse(EquipId.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out uint equipId))
-        {
-            MsgBox.Show("Invalid Equip ID");
-            return;
-        }
-
-        uint itemId = equipId + SelectedEquipType;
-   //     _itemService.SpawnItem((int)itemId, 1, -1, false, 1);
     }
 
     private void SwapCharaInitParamId()

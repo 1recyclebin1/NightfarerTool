@@ -15,6 +15,7 @@ public interface IPlayerService
     bool RestorePos(int index, out bool requiresLoading);
     bool MoveToPositionNearby(Position position, bool snapToGround = false);
     void MoveToPosition(Position targetPosition);
+    bool? TryGetSteamFriend(ulong steamId);
     nint GetPlayerIns();
     uint GetBlockId();
     void SetHp(int hp);
@@ -62,4 +63,5 @@ public interface IPlayerService
     Ingredient[] GetMixcraftIngredients();
     void SetMixcraftIngredient(int slot, Ingredient ingredient);
     void SetMixcraftCocktail(Cocktail cocktail);
+    void UninstallPlayerUpdateHooks();
 }

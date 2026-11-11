@@ -1117,6 +1117,40 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to 9C                           pushf
+        ///50                           push rax
+        ///48 8B 05 CF 00 00 00         mov rax,[rel 0xd8]
+        ///83 78 04 01                  cmp dword [rax+0x4],0x1
+        ///0F 85 B1 00 00 00            jnz 0xc4
+        ///51                           push rcx
+        ///52                           push rdx
+        ///41 50                        push r8
+        ///41 51                        push r9
+        ///41 52                        push r10
+        ///41 53                        push r11
+        ///53                           push rbx
+        ///48 89 E3                 [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string MultiplayerGameThread {
+            get {
+                return ResourceManager.GetString("MultiplayerGameThread", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 9C                      pushfq
+        ///FF 05 00 00 00 00       inc dword ptr [rip+0x0]
+        ///9D                      popfq
+        ///48 8D 15 00 00 00 00    lea rdx,[rip+0x0]
+        ///E9 00 00 00 00          jmp 0x0.
+        /// </summary>
+        internal static string MultiplayerQuickMatch {
+            get {
+                return ResourceManager.GetString("MultiplayerQuickMatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 51                      push   rcx
         ///52                      push   rdx
         ///41 50                   push   r8

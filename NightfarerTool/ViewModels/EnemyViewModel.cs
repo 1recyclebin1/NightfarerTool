@@ -20,6 +20,9 @@ public class EnemyViewModel : BaseViewModel
     private readonly IParamService _paramService;
     private readonly IChrInsService _chrInsService;
     private readonly IDlcService _dlcService;
+    private readonly IMultiplayerGuardService _multiplayerGuardService;
+
+    private bool _pauseUpdates = true;
 
     public const uint LionBossEntityId = 52110800;
     public const int LionBossNpcParamId = 52100010;
@@ -120,27 +123,40 @@ public class EnemyViewModel : BaseViewModel
 
     public const int PhaseTransitionCooldownSpEffectId = 60216;
 
+    private bool _isGameLoaded;
+
+    private bool _isFadedIn;
+    protected override bool AreToggleWritesReady => _isGameLoaded && _isFadedIn;
+
+    public bool AreTogglesEnabled =>
+        !AreToggleWritesReady || _multiplayerGuardService.CanEnableCheats;
+
 
     public EnemyViewModel(IEnemyService enemyService, IStateService stateService, HotkeyManager hotkeyManager,
         IEmevdService emevdService, ISpEffectService spEffectService,
-        IParamService paramService, IChrInsService chrInsService, IDlcService dlcService)
+        IParamService paramService, IMultiplayerGuardService multiplayerGuardService, IChrInsService chrInsService,
+        IDlcService dlcService)
     {
         _enemyService = enemyService;
         _hotkeyManager = hotkeyManager;
         _emevdService = emevdService;
         _spEffectService = spEffectService;
         _paramService = paramService;
+        _multiplayerGuardService = multiplayerGuardService;
         _chrInsService = chrInsService;
         _dlcService = dlcService;
 
         stateService.Subscribe(State.Loaded, OnGameLoaded);
         stateService.Subscribe(State.NotLoaded, OnGameNotLoaded);
-        stateService.Subscribe(State.FirstLoaded, OnGameFirstLoaded);
+        stateService.Subscribe(State.FadedIn, OnFadedIn);
         stateService.Subscribe(State.EnemiesTabActivated, OnEnmemiesTabActivated);
+        stateService.Subscribe(State.CheatsAllowed, OnCheatsAllowed);
+        stateService.Subscribe(State.CheatsBlocked, OnCheatsBlocked);
+        stateService.Subscribe(State.CheatsChecking, UpdateOptionsAvailability);
 
-        SetLionBossLightningPhaseCommand = new DelegateCommand(ForceLionBossLightningPhase);
-        SetLionBossFrostPhaseCommand = new DelegateCommand(ForceLionBossFrostPhase);
-        SetLionBossWindPhaseCommand = new DelegateCommand(ForceLionBossWindPhase);
+        SetLionBossLightningPhaseCommand = new DelegateCommand(() => SafeExecute(ForceLionBossLightningPhase));
+        SetLionBossFrostPhaseCommand = new DelegateCommand(() => SafeExecute(ForceLionBossFrostPhase));
+        SetLionBossWindPhaseCommand = new DelegateCommand(() => SafeExecute(ForceLionBossWindPhase));
 
         _gladiusStateTimer.Tick += (_, _) => RefreshGladiusState();
 
@@ -173,8 +189,10 @@ public class EnemyViewModel : BaseViewModel
         get => _isNoDeathEnabled;
         set
         {
-            SetProperty(ref _isNoDeathEnabled, value);
-            _enemyService.ToggleNoDeath(_isNoDeathEnabled);
+            if (TrySetGuardedProperty(ref _isNoDeathEnabled, value, _multiplayerGuardService) && AreToggleWritesReady)
+            {
+                _enemyService.ToggleNoDeath(value);
+            }
         }
     }
 
@@ -185,8 +203,10 @@ public class EnemyViewModel : BaseViewModel
         get => _isNoDamageEnabled;
         set
         {
-            SetProperty(ref _isNoDamageEnabled, value);
-            _enemyService.ToggleNoDamage(_isNoDamageEnabled);
+            if (TrySetGuardedProperty(ref _isNoDamageEnabled, value, _multiplayerGuardService) && AreToggleWritesReady)
+            {
+                _enemyService.ToggleNoDamage(value);
+            }
         }
     }
 
@@ -197,8 +217,10 @@ public class EnemyViewModel : BaseViewModel
         get => _isNoHitEnabled;
         set
         {
-            SetProperty(ref _isNoHitEnabled, value);
-            _enemyService.ToggleNoHit(_isNoHitEnabled);
+            if (TrySetGuardedProperty(ref _isNoHitEnabled, value, _multiplayerGuardService) && AreToggleWritesReady)
+            {
+                _enemyService.ToggleNoHit(value);
+            }
         }
     }
 
@@ -209,8 +231,10 @@ public class EnemyViewModel : BaseViewModel
         get => _isNoAttackEnabled;
         set
         {
-            SetProperty(ref _isNoAttackEnabled, value);
-            _enemyService.ToggleNoAttack(_isNoAttackEnabled);
+            if (TrySetGuardedProperty(ref _isNoAttackEnabled, value, _multiplayerGuardService) && AreToggleWritesReady)
+            {
+                _enemyService.ToggleNoAttack(value);
+            }
         }
     }
 
@@ -221,8 +245,10 @@ public class EnemyViewModel : BaseViewModel
         get => _isNoMoveEnabled;
         set
         {
-            SetProperty(ref _isNoMoveEnabled, value);
-            _enemyService.ToggleNoMove(_isNoMoveEnabled);
+            if (TrySetGuardedProperty(ref _isNoMoveEnabled, value, _multiplayerGuardService) && AreToggleWritesReady)
+            {
+                _enemyService.ToggleNoMove(value);
+            }
         }
     }
 
@@ -233,8 +259,10 @@ public class EnemyViewModel : BaseViewModel
         get => _isDisableAiEnabled;
         set
         {
-            SetProperty(ref _isDisableAiEnabled, value);
-            _enemyService.ToggleDisableAi(_isDisableAiEnabled);
+            if (TrySetGuardedProperty(ref _isDisableAiEnabled, value, _multiplayerGuardService) && AreToggleWritesReady)
+            {
+                _enemyService.ToggleDisableAi(value);
+            }
         }
     }
 
@@ -245,12 +273,16 @@ public class EnemyViewModel : BaseViewModel
         get => _isTargetingViewEnabled;
         set
         {
-            if (!SetProperty(ref _isTargetingViewEnabled, value)) return;
-            _enemyService.ToggleTargetingView(_isTargetingViewEnabled);
-            if (!_isTargetingViewEnabled)
-            {
+            if (!TrySetGuardedProperty(
+                    ref _isTargetingViewEnabled, value,
+                    _multiplayerGuardService))
+                return;
+
+            if (AreToggleWritesReady)
+                _enemyService.ToggleTargetingView(value);
+
+            if (!value)
                 IsDrawReducedTargetViewEnabled = false;
-            }
         }
     }
 
@@ -261,9 +293,17 @@ public class EnemyViewModel : BaseViewModel
         get => _isDrawReducedTargetViewEnabled;
         set
         {
-            if (!SetProperty(ref _isDrawReducedTargetViewEnabled, value)) return;
-            _enemyService.ToggleReducedTargetingView(_isDrawReducedTargetViewEnabled);
-            _enemyService.SetTargetViewMaxDist(ReducedTargetViewDistance);
+            if (!TrySetGuardedProperty(
+                    ref _isDrawReducedTargetViewEnabled, value,
+                    _multiplayerGuardService))
+                return;
+
+            if (!AreToggleWritesReady) return;
+
+            _enemyService.ToggleReducedTargetingView(value);
+
+            if (value)
+                _enemyService.SetTargetViewMaxDist(ReducedTargetViewDistance);
         }
     }
 
@@ -275,8 +315,10 @@ public class EnemyViewModel : BaseViewModel
         set
         {
             if (!SetProperty(ref _reducedTargetViewDistance, value)) return;
-            if (!IsDrawReducedTargetViewEnabled) return;
-            _enemyService.SetTargetViewMaxDist(_reducedTargetViewDistance);
+            if (!AreToggleWritesReady || !IsDrawReducedTargetViewEnabled) return;
+            if (!_multiplayerGuardService.CanEnableCheats) return;
+
+            _enemyService.SetTargetViewMaxDist(value);
         }
     }
 
@@ -287,8 +329,11 @@ public class EnemyViewModel : BaseViewModel
         get => _isDrawNavigationRouteEnabled;
         set
         {
-            SetProperty(ref _isDrawNavigationRouteEnabled, value);
-            _enemyService.ToggleDrawNavigationRoute(_isDrawNavigationRouteEnabled);
+            if (TrySetGuardedProperty(ref _isDrawNavigationRouteEnabled, value, _multiplayerGuardService) &&
+                AreToggleWritesReady)
+            {
+                _enemyService.ToggleDrawNavigationRoute(value);
+            }
         }
     }
 
@@ -299,8 +344,10 @@ public class EnemyViewModel : BaseViewModel
         get => _isDeloadAllEnabled;
         set
         {
-            SetProperty(ref _isDeloadAllEnabled, value);
-            _enemyService.ToggleDeloadAll(_isDeloadAllEnabled);
+            if (TrySetGuardedProperty(ref _isDeloadAllEnabled, value, _multiplayerGuardService) && AreToggleWritesReady)
+            {
+                _enemyService.ToggleDeloadAll(value);
+            }
         }
     }
 
@@ -328,32 +375,117 @@ public class EnemyViewModel : BaseViewModel
 
     #region Private Methods
 
-    private void OnGameLoaded()
+    private void UpdateOptionsAvailability()
     {
-        AreOptionsEnabled = true;
-        IsDlcAvailable = _dlcService.IsDlcAvailable;
-        _gladiusStateTimer.Start();
+        AreOptionsEnabled = AreToggleWritesReady && !_pauseUpdates &&
+                            _multiplayerGuardService.CanEnableCheats;
+        OnPropertyChanged(nameof(AreTogglesEnabled));
     }
 
-    private void OnGameNotLoaded()
+
+    private bool _waitingForFriendCheck;
+
+    private void OnCheatsAllowed()
     {
-        AreOptionsEnabled = false;
-        _gladiusStateTimer.Stop();
+        UpdateOptionsAvailability();
+        if (!_waitingForFriendCheck || !AreToggleWritesReady)
+            return;
+        _waitingForFriendCheck = false;
+        ApplyEnabledOptions();
     }
 
-    private void OnGameFirstLoaded()
+    private void ApplyEnabledOptions()
     {
-        if (IsNoDeathEnabled) _enemyService.ToggleNoDeath(true);
-        if (IsNoDamageEnabled) _enemyService.ToggleNoDamage(true);
-        if (IsNoHitEnabled) _enemyService.ToggleNoHit(true);
-        if (IsNoAttackEnabled) _enemyService.ToggleNoAttack(true);
-        if (IsNoMoveEnabled) _enemyService.ToggleNoMove(true);
-        if (IsDisableAiEnabled) _enemyService.ToggleDisableAi(true);
-        if (IsTargetingViewEnabled) _enemyService.ToggleTargetingView(true);
+        if (IsNoDeathEnabled)
+            _enemyService.ToggleNoDeath(true);
+        if (IsNoDamageEnabled)
+            _enemyService.ToggleNoDamage(true);
+        if (IsNoHitEnabled)
+            _enemyService.ToggleNoHit(true);
+        if (IsNoAttackEnabled)
+            _enemyService.ToggleNoAttack(true);
+        if (IsNoMoveEnabled)
+            _enemyService.ToggleNoMove(true);
+        if (IsDisableAiEnabled)
+            _enemyService.ToggleDisableAi(true);
+        if (IsTargetingViewEnabled)
+            _enemyService.ToggleTargetingView(true);
         if (IsDrawReducedTargetViewEnabled && IsTargetingViewEnabled)
             _enemyService.ToggleReducedTargetingView(true);
         if (IsDrawReducedTargetViewEnabled && IsTargetingViewEnabled)
             _enemyService.SetTargetViewMaxDist(ReducedTargetViewDistance);
+        if (IsDrawNavigationRouteEnabled)
+            _enemyService.ToggleDrawNavigationRoute(true);
+        if (IsDeloadAllEnabled)
+            _enemyService.ToggleDeloadAll(true);
+        if (IsLionPhaseLockEnabled)
+            SetLionPhaseLock(true);
+        if (IsGladiusPhaseLockEnabled)
+            SetPhaseLock(GladiusPhases, true);
+        if (IsEverdarkGladiusPhaseLockEnabled)
+            SetPhaseLock(EverdarkGladiusPhases, true);
+        _gladiusStateTimer.Start();
+    }
+
+    private void OnCheatsBlocked()
+    {
+        UpdateOptionsAvailability();
+
+        if (AreToggleWritesReady)
+            DisableEnemyTabCheats();
+    }
+
+    private void DisableEnemyTabCheats()
+    {
+        IsNoDeathEnabled = false;
+        IsNoDamageEnabled = false;
+        IsNoHitEnabled = false;
+        IsNoAttackEnabled = false;
+        IsNoMoveEnabled = false;
+        IsDisableAiEnabled = false;
+        IsTargetingViewEnabled = false;
+        IsDrawReducedTargetViewEnabled = false;
+        IsDrawNavigationRouteEnabled = false;
+        IsDeloadAllEnabled = false;
+        IsGladiusPhaseLockEnabled = false;
+        IsEverdarkGladiusPhaseLockEnabled = false;
+        IsLionPhaseLockEnabled = false;
+    }
+
+    private void OnGameLoaded()
+    {
+        _isGameLoaded = true;
+        _isFadedIn = false;
+        _pauseUpdates = false;
+        UpdateOptionsAvailability();
+        IsDlcAvailable = _dlcService.IsDlcAvailable;
+    }
+
+    private void OnGameNotLoaded()
+    {
+        _isGameLoaded = false;
+        _isFadedIn = false;
+        _waitingForFriendCheck = false;
+        _pauseUpdates = true;
+        UpdateOptionsAvailability();
+        _gladiusStateTimer.Stop();
+    }
+
+    private void OnFadedIn()
+    {
+        _waitingForFriendCheck = false;
+        _isFadedIn = true;
+        _multiplayerGuardService.RefreshSession();
+        UpdateOptionsAvailability();
+        if (!_multiplayerGuardService.CanEnableCheats)
+        {
+            _waitingForFriendCheck = _multiplayerGuardService.IsCheckingFriendship;
+            if (!_multiplayerGuardService.IsCheckingFriendship)
+                DisableEnemyTabCheats();
+            return;
+        }
+
+        ApplyEnabledOptions();
     }
 
     private bool _isDlcAvailable;
@@ -405,12 +537,13 @@ public class EnemyViewModel : BaseViewModel
 
     private void SafeExecute(Action action)
     {
-        if (!AreOptionsEnabled) return;
+        if (!AreToggleWritesReady || _pauseUpdates) return;
+        if (!_multiplayerGuardService.TryToEnableCheats()) return;
+
         action();
     }
 
     #region Lion stuff
-    
 
     private void ForceLionBossLightningPhase()
     {
@@ -438,8 +571,13 @@ public class EnemyViewModel : BaseViewModel
         get => _isLionPhaseLockEnabled;
         set
         {
-            if (SetProperty(ref _isLionPhaseLockEnabled, value))
+            if (TrySetGuardedProperty(
+                    ref _isLionPhaseLockEnabled, value,
+                    _multiplayerGuardService) &&
+                AreToggleWritesReady)
+            {
                 SetLionPhaseLock(value);
+            }
         }
     }
 
@@ -550,6 +688,13 @@ public class EnemyViewModel : BaseViewModel
         get => _isGladiusSplit;
         set
         {
+            if (!AreToggleWritesReady || _pauseUpdates) return;
+            if (!_multiplayerGuardService.TryToEnableCheats())
+            {
+                OnPropertyChanged();
+                return;
+            }
+
             if (!SetProperty(ref _isGladiusSplit, value)) return;
             ForcePhase(GladiusPhases, split: value);
         }
@@ -577,8 +722,13 @@ public class EnemyViewModel : BaseViewModel
         get => _isGladiusPhaseLockEnabled;
         set
         {
-            if (!SetProperty(ref _isGladiusPhaseLockEnabled, value)) return;
-            SetPhaseLock(GladiusPhases, value);
+            if (TrySetGuardedProperty(
+                    ref _isGladiusPhaseLockEnabled, value,
+                    _multiplayerGuardService) &&
+                AreToggleWritesReady)
+            {
+                SetPhaseLock(GladiusPhases, value);
+            }
         }
     }
 
@@ -591,6 +741,13 @@ public class EnemyViewModel : BaseViewModel
         get => _isEverdarkGladiusConverged;
         set
         {
+            if (!AreToggleWritesReady || _pauseUpdates) return;
+            if (!_multiplayerGuardService.TryToEnableCheats())
+            {
+                OnPropertyChanged();
+                return;
+            }
+
             if (!SetProperty(ref _isEverdarkGladiusConverged, value)) return;
             ForcePhase(EverdarkGladiusPhases, split: !value);
         }
@@ -626,6 +783,22 @@ public class EnemyViewModel : BaseViewModel
     }
 
     #endregion
+
+    #endregion
+
+    #region public methods
+
+    public void PauseUpdates()
+    {
+        _pauseUpdates = true;
+        UpdateOptionsAvailability();
+    }
+
+    public void ResumeUpdates()
+    {
+        _pauseUpdates = false;
+        UpdateOptionsAvailability();
+    }
 
     #endregion
 }

@@ -138426,4 +138426,79 @@ e9 ca fd ff ff                                           jmp 0x0
   }
 ]</value>
     </data>
+    <data name="MultiplayerQuickMatch" xml:space="preserve">
+        <value>9C                      pushfq
+FF 05 00 00 00 00       inc dword ptr [rip+0x0]
+9D                      popfq
+48 8D 15 00 00 00 00    lea rdx,[rip+0x0]
+E9 00 00 00 00          jmp 0x0</value>
+    </data>
+    <data name="MultiplayerGameThread" xml:space="preserve">
+        <value>9C                           pushf
+50                           push rax
+48 8B 05 CF 00 00 00         mov rax,[rel 0xd8]
+83 78 04 01                  cmp dword [rax+0x4],0x1
+0F 85 B1 00 00 00            jnz 0xc4
+51                           push rcx
+52                           push rdx
+41 50                        push r8
+41 51                        push r9
+41 52                        push r10
+41 53                        push r11
+53                           push rbx
+48 89 E3                     mov rbx,rsp
+48 83 E4 F0                  and rsp,0xfffffffffffffff0
+48 81 EC 80 00 00 00         sub rsp,0x80
+F3 0F 7F 44 24 20            movdqu oword [rsp+0x20],xmm0
+F3 0F 7F 4C 24 30            movdqu oword [rsp+0x30],xmm1
+F3 0F 7F 54 24 40            movdqu oword [rsp+0x40],xmm2
+F3 0F 7F 5C 24 50            movdqu oword [rsp+0x50],xmm3
+F3 0F 7F 64 24 60            movdqu oword [rsp+0x60],xmm4
+F3 0F 7F 6C 24 70            movdqu oword [rsp+0x70],xmm5
+FF 50 40                     call qword near [rax+0x40]
+48 85 C0                     test rax,rax
+74 2B                        jz 0x83
+48 89 C1                     mov rcx,rax
+48 8B 05 76 00 00 00         mov rax,[rel 0xd8]
+48 8B 50 38                  mov rdx,[rax+0x38]
+41 B8 04 00 00 00            mov r8d,0x4
+FF 50 48                     call qword near [rax+0x48]
+0F B6 D0                     movzx edx,al
+85 D2                        test edx,edx
+BA 03 00 00 00               mov edx,0x3
+B8 02 00 00 00               mov eax,0x2
+0F 45 D0                     cmovnz edx,eax
+EB 05                        jmp 0x88
+BA 04 00 00 00               mov edx,0x4
+48 8B 05 49 00 00 00         mov rax,[rel 0xd8]
+89 50 04                     mov [rax+0x4],edx
+F3 0F 6F 44 24 20            movdqu xmm0,oword [rsp+0x20]
+F3 0F 6F 4C 24 30            movdqu xmm1,oword [rsp+0x30]
+F3 0F 6F 54 24 40            movdqu xmm2,oword [rsp+0x40]
+F3 0F 6F 5C 24 50            movdqu xmm3,oword [rsp+0x50]
+F3 0F 6F 64 24 60            movdqu xmm4,oword [rsp+0x60]
+F3 0F 6F 6C 24 70            movdqu xmm5,oword [rsp+0x70]
+48 89 DC                     mov rsp,rbx
+5B                           pop rbx
+41 5B                        pop r11
+41 5A                        pop r10
+41 59                        pop r9
+41 58                        pop r8
+5A                           pop rdx
+59                           pop rcx
+58                           pop rax
+9D                           popf
+48 8D 54 24 20               lea rdx,[rsp+0x20]
+FF 25 0F 00 00 00            jmp qword near [rel 0xe0]
+90                           nop
+90                           nop
+90                           nop
+90                           nop
+90                           nop
+90                           nop
+90                           nop
+11 11 11 11 11 11 11 11      dq 0x1111111111111111 ; Request
+55 55 55 55 55 55 55 55      dq 0x5555555555555555 ; ReturnAddress
+</value>
+    </data>
 </root>

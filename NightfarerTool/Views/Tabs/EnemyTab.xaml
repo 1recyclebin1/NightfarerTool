@@ -56,37 +56,44 @@
                     <CheckBox Content="No Death"
                               IsChecked="{Binding IsNoDeathEnabled}"
                               Grid.Column="0" Grid.Row="0"
-                              Margin="0,2" />
+                              Margin="0,2"
+                              IsEnabled="{Binding AreTogglesEnabled}"/>
 
                     <CheckBox Content="No Damage"
                               IsChecked="{Binding IsNoDamageEnabled}"
                               Grid.Column="0" Grid.Row="1"
-                              Margin="0,2" />
+                              Margin="0,2" 
+                              IsEnabled="{Binding AreTogglesEnabled}"/>
 
                     <CheckBox Content="No Hit"
                               IsChecked="{Binding IsNoHitEnabled}"
                               Grid.Column="0" Grid.Row="2"
-                              Margin="0,2" />
+                              Margin="0,2" 
+                              IsEnabled="{Binding AreTogglesEnabled}"/>
 
                     <CheckBox Content="No Attack"
                               IsChecked="{Binding IsNoAttackEnabled}"
                               Grid.Column="0" Grid.Row="3"
-                              Margin="0,2" />
+                              Margin="0,2" 
+                              IsEnabled="{Binding AreTogglesEnabled}"/>
 
                     <CheckBox Content="No Move"
                               IsChecked="{Binding IsNoMoveEnabled}"
                               Grid.Column="1" Grid.Row="0"
-                              Margin="0,2" />
+                              Margin="0,2" 
+                              IsEnabled="{Binding AreTogglesEnabled}"/>
 
                     <CheckBox Content="Disable AI"
                               IsChecked="{Binding IsDisableAiEnabled}"
                               Grid.Column="1" Grid.Row="1"
-                              Margin="0,2" />
+                              Margin="0,2" 
+                              IsEnabled="{Binding AreTogglesEnabled}"/>
 
                     <CheckBox Content="Targeting View"
                               IsChecked="{Binding IsTargetingViewEnabled}"
                               Grid.Column="1" Grid.Row="2"
-                              Margin="0,2" />
+                              Margin="0,2" 
+                              IsEnabled="{Binding AreTogglesEnabled}"/>
 
                     <CheckBox Content="Reduced Targeting View"
                               IsChecked="{Binding IsDrawReducedTargetViewEnabled}"
@@ -128,11 +135,13 @@
                     <CheckBox Content="Draw Navigation Route"
                               IsChecked="{Binding IsDrawNavigationRouteEnabled}"
                               Grid.Column="2" Grid.Row="0"
-                              Margin="0,2" />
+                              Margin="0,2" 
+                              IsEnabled="{Binding AreTogglesEnabled}"/>
                     <CheckBox Content="Deload All"
                               IsChecked="{Binding IsDeloadAllEnabled}"
                               Grid.Column="2" Grid.Row="1"
-                              Margin="0,2" />
+                              Margin="0,2" 
+                              IsEnabled="{Binding AreTogglesEnabled}"/>
                 </Grid>
             </StackPanel>
         </Border>
@@ -150,7 +159,8 @@
                                       IsChecked="{Binding IsGladiusSplit, Mode=TwoWay}"
                                       Content="{Binding IsGladiusSplit,
                                       Converter={StaticResource BoolToTextConverter}, ConverterParameter='Split Phase|Converge Phase'}"
-                                      Width="200" />
+                                      Width="200" 
+                                      IsEnabled="{Binding AreOptionsEnabled}"/>
                     </StackPanel>
                     
 
@@ -159,7 +169,8 @@
                                       IsChecked="{Binding IsGladiusPhaseLockEnabled, Mode=TwoWay}"
                                       Content="{Binding IsGladiusPhaseLockEnabled,
                                       Converter={StaticResource BoolToTextConverter}, ConverterParameter='Lock Phase|Unlock Phase'}"
-                                      Width="100" />
+                                      Width="100" 
+                                      IsEnabled="{Binding AreOptionsEnabled}"/>
                     </StackPanel>
                 </StackPanel>
             </StackPanel>
@@ -178,7 +189,8 @@
                                       IsChecked="{Binding IsEverdarkGladiusConverged, Mode=TwoWay}"
                                       Content="{Binding IsEverdarkGladiusConverged,
                                       Converter={StaticResource BoolToTextConverter}, ConverterParameter='Converge Phase|Split Phase'}"
-                                      Width="200" />
+                                      Width="200" 
+                                      IsEnabled="{Binding AreOptionsEnabled}"/>
                     </StackPanel>
                     
 
@@ -187,7 +199,8 @@
                                       IsChecked="{Binding IsEverdarkGladiusPhaseLockEnabled, Mode=TwoWay}"
                                       Content="{Binding IsEverdarkGladiusPhaseLockEnabled,
                                       Converter={StaticResource BoolToTextConverter}, ConverterParameter='Lock Phase|Unlock Phase'}"
-                                      Width="100" />
+                                      Width="100" 
+                                      IsEnabled="{Binding AreOptionsEnabled}"/>
                     </StackPanel>
                 </StackPanel>
             </StackPanel>

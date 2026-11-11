@@ -244,12 +244,14 @@
                                 <StackPanel Grid.Column="0" Orientation="Vertical">
                                     <CheckBox
                                         Content="Draw Events"
-                                        IsChecked="{Binding IsDrawEventsEnabled}">
+                                        IsChecked="{Binding IsDrawEventsEnabled}"
+                                        IsEnabled="{Binding AreOptionsEnabled}">
                                     </CheckBox>
 
                                     <CheckBox
                                         Content="Disable Events"
-                                        IsChecked="{Binding IsDisableEventsEnabled}">
+                                        IsChecked="{Binding IsDisableEventsEnabled}"
+                                        IsEnabled="{Binding AreOptionsEnabled}">
 
                                     </CheckBox>
 

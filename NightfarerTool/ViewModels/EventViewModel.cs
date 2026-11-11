@@ -22,6 +22,7 @@ namespace NightfarerTool.ViewModels
         private readonly IItemService _itemService;
         private readonly IDlcService _dlcService;
         private readonly IEzStateService _ezStateService;
+        private readonly IMultiplayerGuardService _multiplayerGuardService;
         private readonly IEmevdService _emevdService;
         private readonly HotkeyManager _hotkeyManager;
         private readonly IUtilityService _utilityService;
@@ -48,13 +49,15 @@ namespace NightfarerTool.ViewModels
         private static readonly Brush OffColor = Brushes.Red;
 
         public EventViewModel(IEventService eventService, IStateService stateService, IItemService itemService,
-            IDlcService dlcService, IEzStateService ezStateService, IEmevdService emevdService,
+            IDlcService dlcService, IEzStateService ezStateService, IMultiplayerGuardService multiplayerGuardService,
+            IEmevdService emevdService,
             HotkeyManager hotkeyManager, IUtilityService utilityService, IEventLogReader eventLogReader)
         {
             _eventService = eventService;
             _itemService = itemService;
             _dlcService = dlcService;
             _ezStateService = ezStateService;
+            _multiplayerGuardService = multiplayerGuardService;
             _emevdService = emevdService;
             _hotkeyManager = hotkeyManager;
             _utilityService = utilityService;
@@ -64,18 +67,22 @@ namespace NightfarerTool.ViewModels
             stateService.Subscribe(State.Loaded, OnGameLoaded);
             stateService.Subscribe(State.NotLoaded, OnGameNotLoaded);
             stateService.Subscribe(State.FirstLoaded, OnGameFirstLoaded);
+            stateService.Subscribe(State.FadedIn, OnFadedIn);
+            stateService.Subscribe(State.CheatsChecking, UpdateOptionsAvailability);
+            stateService.Subscribe(State.CheatsAllowed, OnCheatsAllowed);
+            stateService.Subscribe(State.CheatsBlocked, OnCheatsBlocked);
 
-            SetEventCommand = new DelegateCommand(SetEvent);
-            GetEventCommand = new DelegateCommand(GetEvent);
-            UnlockAllHeroesCommand = new DelegateCommand(UnlockAllHeroes);
-            UnlockAllHeroSkinsCommand = new DelegateCommand(UnlockAllHeroSkins);
-            UnlockAllExpeditionsCommand = new DelegateCommand(UnlockAllExpeditions);
-            UnlockAllShiftingEarthsCommand = new DelegateCommand(UnlockAllShiftingEarths);
-            UnlockGesturesCommand = new DelegateCommand(UnlockGestures);
+            SetEventCommand = new DelegateCommand(() => SafeExecute(SetEvent));
+            GetEventCommand = new DelegateCommand(() => SafeExecute(GetEvent));
+            UnlockAllHeroesCommand = new DelegateCommand(() => SafeExecute(UnlockAllHeroes));
+            UnlockAllHeroSkinsCommand = new DelegateCommand(() => SafeExecute(UnlockAllHeroSkins));
+            UnlockAllExpeditionsCommand = new DelegateCommand(() => SafeExecute(UnlockAllExpeditions));
+            UnlockAllShiftingEarthsCommand = new DelegateCommand(() => SafeExecute(UnlockAllShiftingEarths));
+            UnlockGesturesCommand = new DelegateCommand(() => SafeExecute(UnlockGestures));
 
-            SetWeatherCommand = new DelegateCommand(SetWeather);
-            WarpToRoundtableCommand = new DelegateCommand(WarpToRoundtable);
-            WarpToSpiritShelterCommand = new DelegateCommand(WarpToSpiritShelter);
+            SetWeatherCommand = new DelegateCommand(() => SafeExecute(SetWeather));
+            WarpToRoundtableCommand = new DelegateCommand(() => SafeExecute(WarpToRoundtable));
+            WarpToSpiritShelterCommand = new DelegateCommand(() => SafeExecute(WarpToSpiritShelter));
 
             _GestureIds =
                 DataLoader.GetSimpleList("Gestures", s => int.Parse(s, CultureInfo.InvariantCulture));
@@ -111,26 +118,12 @@ namespace NightfarerTool.ViewModels
 
         public ICommand SetEventCommand { get; set; }
         public ICommand GetEventCommand { get; set; }
-        public ICommand UnlockWhetbladesCommand { get; set; }
-        public ICommand UnlockMetyrCommand { get; set; }
-        public ICommand FightFortissaxCommand { get; set; }
         public ICommand UnlockGesturesCommand { get; set; }
         public ICommand UnlockAllHeroesCommand { get; set; }
         public ICommand UnlockAllHeroSkinsCommand { get; set; }
         public ICommand UnlockAllExpeditionsCommand { get; set; }
         public ICommand UnlockAllShiftingEarthsCommand { get; set; }
-        public ICommand FightEldenBeastCommand { get; set; }
-        public ICommand ClearDlcCommand { get; set; }
-        public ICommand DeactivateMausoleumCommand { get; set; }
-        public ICommand LakeOfRotPlatformsCommand { get; set; }
-        public ICommand GoldenErdtreeCommand { get; set; }
-        public ICommand SetMorningCommand { get; set; }
-        public ICommand SetNoonCommand { get; set; }
-        public ICommand SetDuskCommand { get; set; }
-        public ICommand SetNightCommand { get; set; }
         public ICommand SetWeatherCommand { get; set; }
-        public ICommand GiveStartingFlasksCommand { get; set; }
-
         public ICommand WarpToRoundtableCommand { get; set; }
         public ICommand WarpToSpiritShelterCommand { get; set; }
 
@@ -391,7 +384,10 @@ namespace NightfarerTool.ViewModels
             get => _isDrawEventsEnabled;
             set
             {
-                if (!SetProperty(ref _isDrawEventsEnabled, value)) return;
+                if (!TrySetGuardedProperty(ref _isDrawEventsEnabled, value, _multiplayerGuardService))
+                    return;
+                if (!AreToggleWritesReady)
+                    return;
                 if (_isDrawEventsEnabled)
                 {
                     _utilityService.PatchDebugFont();
@@ -409,7 +405,10 @@ namespace NightfarerTool.ViewModels
             get => _isDisableEventsEnabled;
             set
             {
-                if (!SetProperty(ref _isDisableEventsEnabled, value)) return;
+                if (!TrySetGuardedProperty(ref _isDisableEventsEnabled, value, _multiplayerGuardService))
+                    return;
+                if (!AreToggleWritesReady)
+                    return;
                 _eventService.ToggleDisableEvents(_isDisableEventsEnabled);
             }
         }
@@ -455,14 +454,20 @@ namespace NightfarerTool.ViewModels
 
         private void OnGameLoaded()
         {
-            AreOptionsEnabled = true;
+            _isGameLoaded = true;
+            _isFadedIn = false;
             PreOrderGesture = _dlcService.IsPreOrderGestureAvailable;
             IsDlcAvailable = _dlcService.IsDlcAvailable;
+            UpdateOptionsAvailability();
         }
 
         private void OnGameNotLoaded()
         {
-            AreOptionsEnabled = false;
+            _unlockSkinsCancellation?.Cancel();
+            _isGameLoaded = false;
+            _isFadedIn = false;
+            _waitingForFriendCheck = false;
+            UpdateOptionsAvailability();
         }
 
         private void OnGameFirstLoaded()
@@ -478,46 +483,115 @@ namespace NightfarerTool.ViewModels
         }
 
 
+        private bool _waitingForFriendCheck;
+
+        private void OnCheatsAllowed()
+        {
+            UpdateOptionsAvailability();
+            if (!_waitingForFriendCheck || !AreToggleWritesReady)
+                return;
+            _waitingForFriendCheck = false;
+            ApplyEnabledOptions();
+        }
+
+        private void ApplyEnabledOptions()
+        {
+            if (IsDrawEventsEnabled)
+            {
+                _eventService.ToggleDrawEvents(true);
+            }
+
+            if (IsDisableEventsEnabled)
+                _eventService.ToggleDisableEvents(true);
+        }
+
+        private void OnCheatsBlocked()
+        {
+            UpdateOptionsAvailability();
+            _unlockSkinsCancellation?.Cancel();
+            if (AreToggleWritesReady)
+            {
+                IsDrawEventsEnabled = false;
+                IsDisableEventsEnabled = false;
+            }
+
+            _gestureSelectionWindow?.Close();
+        }
+
+        private GestureSelectionWindow _gestureSelectionWindow;
+
+        private bool _isGameLoaded;
+
+        private bool _isFadedIn;
+
+        protected override bool AreToggleWritesReady => _isGameLoaded && _isFadedIn;
+
+        public bool IsTabEnabled => _multiplayerGuardService.CanEnableCheats;
+
+        private void UpdateOptionsAvailability()
+        {
+            AreOptionsEnabled = AreToggleWritesReady && _multiplayerGuardService.CanEnableCheats;
+            OnPropertyChanged(nameof(IsTabEnabled));
+        }
+
+        private void OnFadedIn()
+        {
+            _waitingForFriendCheck = false;
+            _isFadedIn = true;
+            _multiplayerGuardService.RefreshSession();
+            UpdateOptionsAvailability();
+            if (!IsTabEnabled)
+            {
+                _waitingForFriendCheck = _multiplayerGuardService.IsCheckingFriendship;
+                if (!_multiplayerGuardService.IsCheckingFriendship)
+                    OnCheatsBlocked();
+                return;
+            }
+
+            ApplyEnabledOptions();
+        }
+
+
         private void RegisterHotkeys()
         {
-            _hotkeyManager.RegisterAction(HotkeyActions.WarpToRoundtable,
-                () => SafeExecute(WarpToRoundtable));
-            _hotkeyManager.RegisterAction(HotkeyActions.WarpToSpiritShelter,
-                () => SafeExecute(WarpToSpiritShelter));
-            _hotkeyManager.RegisterAction(HotkeyActions.SetSelectedWeather,
-                () => SafeExecute(SetWeather));
-            _hotkeyManager.RegisterAction(HotkeyActions.UnlockAllHeroes,
-                () => SafeExecute(UnlockAllHeroes));
-            _hotkeyManager.RegisterAction(HotkeyActions.UnlockAllHeroSkins,
-                () => SafeExecute(UnlockAllHeroSkins));
-            _hotkeyManager.RegisterAction(HotkeyActions.UnlockAllExpeditions,
-                () => SafeExecute(UnlockAllExpeditions));
+            _hotkeyManager.RegisterAction(HotkeyActions.WarpToRoundtable, () => SafeExecute(WarpToRoundtable));
+            _hotkeyManager.RegisterAction(HotkeyActions.WarpToSpiritShelter, () => SafeExecute(WarpToSpiritShelter));
+            _hotkeyManager.RegisterAction(HotkeyActions.SetSelectedWeather, () => SafeExecute(SetWeather));
+            _hotkeyManager.RegisterAction(HotkeyActions.UnlockAllHeroes, () => SafeExecute(UnlockAllHeroes));
+            _hotkeyManager.RegisterAction(HotkeyActions.UnlockAllHeroSkins, () => SafeExecute(UnlockAllHeroSkins));
+            _hotkeyManager.RegisterAction(HotkeyActions.UnlockAllExpeditions, () => SafeExecute(UnlockAllExpeditions));
             _hotkeyManager.RegisterAction(HotkeyActions.UnlockAllShiftingEarths,
                 () => SafeExecute(UnlockAllShiftingEarths));
-            _hotkeyManager.RegisterAction(HotkeyActions.DrawEvents, () => IsDrawEventsEnabled = !IsDrawEventsEnabled);
+            _hotkeyManager.RegisterAction(HotkeyActions.DrawEvents,
+                () => SafeExecute(() => IsDrawEventsEnabled = !IsDrawEventsEnabled));
             _hotkeyManager.RegisterAction(HotkeyActions.GetEvent, () => SafeExecute(GetEvent));
             _hotkeyManager.RegisterAction(HotkeyActions.SetEvent, () => SafeExecute(SetEvent));
             _hotkeyManager.RegisterAction(HotkeyActions.DisableEvents,
-                () => IsDisableEventsEnabled = !IsDisableEventsEnabled);
+                () => SafeExecute(() => IsDisableEventsEnabled = !IsDisableEventsEnabled));
             _hotkeyManager.RegisterAction(HotkeyActions.OpenEventLogger, () => OpenEventLogWindow());
             _hotkeyManager.RegisterAction(HotkeyActions.UnlockGestures, () => SafeExecute(UnlockAllGesturesInternal));
         }
 
         private void SafeExecute(Action action)
         {
-            if (!AreOptionsEnabled) return;
+            if (!AreToggleWritesReady)
+                return;
+            if (!_multiplayerGuardService.TryToEnableCheats())
+                return;
             action();
         }
 
 
         private void UnlockGestures()
         {
-            var vm = new GestureSelectionViewModel(
-                _ezStateService, _GestureIds,
-                IsDlcAvailable, PreOrderGesture);
-
-            var window = new GestureSelectionWindow { DataContext = vm };
-            window.Show();
+            var vm = new GestureSelectionViewModel(_ezStateService, _GestureIds, IsDlcAvailable, PreOrderGesture);
+            _gestureSelectionWindow?.Close();
+            _gestureSelectionWindow = new GestureSelectionWindow
+            {
+                DataContext = vm
+            };
+            _gestureSelectionWindow.Closed += (_, _) => _gestureSelectionWindow = null;
+            _gestureSelectionWindow.Show();
         }
 
         private void UnlockAllGesturesInternal()

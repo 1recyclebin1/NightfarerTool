@@ -28,6 +28,7 @@ public static class OriginalBytesByPatch
     {
         public static byte[] GetOriginal() => Offsets.Version switch
         {
+            Version1_3_3 => [0x0F, 0xBE, 0x80, 0x51, 0xE9, 0x00, 0x00],
             _ => [0]
         };
     }

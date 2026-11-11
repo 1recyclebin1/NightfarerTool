@@ -43,5 +43,8 @@ public enum AsmScript
     AiRequestAttackCooldown,
     MatrixVectorProduct,
     ChangeHero,
-    WarpPlayer
+    WarpPlayer,
+    MultiplayerQuickMatch,
+    MultiplayerCommence,
+    MultiplayerGameThread
 }

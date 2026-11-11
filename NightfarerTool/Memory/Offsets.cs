@@ -103,7 +103,7 @@ namespace NightfarerTool.Memory
 
                 public static int NoGravity => Version switch
                 {
-                     Version1_3_3 => 0x1F2, // 0x1EA also works without bit, seems worse tho
+                    Version1_3_3 => 0x1F2, // 0x1EA also works without bit, seems worse tho
                     _ => 0
                 };
 
@@ -312,7 +312,7 @@ namespace NightfarerTool.Memory
                 public const int TargetingSystem = 0xc480;
                 public const int StringIndexedNumbersArray = 0x850;
                 public const int Navigation = 0xD9B8;
-                
+
                 public static int SpEffectObserveComp => Version switch
                 {
                     Version1_3_3 => 0xDB70,
@@ -764,6 +764,20 @@ namespace NightfarerTool.Memory
             public static nint Base;
         }
 
+        public static class CSHavokMan
+        {
+            public static nint Base;
+        }
+
+        public static class Matchmaking
+        {
+            public static nint NetworkManager;
+            public static nint TeamSessionManager;
+            public static nint GameSessionManager;
+            public static nint QuickMatchStateGetter;
+            public static nint QuickMatchRequestName;
+        }
+
         public static class Hooks
         {
             public static nint UpdateCoords;
@@ -787,6 +801,8 @@ namespace NightfarerTool.Memory
             public static nint PoiseDamageApply;
             public static nint ProcessNearbyRestore;
             public static nint ItemSpawn;
+            public static nint ProcessMultiplayer;
+            public static nint RequestQuickMatch;
         }
 
         public static class Functions
@@ -811,7 +827,11 @@ namespace NightfarerTool.Memory
             public static nint MapToSceneCoords;
             public static nint WarpPlayer;
             public static nint LuaDoString;
-            public static nint LevelUp; // 40 53 48 83 EC 40 89 51 68 44 8B C2 48 8D 54 24 20 < this was the old aob search, useful so keep
+            public static nint TestFloor;
+
+            public static nint
+                LevelUp; // 40 53 48 83 EC 40 89 51 68 44 8B C2 48 8D 54 24 20 < this was the old aob search, useful so keep
+
             public static nint ChangeHero; // CharaInit stuff
             public static nint ChangePlayerStats; // This only updates level and attributes
             public static nint ReflectChangedPlayerstats; // This tells the game to reflect the changes of the new stats
@@ -1000,6 +1020,12 @@ namespace NightfarerTool.Memory
                 _ => 0
             };
 
+            CSHavokMan.Base = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x3C1E028,
+                _ => 0
+            };
+
 
             // Functions
 
@@ -1038,7 +1064,7 @@ namespace NightfarerTool.Memory
                 Version1_3_3 => 0x60ce40,
                 _ => 0
             };
-            
+
             Functions.ChrInsByHandle = moduleBase + Version switch
             {
                 Version1_3_3 => 0x4f85c0,
@@ -1111,7 +1137,7 @@ namespace NightfarerTool.Memory
                 _ => 0
             };
 
-            Functions.WarpPlayer = moduleBase + Version switch 
+            Functions.WarpPlayer = moduleBase + Version switch
             {
                 Version1_3_3 => 0x639230,
                 _ => 0
@@ -1122,7 +1148,7 @@ namespace NightfarerTool.Memory
                 Version1_3_3 => 0x22bee50,
                 _ => 0
             };
-            
+
             Functions.LevelUp = moduleBase + Version switch
             {
                 Version1_3_3 => 0x7ECD70,
@@ -1150,6 +1176,12 @@ namespace NightfarerTool.Memory
             Functions.AiRequestAttackCooldown = moduleBase + Version switch
             {
                 Version1_3_3 => 0x275E80,
+                _ => 0
+            };
+            
+            Functions.TestFloor = moduleBase + Version switch
+            {
+                Version1_3_3 => 0xDAC2B0,
                 _ => 0
             };
 
@@ -1221,8 +1253,7 @@ namespace NightfarerTool.Memory
                 _ => 0
             };
 
-            
-            
+
             Hooks.LionCooldownHook = moduleBase + Version switch
             {
                 _ => 0
@@ -1278,10 +1309,22 @@ namespace NightfarerTool.Memory
                 Version1_3_3 => 0xC3A9B9,
                 _ => 0
             };
-            
+
             Hooks.ItemSpawn = moduleBase + Version switch
             {
                 Version1_3_3 => 0xc3a9be,
+                _ => 0
+            };
+
+            Hooks.ProcessMultiplayer = moduleBase + Version switch
+            {
+                Version1_3_3 => 0xC3AA03,
+                _ => 0
+            };
+
+            Hooks.RequestQuickMatch = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x20C5520,
                 _ => 0
             };
 
@@ -1368,7 +1411,40 @@ namespace NightfarerTool.Memory
                 Version1_3_3 => 0x48B590,
                 _ => 0
             };
+
+            // Matchmaking
+
+            Matchmaking.NetworkManager = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x3C046A8,
+                _ => 0
+            };
+
+            Matchmaking.TeamSessionManager = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x3C21FC8,
+                _ => 0
+            };
+
+            Matchmaking.GameSessionManager = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x3C21EC8,
+                _ => 0
+            };
+
+            Matchmaking.QuickMatchStateGetter = moduleBase + Version switch
+            {
+                Version1_3_3 => 0xB4ED30,
+                _ => 0
+            };
+
+            Matchmaking.QuickMatchRequestName = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x3156E70,
+                _ => 0
+            };
         }
+
 
         private static long _printBaseAddr;
 

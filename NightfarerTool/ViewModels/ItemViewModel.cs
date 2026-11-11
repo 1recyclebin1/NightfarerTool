@@ -19,6 +19,7 @@ public class ItemViewModel : BaseViewModel
     private readonly IItemService _itemService;
     private readonly IDlcService _dlcService;
     private readonly IEventService _eventService;
+    private readonly IMultiplayerGuardService _multiplayerGuardService;
     private readonly IPlayerService _playerService;
     private readonly IGameTickService _gameTickService;
 
@@ -43,16 +44,19 @@ public class ItemViewModel : BaseViewModel
 
     public CustomItemsViewModel CustomItems { get; }
 
-    public bool AreOptionsEnabled => _loaded && !_spawningBatch;
+    public bool IsTabEnabled => _multiplayerGuardService.CanEnableCheats;
+    public bool AreOptionsEnabled => _loaded && _fadedIn && !_spawningBatch && IsTabEnabled;
 
 
     public ItemViewModel(IItemService itemService, IDlcService dlcService,
-        IStateService stateService, IEventService eventService, IPlayerService playerService,
+        IStateService stateService, IEventService eventService, IMultiplayerGuardService multiplayerGuardService,
+        IPlayerService playerService,
         IGameTickService gameTickService, HotkeyManager hotkeyManager)
     {
         _itemService = itemService;
         _dlcService = dlcService;
         _eventService = eventService;
+        _multiplayerGuardService = multiplayerGuardService;
         _playerService = playerService;
         _gameTickService = gameTickService;
 
@@ -78,8 +82,7 @@ public class ItemViewModel : BaseViewModel
             if (SpawnItemCommand.CanExecute(null)) SpawnItemCommand.Execute(null);
         });
 
-        CustomItems = new CustomItemsViewModel(request => _itemService.SpawnItem(request),
-            _swordArts, _magic, _attachedEffects);
+        CustomItems = new CustomItemsViewModel(SpawnCustomItem, _swordArts, _magic, _attachedEffects);
 
         hotkeyManager.RegisterAction(HotkeyActions.SpawnSelectedCustomItem, () =>
         {
@@ -93,7 +96,10 @@ public class ItemViewModel : BaseViewModel
             _expeditionSpawnPending = false;
             OnGameNotLoaded();
         });
-        stateService.Subscribe(State.FadedIn, () => _fadedIn = true);
+        stateService.Subscribe(State.FadedIn, OnFadedIn);
+        stateService.Subscribe(State.CheatsChecking, UpdateOptionsAvailability);
+        stateService.Subscribe(State.CheatsAllowed, UpdateOptionsAvailability);
+        stateService.Subscribe(State.CheatsBlocked, OnCheatsBlocked);
         stateService.Subscribe(State.FirstLoaded, OnGameFirstLoaded);
     }
 
@@ -156,6 +162,38 @@ public class ItemViewModel : BaseViewModel
     {
         var hasDlc = _dlcService.IsDlcAvailable;
         ItemSelection.SetDlcAvailable(hasDlc);
+    }
+
+    private void OnFadedIn()
+    {
+        _fadedIn = true;
+        _multiplayerGuardService.RefreshSession();
+        UpdateOptionsAvailability();
+        if (!IsTabEnabled)
+            if (!_multiplayerGuardService.IsCheckingFriendship)
+                OnCheatsBlocked();
+    }
+
+    private void UpdateOptionsAvailability()
+    {
+        OnPropertyChanged(nameof(IsTabEnabled));
+        RefreshCommands();
+    }
+
+    private void OnCheatsBlocked()
+    {
+        _expeditionSpawnPending = false;
+        _spawnCancellation?.Cancel();
+        UpdateOptionsAvailability();
+    }
+
+    private void SpawnCustomItem(ItemSpawnRequest request)
+    {
+        if (!AreOptionsEnabled)
+            return;
+        if (!_multiplayerGuardService.TryToEnableCheats())
+            return;
+        _itemService.SpawnItem(request);
     }
 
     // A whole tick service for this bum :bigsad: 
@@ -235,6 +273,10 @@ public class ItemViewModel : BaseViewModel
 
     private async void SpawnItem()
     {
+        if (!AreOptionsEnabled)
+            return;
+        if (!_multiplayerGuardService.TryToEnableCheats())
+            return;
         var requests = CreateSelectedSpawnRequests();
         bool replaceOldWeapons = requests.Count > 1 &&
                                  ItemSelection.SelectedSpawnBehaviour == SpawnBehaviour.DiscardOldWhenFull;
@@ -327,6 +369,18 @@ public class ItemViewModel : BaseViewModel
 
     private async Task SpawnRequestsAsync(List<ItemSpawnRequest> requests, bool replaceOldWeapons = false)
     {
+        if (!AreOptionsEnabled || !_multiplayerGuardService.CanEnableCheats)
+            return;
+
+        if (_spawnCancellation == null || _spawnCancellation.IsCancellationRequested)
+        {
+            _spawnCancellation?.Dispose();
+            _spawnCancellation = new CancellationTokenSource();
+        }
+
+        var cancellationToken = _spawnCancellation.Token;
+
+
         if (requests.Count == 1 && !replaceOldWeapons)
         {
             _itemService.SpawnItem(requests[0]);
@@ -336,7 +390,7 @@ public class ItemViewModel : BaseViewModel
             _spawningBatch = true;
             RefreshCommands();
 
-            await _itemService.SpawnItemsAsync(requests, _spawnCancellation.Token, replaceOldWeapons);
+            await _itemService.SpawnItemsAsync(requests, cancellationToken, replaceOldWeapons);
 
             _spawningBatch = false;
             RefreshCommands();

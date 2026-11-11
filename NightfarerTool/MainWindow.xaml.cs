@@ -27,6 +27,7 @@ namespace NightfarerTool
         private readonly IMemoryService _memoryService;
         private readonly IStateService _stateService;
         private readonly IDlcService _dlcService;
+        private readonly IMultiplayerGuardService _multiplayerGuardService;
 
         private readonly DispatcherTimer _gameLoadedTimer;
 
@@ -35,7 +36,7 @@ namespace NightfarerTool
             _memoryService = new MemoryService();
             _memoryService.StartAutoAttach();
             InitializeComponent();
-            
+
             var savedLeft = SettingsManager.Default.WindowLeft;
             var savedTop = SettingsManager.Default.WindowTop;
             if ((savedLeft != 0 || savedTop != 0) && IsOnVisibleScreen(savedLeft, savedTop))
@@ -55,7 +56,23 @@ namespace NightfarerTool
             IChrInsService chrInsService = new ChrInsService(_memoryService);
             IPlayerService playerService =
                 new PlayerService(_memoryService, hookManager, paramService, chrInsService, actionRequestService);
-            IUtilityService utilityService = new UtilityService(_memoryService, hookManager, playerService, actionRequestService);
+            IMultiplayerGuardService multiplayerGuardService = new MultiplayerGuardService(_memoryService, hookManager, _stateService,
+                playerService.TryGetSteamFriend);
+            _multiplayerGuardService = multiplayerGuardService;
+            _stateService.Subscribe(State.Detached, () => multiplayerGuardService.ResetSession());
+            _stateService.Subscribe(State.Attached, () =>
+            {
+                bool installed = multiplayerGuardService.InstallMatchmakingHooks();
+                System.Diagnostics.Debug.WriteLine(
+                    $"[Guard] Install={installed} Cave={CodeCaveOffsets.Base:X}");
+            });
+            Closed += (_, _) =>
+            {
+                multiplayerGuardService.UninstallMatchmakingHooks();
+                playerService.UninstallPlayerUpdateHooks();
+            };
+            IUtilityService utilityService =
+                new UtilityService(_memoryService, hookManager, playerService, actionRequestService);
             IEventService eventService = new EventService(_memoryService, hookManager);
             IAttackInfoService attackInfoService = new AttackInfoService(_memoryService, hookManager);
             ITargetService targetService =
@@ -78,48 +95,49 @@ namespace NightfarerTool
             PlayerViewModel playerViewModel = new PlayerViewModel(
                 playerService, _stateService, hotkeyManager,
                 eventService, spEffectService, emevdService,
-                _dlcService, ezStateService, gameTickService, paramService, damageService, chrInsService
+                _dlcService, ezStateService, gameTickService, paramService, multiplayerGuardService, damageService,
+                chrInsService
             );
-            
+
 
             EnemyViewModel enemyViewModel = new EnemyViewModel(
                 enemyService, _stateService, hotkeyManager, emevdService,
-                spEffectService, paramService, chrInsService, _dlcService
+                spEffectService, paramService, multiplayerGuardService, chrInsService, _dlcService
             );
 
             TargetViewModel targetViewModel = new TargetViewModel(
-                targetService, _stateService, enemyService,
+                targetService, _stateService, multiplayerGuardService, enemyService,
                 attackInfoService, hotkeyManager, spEffectService,
                 emevdService, gameTickService, aiWindowService
             );
 
             EventViewModel eventViewModel = new EventViewModel(
                 eventService, _stateService, itemService, _dlcService,
-                ezStateService, emevdService, hotkeyManager,
+                ezStateService, multiplayerGuardService, emevdService, hotkeyManager,
                 utilityService, eventLogReader
             );
 
             UtilityViewModel utilityViewModel = new UtilityViewModel(
                 utilityService, _stateService, ezStateService,
                 playerService, hotkeyManager, playerViewModel,
-                _dlcService, spEffectService, paramService, eventService
+                _dlcService, spEffectService, paramService, multiplayerGuardService, eventService
             );
 
             ItemViewModel itemViewModel = new ItemViewModel(
-                itemService, _dlcService, _stateService, eventService, playerService, gameTickService, hotkeyManager 
+                itemService, _dlcService, _stateService, eventService, multiplayerGuardService, playerService, gameTickService, hotkeyManager
             );
 
             AdvancedViewModel advancedViewModel = new AdvancedViewModel(
                 itemService, _stateService,
-                paramService, paramRepository, spEffectService, playerService,
+                paramService, paramRepository, multiplayerGuardService, spEffectService, playerService,
                 hotkeyManager, gameTickService, aiService,
                 utilityService, chrInsService, aiWindowService
             );
 
             var activateOnLaunchManager = new ActivateOnLaunchManager();
-            
+
             ActivateOnLaunchViewModel activateOnLaunchViewModel = new ActivateOnLaunchViewModel(
-                playerViewModel,enemyViewModel,utilityViewModel,activateOnLaunchManager,_stateService
+                playerViewModel, enemyViewModel, utilityViewModel, activateOnLaunchManager, _stateService, multiplayerGuardService
             );
 
             SettingsViewModel settingsViewModel = new SettingsViewModel(
@@ -196,11 +214,11 @@ namespace NightfarerTool
                 {
                     if (!PatchManager.Initialize(_memoryService))
                     {
-              //          var aobScanner = new AobScanner(_memoryService);
-             //           aobScanner.QueueFallbackPatterns();
-             //           aobScanner.Run();
+                        //          var aobScanner = new AobScanner(_memoryService);
+                        //           aobScanner.QueueFallbackPatterns();
+                        //           aobScanner.Run();
                     }
-                    
+
 #if DEBUG
                     Print(_memoryService.BaseAddress);
                     Console.WriteLine($@"Base: 0x{(long)_memoryService.BaseAddress:X}");
@@ -208,7 +226,7 @@ namespace NightfarerTool
                     _hasCheckedPatch = true;
                 }
 
-                
+
                 if (!_hasAllocatedMemory)
                 {
                     _memoryService.AllocCodeCave();
@@ -218,6 +236,8 @@ namespace NightfarerTool
                     _stateService.Publish(State.Attached);
                     _hasAllocatedMemory = true;
                 }
+                
+                _multiplayerGuardService.RefreshSession();
 
                 if (_stateService.IsLoaded())
                 {
@@ -267,7 +287,8 @@ namespace NightfarerTool
 
         private void CheckIfGameStart()
         {
-            var igt = _memoryService.Read<uint>(_memoryService.Read<nint>(Offsets.GameDataMan.Base) + Offsets.GameDataMan.Igt);
+            var igt = _memoryService.Read<uint>(_memoryService.Read<nint>(Offsets.GameDataMan.Base) +
+                                                Offsets.GameDataMan.Igt);
             if (igt < 5000) _stateService.Publish(State.OnNewGameStart);
         }
 

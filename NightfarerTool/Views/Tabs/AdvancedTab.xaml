@@ -179,7 +179,8 @@
                         VerticalAlignment="Center"
                         MaxWidth="250"
                         Margin="0,5,0,0"
-                        Height="50">
+                        Height="50"
+                        IsEnabled="{Binding IsTabEnabled}">
                 </Button>
             </StackPanel>
         </Border>
@@ -204,14 +205,16 @@
                             VerticalAlignment="Center"
                             MaxWidth="250"
                             Margin="0,5,0,0"
-                            Height="50">
+                            Height="50"
+                            IsEnabled="{Binding AreOptionsEnabled}">
                     </Button>
                     <Button Content="Inject AI Script"
                             Command="{Binding InjectScriptCommand}"
                             VerticalAlignment="Center"
                             MaxWidth="250"
                             Margin="0,5,0,0"
-                            Height="50">
+                            Height="50"
+                            IsEnabled="{Binding AreOptionsEnabled}">
                     </Button>
 
                 </UniformGrid>

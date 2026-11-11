@@ -150,19 +150,6 @@
                             </ItemsControl>
                         </ScrollViewer>
                     </TabItem>
-                    <TabItem Header="Travel" Width="54">
-                        <ScrollViewer MaxHeight="363" VerticalScrollBarVisibility="Auto">
-                            <ItemsControl ItemsSource="{Binding Hotkeys[Travel]}"
-                                          Padding="5"
-                                          ItemTemplate="{StaticResource HotkeyItemTemplate}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <UniformGrid Columns="2" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                            </ItemsControl>
-                        </ScrollViewer>
-                    </TabItem>
                     <TabItem Header="Enemies" Width="67">
                         <ScrollViewer MaxHeight="363" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding Hotkeys[Enemies]}"
