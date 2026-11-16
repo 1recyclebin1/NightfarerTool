@@ -171,11 +171,7 @@ namespace NightfarerTool.Services
         public int GetFps() =>
             (int)Math.Round(1f / memoryService.Read<float>(Offsets.Patches.FpsCap + 0x3));
 
-        private void WriteJumpIntercept(nint jumpInterceptCode)
-        {
-            var bytes = AsmLoader.GetAsmBytes(AsmScript.NoClip_JumpHook);
-            memoryService.WriteBytes(jumpInterceptCode, bytes);
-        }
+        
 
         public void WriteNoClipSpeed(float speedMultiplier)
         {

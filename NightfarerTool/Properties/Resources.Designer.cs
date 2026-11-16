@@ -193,31 +193,6 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 0,80030DA4,Aspects of the Crucible: Wings,1,0
-        ///0,8000EB28,Assassin&apos;s Gambit,1,0
-        ///0,8000FDE8,Barbaric Roar,1,0
-        ///0,80009CA4,Barrage,1,0
-        ///0,80007594,Barricade Shield,1,0
-        ///0,8000FEB0,Beast&apos;s Roar,1,0
-        ///0,80005654,Black Flame Tornado,1,0
-        ///0,80063DA8,Blind Spot,1,0
-        ///0,80064D48,Blinkbolt,1,0
-        ///0,80005780,Blood Blade,1,0
-        ///0,80002A30,Blood Tax,1,0
-        ///0,800138E4,Bloodhound&apos;s Step,1,0
-        ///0,80004FB0,Bloody Slash,1,0
-        ///0,8000FF78,Braggart&apos;s Roar,1,0
-        ///0,80005528,Carian Grandeur,1,0
-        ///0,8000558C,Carian Greatsword,1,0
-        ///0,80007724, [rest of string was truncated]&quot;;.
-        /// </summary>
-        internal static string AshOfWarSpawn {
-            get {
-                return ResourceManager.GetString("AshOfWarSpawn", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Id,Name
         ///8100100,Improved Magic Attack Power - Potency 1
         ///8100101,Improved Magic Attack Power - Potency 2
@@ -290,9 +265,9 @@ namespace NightfarerTool.Properties {
         ///6072
         ///6073.
         /// </summary>
-        internal static string BaseShiftingEarth {
+        internal static string BaseShiftingEarths {
             get {
-                return ResourceManager.GetString("BaseShiftingEarth", resourceCulture);
+                return ResourceManager.GetString("BaseShiftingEarths", resourceCulture);
             }
         }
         
@@ -369,29 +344,6 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 1,401E8CB4,Ancient Dragon&apos;s Blessing,1,0
-        ///0,40000D20,Baldachin&apos;s Blessing,1,0
-        ///0,40000D16,Bewitching Branch,10,600
-        ///0,401E8804,Blessing of Marika,1,600
-        ///0,400005A0,Blood Grease,10,600
-        ///0,40000334,Boiled Crab,99,600
-        ///0,4000033E,Boiled Prawn,10,600
-        ///0,401E9038,Bondstone,1,600
-        ///0,400006AE,Bone Dart,40,600
-        ///1,401E9007,Broken Rune,99,600
-        ///0,401E90CE,Call of Tibia,10,600
-        ///0,401E9196,Charming Branch,10,600
-        ///0,400003C0,Clarifying Boluses,99,600
-        ///0,4000046A,Clarifying Cured Meat,10,999
-        ///0,40000532,Clarifying White C [rest of string was truncated]&quot;;.
-        /// </summary>
-        internal static string Consumables {
-            get {
-                return ResourceManager.GetString("Consumables", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to 48 83 ec 68                                              sub rsp,0x68
         ///48 b9 11 11 11 11 11 11 11 11                            mov rcx,0x1111111111111111
         ///c7 44 24 50 fe fe fe fe                                  mov dword [rsp+0x50],0xfefefefe
@@ -403,27 +355,6 @@ namespace NightfarerTool.Properties {
         internal static string CreateNpcTalk {
             get {
                 return ResourceManager.GetString("CreateNpcTalk", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 1,401eafaa,Bloodsucking Cracked Tear,1,1
-        ///0,40002afc,Cerulean Crystal Tear,1,1
-        ///0,40002afd,Cerulean Crystal Tear,1,1
-        ///0,40002b11,Cerulean Hidden Tear,1,1
-        ///1,401eaf96,Cerulean-Sapping Cracked Tear,1,1
-        ///0,40002aff,Crimson Bubbletear,1,1
-        ///0,40002afa,Crimson Crystal Tear,1,1
-        ///0,40002afb,Crimson Crystal Tear,1,1
-        ///1,401eaf8c,Crimson-Sapping Cracked Tear,1,1
-        ///0,40002b01,Crimsonburst Crystal Tear,1,1
-        ///1,401eaf82,Crimsonburst Dried Tear,1,1
-        ///0,40002af8,Crimsonspill Crystal Tear,1,1
-        ///0,40002b0c,Crimsonwhorl Bubbletea [rest of string was truncated]&quot;;.
-        /// </summary>
-        internal static string CrystalTears {
-            get {
-                return ResourceManager.GetString("CrystalTears", resourceCulture);
             }
         }
         
@@ -517,56 +448,6 @@ namespace NightfarerTool.Properties {
         internal static string EntityLockHp {
             get {
                 return ResourceManager.GetString("EntityLockHp", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Id,Material,ItemNum
-        ///1,10100,2
-        ///2,10100,4
-        ///3,10100,6
-        ///4,10101,2
-        ///5,10101,4
-        ///6,10101,6
-        ///7,10102,2
-        ///8,10102,4
-        ///9,10102,6
-        ///10,10103,2
-        ///11,10103,4
-        ///12,10103,6
-        ///13,10104,2
-        ///14,10104,4
-        ///15,10104,6
-        ///16,10105,2
-        ///17,10105,4
-        ///18,10105,6
-        ///19,10106,2
-        ///20,10106,4
-        ///21,10106,6
-        ///22,10107,2
-        ///23,10107,4
-        ///24,10107,6
-        ///25,10140,1
-        ///101,10100,2
-        ///102,10100,4
-        ///103,10100,6
-        ///104,10101,2
-        ///105,10101,4
-        ///106,10101,6
-        ///107,10102,2
-        ///108,10102,4
-        ///109,10102,6
-        ///110,10103,2
-        ///111,10103,4
-        ///112,10103,6
-        ///113,10104,2
-        ///114,10104,4
-        ///115,10104,6
-        ///116,1 [rest of string was truncated]&quot;;.
-        /// </summary>
-        internal static string EquipMtrlUpgrades {
-            get {
-                return ResourceManager.GetString("EquipMtrlUpgrades", resourceCulture);
             }
         }
         
@@ -861,25 +742,6 @@ namespace NightfarerTool.Properties {
         internal static string Goods {
             get {
                 return ResourceManager.GetString("Goods", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 0,Roundtable Hold,Table of Lost Grace,11101950,71190
-        ///0,Limgrave,The First Step,1042361951,76101
-        ///0,Limgrave,Church of Elleh,1042361950,76100
-        ///0,Limgrave,Gatefront,1042371950,76111
-        ///0,Limgrave,Waypoint Ruins Cellar,1044361950,76120
-        ///0,Limgrave,Artist&apos;s Shack,1044381950,76103
-        ///0,Limgrave,Third Church of Marika,1046381950,76104
-        ///0,Limgrave,Fort Haight West,1045361950,76105
-        ///0,Limgrave,Agheel Lake South,1044351950,76106
-        ///0,Limgrave,Agheel Lake North,1043371950,76108
-        ///0,Limgrave,Church of Dragon Communion,10413 [rest of string was truncated]&quot;;.
-        /// </summary>
-        internal static string Graces {
-            get {
-                return ResourceManager.GetString("Graces", resourceCulture);
             }
         }
         
@@ -1263,18 +1125,6 @@ namespace NightfarerTool.Properties {
         internal static string NoGrab {
             get {
                 return ResourceManager.GetString("NoGrab", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to NpcParamId,Name
-        ///137030000,Helen (Revenant)
-        ///149610000,Sebastian (Revenant)
-        ///143400000,Fredrick (Revenant).
-        /// </summary>
-        internal static string NpcParamNames {
-            get {
-                return ResourceManager.GetString("NpcParamNames", resourceCulture);
             }
         }
         
@@ -4275,29 +4125,6 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 0,40000295,Academy Magic Pot,10,600
-        ///0,40000E1A,Acid Spraymist,10, 600
-        ///0,40000262,Albinauric Pot,10,600
-        ///0,40000186,Alluring Pot,10,600
-        ///0,40000141,Ancient Dragonbolt Pot,10,600
-        ///0,40000187,Beastlure Pot,10,600
-        ///0,40000276,Cursed-Blood Pot,10,600
-        ///1,401E8764,Eternal Sleep Pot,10,600
-        ///0,4000014A,Fetid Pot,20,600
-        ///0,4000012C,Fire Pot,20,600
-        ///0,40000168,Freezing Pot,10,600
-        ///1,401E8746,Frenzied Flame Pot,20,600
-        ///0,4000012E,Giantsflame Fire Pot,10,600
-        ///1,401E85CA,Hefty Fetid Pot,10,600
-        ///1,401E85AC,Hefty Fire Po [rest of string was truncated]&quot;;.
-        /// </summary>
-        internal static string PotsAndPerfumes {
-            get {
-                return ResourceManager.GetString("PotsAndPerfumes", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to 0,4000089A,Prattling Pate &quot;Apologies&quot;,1,600
         ///0,40000898,Prattling Pate &quot;Hello&quot;,1,600
         ///1,401E8CE6,Prattling Pate &quot;Lamentation&quot;,1,600
@@ -4421,29 +4248,6 @@ namespace NightfarerTool.Properties {
         internal static string SetSpEffect {
             get {
                 return ResourceManager.GetString("SetSpEffect", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 0,Bernahl,22,100075,100099
-        ///0,Boggart,22,100150,100174
-        ///0,Borther Corhyn,22,100350,100399
-        ///0,D,22,100125,100149
-        ///1,Dragon Communion - Bayle,135,102350,102351
-        ///0,Dragon Communion - Caelid,135,101950,101974
-        ///0,Dragon Communion - Limgrave,135,101975,101999
-        ///0,Enia - Equipment,148,101500,101574
-        ///0,Enia - Remembrances,111,101898,101949
-        ///0,Gostoc,22,100000,100024
-        ///0,Gowry Incantations,22,100185,100199
-        ///0,Gowry Sorceries,22,100175,100184
-        ///0,Hermit Merchant - Leyndell,22,100725,100749
-        ///0,Iji,22,100225,100249
-        ///0,Imp [rest of string was truncated]&quot;;.
-        /// </summary>
-        internal static string Shops {
-            get {
-                return ResourceManager.GetString("Shops", resourceCulture);
             }
         }
         

@@ -84,8 +84,6 @@ namespace NightfarerTool.ViewModels
             SetHpPercentageCommand = new DelegateCommand(parameter => SafeExecute(() => SetHpPercentage(parameter)));
             SetCustomHpCommand = new DelegateCommand(() => SafeExecute(SetCustomHp));
             ForActSequenceCommand = new DelegateCommand(() => SafeExecute(ForceActSequence));
-            KillAllCommand = new DelegateCommand(() => SafeExecute(KillAllBesidesTarget));
-            ResetPositionCommand = new DelegateCommand(() => SafeExecute(ResetPosition));
             PlayAnimationCommand = new DelegateCommand(() => SafeExecute(PlayAnimation));
         }
 
@@ -95,8 +93,6 @@ namespace NightfarerTool.ViewModels
         public ICommand SetHpPercentageCommand { get; set; }
         public ICommand SetCustomHpCommand { get; set; }
         public ICommand ForActSequenceCommand { get; set; }
-        public ICommand KillAllCommand { get; set; }
-        public ICommand ResetPositionCommand { get; set; }
         public ICommand PlayAnimationCommand { get; set; }
 
         #endregion
@@ -1093,10 +1089,6 @@ namespace NightfarerTool.ViewModels
                 () => SafeExecute(() => ExecuteWindowAction(() => IsResistancesWindowOpen = !IsResistancesWindowOpen)));
             _hotkeyManager.RegisterAction(HotkeyActions.ForceActSequence,
                 () => SafeExecute(() => ExecuteTargetAction(ForceActSequence)));
-            _hotkeyManager.RegisterAction(HotkeyActions.KillAllExceptTarget,
-                () => SafeExecute(() => ExecuteTargetAction(KillAllBesidesTarget)));
-            _hotkeyManager.RegisterAction(HotkeyActions.ResetTargetPosition,
-                () => SafeExecute(() => ExecuteTargetAction(ResetPosition)));
             _hotkeyManager.RegisterAction(HotkeyActions.TogglePoise, () => SafeExecute(() => ShowPoise = !ShowPoise));
             _hotkeyManager.RegisterAction(HotkeyActions.ToggleSleep, () => SafeExecute(() => ShowSleep = !ShowSleep));
             _hotkeyManager.RegisterAction(HotkeyActions.TogglePoison,
@@ -1368,9 +1360,7 @@ namespace NightfarerTool.ViewModels
 
             return true;
         }
-
-        private void KillAllBesidesTarget() => _targetService.KillAllBesidesTarget();
-
+        
         private void ForceActSequence()
         {
             var now = DateTime.UtcNow;
@@ -1532,12 +1522,7 @@ namespace NightfarerTool.ViewModels
             _spEffectsWindow.Close();
             _spEffectsWindow = null;
         }
-
-        private void ResetPosition()
-        {
-            var entityId = _targetService.GetEntityId();
-            _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.ResetCharacterPosition(entityId));
-        }
+        
 
         private void PlayAnimation()
         {

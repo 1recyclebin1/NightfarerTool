@@ -6,7 +6,6 @@ namespace NightfarerTool.Memory
     {
         public static nint Base;
 
-        public const int SaveCurrentTime = 0x0;
 
         public enum NoClip
         {
@@ -59,12 +58,10 @@ namespace NightfarerTool.Memory
         public const int ItemSpawnCode = 0x1350;
 
         public const int EmevdArgs = 0x1600;
-        public const int Rykard = 0x1700;
 
         public const int InAirTimer = 0x1800;
 
         public const int LookedUpChrIns = 0x1900;
-        public const int LionCooldownHook = 0x1A00;
 
 
         public const int InfinitePoise = 0x1b30; // 0x6F
@@ -72,12 +69,8 @@ namespace NightfarerTool.Memory
         public const int SavedNpcTalk = 0x1C00;
         public const int EnvParams = 0x1C70;
         public const int EnvQueryResult = 0x1CF0;
-
-        public const int NoAcquiredMapPopup = 0x1D50; // 0x35
-
+        
         public const int NoGrab = 0x1D90; //0x28
-
-        public const int LoadScreenForce = 0x1E00; //0xE
 
         public const int EventLogWriteIndex = 0x1E20;
         public const int EventLogCode = 0x1E40; //0x39
@@ -102,10 +95,7 @@ namespace NightfarerTool.Memory
         public const int DamageMultCode = 0x4200; // 0xD2
         public const int DamageOutFactor = 0x4300;
         public const int DamageInFactor = 0x4304;
-        public const int TimeActBuffTable = 0x4400;
         public const int SpeedActiveFlag = 0x4800;
-        public const int AllowSpeedBuffInCombat = 0x4801;
-        public const int SpeedyBuff = 0x4810;
         public const int PoiseMultCode = 0x3600; // 0x70
         public const int PoiseOutFactor = 0x3680;
         public const int PoiseInFactor = 0x3684;

@@ -460,6 +460,10 @@
                                 Command="{Binding OpenRelicMenuCommand}"
                                 IsEnabled="{Binding AreOptionsEnabled}"
                                 Margin="0,5,10,0" />
+                        <Button Content="Increase Flask"
+                                Command="{Binding IncreaseFlasksCommand}"
+                                IsEnabled="{Binding AreOptionsEnabled}"
+                                Margin="0,5,10,0" />
 
                     </WrapPanel>
                 </TabItem>

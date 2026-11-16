@@ -88,7 +88,6 @@ public class AdvancedViewModel : BaseViewModel
 
     #region Commands
 
-    public ICommand SpawnWithEquipIdCommand { get; set; }
     public ICommand SwapCharaInitParamIdCommand { get; set; }
     public ICommand OpenParamEditorCommand { get; set; }
     public ICommand ApplySpEffectCommand { get; set; }

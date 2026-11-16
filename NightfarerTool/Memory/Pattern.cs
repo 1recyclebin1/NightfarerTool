@@ -821,22 +821,6 @@ namespace NightfarerTool.Memory
             anchorOffset: 1
         );
 
-        public static readonly Pattern IsTorrentDisabledInUnderworld = new Pattern(
-            [0x80, 0x78, 0x36, 0x00, 0x0F],
-            "xxxxx",
-            4,
-            AddressingMode.Absolute,
-            anchorOffset: 1
-        );
-
-        public static readonly Pattern IsWhistleDisabled = new Pattern(
-            [0x80, 0x79, 0x36, 0x00, 0x0F, 0x95, 0xC0, 0x48, 0x83, 0xC4, 0x28, 0xC3],
-            "xxxxxxxxxxxx",
-            4,
-            AddressingMode.Absolute,
-            anchorOffset: 1
-        );
-
         public static readonly Pattern DebugFont = new(
             [0xF3, 0x0F, 0x11, 0x55, 0xE3, 0x66],
             "xxxxxx",
@@ -845,22 +829,6 @@ namespace NightfarerTool.Memory
             1,
             5,
             anchorOffset: 3
-        );
-
-        public static readonly Pattern CanFastTravel = new Pattern(
-            [0x74, 0x14, 0xBA, 0x16],
-            "xxxx",
-            0xC,
-            AddressingMode.Absolute,
-            anchorOffset: 2
-        );
-
-        public static readonly Pattern NoRuneArcLoss = new(
-            [0x74, 0x09, 0x66, 0xC7, 0x81, 0xFF],
-            "xxxxxx",
-            0,
-            AddressingMode.Absolute,
-            anchorOffset: 1
         );
 
         public static readonly Pattern NoRuneLossOnDeath = new(
@@ -874,13 +842,6 @@ namespace NightfarerTool.Memory
             anchorOffset: 15
         );
 
-        public static readonly Pattern OpenMap = new(
-            [0x84, 0xC0, 0x74, 0x2E, 0xC7],
-            "xxxxx",
-            2,
-            AddressingMode.Absolute,
-            anchorOffset: 3
-        );
 
         public static readonly Pattern PlayerSound = new(
             [0x40, 0x38, 0xB7, 0xCA],
@@ -888,15 +849,6 @@ namespace NightfarerTool.Memory
             7,
             AddressingMode.Absolute,
             anchorOffset: 1
-        );
-
-        public static readonly Pattern CloseMap = new(
-            [0xFF, 0x50, 0x60, 0x48, 0x8D, 0x8B, 0xD8, 0x27, 0x00, 0x00, 0x66, 0xC7, 0x83, 0x44, 0x0A, 0x00, 0x00, 0x00, 0x00, 0xC6, 0x83, 0x46, 0x0A, 0x00, 0x00, 0x00
-            ],
-            "xxxxxxxxxxxxxxxxxxxxxxxxxx",
-            0,
-            AddressingMode.Absolute,
-            anchorOffset: 12
         );
 
         public static readonly Pattern EnableFreeCam = new(
@@ -909,16 +861,6 @@ namespace NightfarerTool.Memory
             anchorOffset: 10
         );
 
-        public static readonly Pattern GetShopEvent = new(
-            [
-                0x40, 0x53, 0x48, 0x83, 0xEC, 0x40, 0x48, 0x8B, 0x41, 0x08, 0x33, 0xDB, 0x89, 0x5C, 0x24, 0x20, 0x48,
-                0x85, 0xC0, 0x74, 0x0B, 0x8B, 0x40, 0x10, 0x83, 0xF8, 0xFF, 0x0F, 0x44, 0xC3, 0xEB, 0x02
-            ],
-            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-            0,
-            AddressingMode.Absolute,
-            anchorOffset: 28
-        );
 
         public static readonly Pattern DisableCutscene = new(
             [0x74, 0x13, 0xE8, 0x00, 0x00, 0x00, 0x00, 0x48, 0x8B, 0x03, 0x48, 0x8B, 0xCB],

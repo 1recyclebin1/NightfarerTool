@@ -76,8 +76,7 @@ public class ActivateOnLaunchViewModel : BaseViewModel
         if (IsDrawHitboxChecked) _utilityViewModel.IsDrawHitboxEnabled = true;
         if (IsDrawPoiseBarsChecked) _utilityViewModel.IsDrawPoiseBarsEnabled = true;
         if (IsDrawPlayerSoundChecked) _utilityViewModel.IsDrawPlayerSoundEnabled = true;
-        if (IsDrawRagdollsChecked) _utilityViewModel.IsDrawRagdollsEnabled = true;
-        if (IsNoUpgradeCostChecked) _utilityViewModel.IsNoUpgradeCostEnabled = true;
+        if (IsDrawRagdollsChecked) _utilityViewModel.IsDrawRagdollsEnabled = true; 
     }
 
     private void RegisterActions()
@@ -102,9 +101,6 @@ public class ActivateOnLaunchViewModel : BaseViewModel
         _isAllNoAttackChecked = Get(nameof(IsAllNoAttackChecked));
         _isAllNoMoveChecked = Get(nameof(IsAllNoMoveChecked));
         _isAllDisableAiChecked = Get(nameof(IsAllDisableAiChecked));
-        
-        _isNoUpgradeCostChecked = Get(nameof(IsNoUpgradeCostChecked));
-
         _isNoSkillCooldownChecked = Get(nameof(IsNoSkillCooldownChecked));
         _isNoUltimateCooldownChecked = Get(nameof(IsNoUltimateCooldownChecked));
         _isDrawHitboxChecked = Get(nameof(IsDrawHitboxChecked));
@@ -428,17 +424,6 @@ public class ActivateOnLaunchViewModel : BaseViewModel
         set
         {
             if (SetProperty(ref _isDrawRagdollsChecked, value)) Set(nameof(IsDrawRagdollsChecked), value);
-        }
-    }
-
-    private bool _isNoUpgradeCostChecked;
-
-    public bool IsNoUpgradeCostChecked
-    {
-        get => _isNoUpgradeCostChecked;
-        set
-        {
-            if (SetProperty(ref _isNoUpgradeCostChecked, value)) Set(nameof(IsNoUpgradeCostChecked), value);
         }
     }
 

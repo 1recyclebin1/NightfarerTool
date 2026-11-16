@@ -110,7 +110,7 @@ namespace NightfarerTool.ViewModels
 
             RegisterHotkeys();
 
-            _eventLogReader = eventLogReader;
+
             _eventLogReader.EntriesReceived += OnLogEntriesReceived;
         }
 
@@ -530,8 +530,10 @@ namespace NightfarerTool.ViewModels
 
         private void UpdateOptionsAvailability()
         {
+            var wasTabEnabled = IsTabEnabled;
             AreOptionsEnabled = AreToggleWritesReady && _multiplayerGuardService.CanEnableCheats;
-            OnPropertyChanged(nameof(IsTabEnabled));
+            if (wasTabEnabled != IsTabEnabled)
+                OnPropertyChanged(nameof(IsTabEnabled));
         }
 
         private void OnFadedIn()
@@ -568,7 +570,8 @@ namespace NightfarerTool.ViewModels
             _hotkeyManager.RegisterAction(HotkeyActions.SetEvent, () => SafeExecute(SetEvent));
             _hotkeyManager.RegisterAction(HotkeyActions.DisableEvents,
                 () => SafeExecute(() => IsDisableEventsEnabled = !IsDisableEventsEnabled));
-            _hotkeyManager.RegisterAction(HotkeyActions.OpenEventLogger, () => OpenEventLogWindow());
+            _hotkeyManager.RegisterAction(HotkeyActions.OpenEventLogger,
+                () => IsEventLoggerEnabled = !IsEventLoggerEnabled);
             _hotkeyManager.RegisterAction(HotkeyActions.UnlockGestures, () => SafeExecute(UnlockAllGesturesInternal));
         }
 
@@ -626,42 +629,7 @@ namespace NightfarerTool.ViewModels
             var isOn = _eventService.GetEvent(flagIdValue);
             (EventStatusText, EventStatusColor) = isOn ? ("True", OnColor) : ("False", OffColor);
         }
-
-        private void UnlockWhetblades()
-        {
-            //   _itemService.SpawnItem(WhetstoneBladeId);
-            foreach (var whetBlade in Event.WhetBlades)
-            {
-                _eventService.SetEvent(whetBlade, true);
-            }
-        }
-
-        private void UnlockMetyr()
-        {
-            _eventService.SetEvents(Event.UnlockMetyr, true);
-        }
-
-        private void FightFortissax() => _eventService.SetEvent(Event.FightFortissax, true);
-        private void FightEldenBeast() => Array.ForEach(Event.FightEldenBeast, e => _eventService.SetEvent(e, true));
-
-
-        private void ToggleClearDlc()
-        {
-            _eventService.ToggleEvent(Event.ClearDlc);
-        }
-
-        private void ToggleSnowfieldMausoleum()
-        {
-            _eventService.ToggleEvent(Event.SnowfieldMausoleum);
-        }
-
-        private void ToggleLakeOfRotPlatforms()
-        {
-            _eventService.ToggleEvents(Event.LakeOfRotPlatforms);
-        }
-
-        private void SetGoldenErdtree() => _eventService.SetEvents(Event.ErdtreeAblaze, false);
-
+        
 
         private void SetWeather() =>
             _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.SetWeather(SelectedWeatherType.Type));

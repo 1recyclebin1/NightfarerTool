@@ -168,7 +168,6 @@ public class EnemyViewModel : BaseViewModel
     public ICommand SetLionBossLightningPhaseCommand { get; set; }
     public ICommand SetLionBossFrostPhaseCommand { get; set; }
     public ICommand SetLionBossWindPhaseCommand { get; set; }
-    public ICommand SetLionBossDeathblightPhaseCommand { get; set; }
 
     #endregion
 

@@ -349,9 +349,6 @@
         <Compile Include="Views\Windows\AiOverlay\StringIndexedNumbersOverlayWindow.xaml.cs">
           <DependentUpon>StringIndexedNumbersOverlayWindow.xaml</DependentUpon>
         </Compile>
-        <Compile Include="Views\Windows\BossSelectionWindow.xaml.cs">
-          <DependentUpon>BossSelectionWindow.xaml</DependentUpon>
-        </Compile>
         <Compile Include="Views\Windows\ChrInsWindow.xaml.cs">
           <DependentUpon>ChrInsWindow.xaml</DependentUpon>
         </Compile>
@@ -379,9 +376,6 @@
         <Compile Include="Views\Windows\ParamEditorWindow.xaml.cs" />
         <Compile Include="Views\Windows\ResistancesWindow.xaml.cs">
           <DependentUpon>ResistancesWindow.xaml</DependentUpon>
-        </Compile>
-        <Compile Include="Views\Windows\ShopSelectorWindow.xaml.cs">
-          <DependentUpon>ShopSelectorWindow.xaml</DependentUpon>
         </Compile>
         <Compile Include="Views\Windows\SpEffectsWindow.xaml.cs">
           <DependentUpon>SpEffectsWindow.xaml</DependentUpon>
@@ -420,7 +414,6 @@
         <Page Include="Views\Windows\AiOverlay\SpEffectObserversOverlayWindow.xaml" />
         <Page Include="Views\Windows\AiOverlay\SpEffectsOverlayWindow.xaml" />
         <Page Include="Views\Windows\AiOverlay\StringIndexedNumbersOverlayWindow.xaml" />
-        <Page Include="Views\Windows\BossSelectionWindow.xaml" />
         <Page Include="Views\Windows\ChrInsWindow.xaml" />
         <Page Include="Views\Windows\AttackInfoWindow.xaml" />
         <Page Include="Views\Windows\CustomMessageBox.xaml" />
@@ -431,7 +424,6 @@
         <Page Include="Views\Windows\InputBox.xaml" />
         <Page Include="Views\Windows\ParamEditorWindow.xaml" />
         <Page Include="Views\Windows\ResistancesWindow.xaml" />
-        <Page Include="Views\Windows\ShopSelectorWindow.xaml" />
         <Page Include="Views\Windows\SpEffectsWindow.xaml" />
     </ItemGroup>
     <ItemGroup>

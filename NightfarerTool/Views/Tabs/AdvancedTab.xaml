@@ -62,7 +62,7 @@
                         <TextBox Width="100" Text="{Binding ApplySpEffectId}" Margin="0,0,10,0" />
 
                         <Button Content="Apply"
-                                IsEnabled="{Binding AreOptionsEnabled}"
+                                IsEnabled="{Binding IsTabEnabled}"
                                 Padding="10,3"
                                 Margin="10,0,0,0"
                                 Command="{Binding ApplySpEffectCommand}" />
@@ -74,7 +74,7 @@
                         <TextBox Width="100" Text="{Binding RemoveSpEffectId}" Margin="0,0,10,0" />
 
                         <Button Content="Remove"
-                                IsEnabled="{Binding AreOptionsEnabled}"
+                                IsEnabled="{Binding IsTabEnabled}"
                                 Padding="10,3"
                                 Margin="10,0,0,0"
                                 Command="{Binding RemoveSpEffectCommand}" />
@@ -137,7 +137,7 @@
 
                     <Button Content="Swap"
                             Command="{Binding SwapCharaInitParamIdCommand}"
-                            IsEnabled="{Binding AreOptionsEnabled}"
+                            IsEnabled="{Binding IsTabEnabled}"
                             Margin="15,0,0,0"
                             HorizontalAlignment="Right"
                             Height="35"
@@ -206,7 +206,7 @@
                             MaxWidth="250"
                             Margin="0,5,0,0"
                             Height="50"
-                            IsEnabled="{Binding AreOptionsEnabled}">
+                            IsEnabled="{Binding IsTabEnabled}">
                     </Button>
                     <Button Content="Inject AI Script"
                             Command="{Binding InjectScriptCommand}"
@@ -214,7 +214,7 @@
                             MaxWidth="250"
                             Margin="0,5,0,0"
                             Height="50"
-                            IsEnabled="{Binding AreOptionsEnabled}">
+                            IsEnabled="{Binding IsTabEnabled}">
                     </Button>
 
                 </UniformGrid>

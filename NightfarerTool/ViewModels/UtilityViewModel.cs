@@ -34,26 +34,12 @@ namespace NightfarerTool.ViewModels
         private readonly IParamService _paramService;
         private readonly IMultiplayerGuardService _multiplayerGuardService;
         private readonly IEventService _eventService;
-
-        public const int MaterialId01Offset = 0x0;
-
-
-        public const int ItemNum01Offset = 0x20;
-        private List<byte[]>? _originalMaterialIds;
-        private List<byte[]>? _originalItemNums;
-
-        public const int ReinforcePriceRateOffset = 0x68;
-        public const int BaseChangePriceRateOffset = 0x6C;
-        private List<byte[]>? _originalReinforcePriceRate;
-        private List<byte[]>? _originalBaseChangePriceRate;
+        
 
         public bool AreTogglesEnabled =>
             !AreToggleWritesReady || _multiplayerGuardService.CanEnableCheats;
 
-
-        private readonly List<EquipMtrlUpgrades> _equipMtrlUpgrades = DataLoader.GetEquipMtrlUpgrades();
-        private readonly Dictionary<uint, (int Material, int ItemNum)> _originalEquipMtrlUpgradeMaterials = new();
-
+        
         public UtilityViewModel(IUtilityService utilityService, IStateService stateService,
             IEzStateService ezStateService, IPlayerService playerService, HotkeyManager hotkeyManager,
             PlayerViewModel playerViewModel, IDlcService dlcService,
@@ -88,6 +74,7 @@ namespace NightfarerTool.ViewModels
             OpenSparringEquipmentMenuCommand = new DelegateCommand(() => SafeExecute(OpenSparringEquipmentMenu));
             OpenSparringSettingsMenuCommand = new DelegateCommand(() => SafeExecute(OpenSparringSettingsMenu));
             OpenCommenceExpeditionMenuCommand = new DelegateCommand(() => SafeExecute(OpenCommenceExpeditionMenu));
+            IncreaseFlasksCommand = new DelegateCommand(() => SafeExecute(IncreaseFlasks));
 
             OpenCatalogShopCommand = new DelegateCommand(() => SafeExecute(OpenCatalogShop));
             OpenJarShopCommand = new DelegateCommand(() => SafeExecute(OpenJarShop));
@@ -111,13 +98,13 @@ namespace NightfarerTool.ViewModels
 
         #region Commands
 
-        public ICommand OpenLevelUpCommand { get; set; }
         public ICommand OpenUpgradeCommand { get; set; }
         public ICommand OpenSellCommand { get; set; }
         public ICommand OpenGarbShopCommand { get; }
         public ICommand OpenSparringEquipmentMenuCommand { get; }
         public ICommand OpenSparringSettingsMenuCommand { get; }
         public ICommand OpenCommenceExpeditionMenuCommand { get; }
+        public ICommand IncreaseFlasksCommand { get; }
         public ICommand MoveCamToPlayerCommand { get; }
         public ICommand MovePlayerToCamCommand { get; }
         public ICommand QuitoutCommand { get; set; }
@@ -518,77 +505,6 @@ namespace NightfarerTool.ViewModels
             }
         }
 
-        private bool _isNoUpgradeCostEnabled;
-
-        public bool IsNoUpgradeCostEnabled
-        {
-            get => _isNoUpgradeCostEnabled;
-            set
-            {
-                if (!SetProperty(ref _isNoUpgradeCostEnabled, value)) return;
-
-                _ = Task.Run(() =>
-                {
-                    const int equipMtrlSetParamTableIndex = (int)Param.EquipMtrlSetParam;
-                    const int reinforceParamWeaponTableIndex = (int)Param.ReinforceParamWeapon;
-
-                    var ids = _equipMtrlUpgrades.Select(e => e.Id).ToList();
-                    var equipRowSize =
-                        _paramService.GetRowSize(equipMtrlSetParamTableIndex);
-                    var reinforceRowSize =
-                        _paramService.GetRowSize(reinforceParamWeaponTableIndex);
-
-                    if (_isNoUpgradeCostEnabled)
-                    {
-                        foreach (var entry in _equipMtrlUpgrades)
-                        {
-                            if (!_originalEquipMtrlUpgradeMaterials.ContainsKey(entry.Id))
-                                _originalEquipMtrlUpgradeMaterials[entry.Id] = (entry.Material, entry.ItemNum);
-                        }
-
-                        _originalReinforcePriceRate ??= _paramService.ReadFieldFromAllRows(
-                            reinforceParamWeaponTableIndex, ReinforcePriceRateOffset,
-                            sizeof(float));
-                        _originalBaseChangePriceRate ??= _paramService.ReadFieldFromAllRows(
-                            reinforceParamWeaponTableIndex, BaseChangePriceRateOffset,
-                            sizeof(float));
-
-                        _paramService.WriteFieldsToSpecificRows(equipMtrlSetParamTableIndex,
-                            ids, MaterialId01Offset, BitConverter.GetBytes(-1), equipRowSize);
-                        _paramService.WriteFieldsToSpecificRows(equipMtrlSetParamTableIndex,
-                            ids, ItemNum01Offset, BitConverter.GetBytes(-1), equipRowSize);
-                        _paramService.WriteFieldToAllRows(reinforceParamWeaponTableIndex,
-                            ReinforcePriceRateOffset, BitConverter.GetBytes(0f), reinforceRowSize);
-                        _paramService.WriteFieldToAllRows(reinforceParamWeaponTableIndex,
-                            BaseChangePriceRateOffset, BitConverter.GetBytes(0f), reinforceRowSize);
-                    }
-                    else
-                    {
-                        var materialRestoreIds = _originalEquipMtrlUpgradeMaterials.ToDictionary(
-                            kvp => kvp.Key,
-                            kvp => BitConverter.GetBytes(kvp.Value.Material)
-                        );
-                        var itemNumRestoreIds = _originalEquipMtrlUpgradeMaterials.ToDictionary(
-                            kvp => kvp.Key,
-                            kvp => BitConverter.GetBytes(kvp.Value.ItemNum)
-                        );
-
-
-                        _paramService.RestoreFieldsToSpecificRows(equipMtrlSetParamTableIndex,
-                            materialRestoreIds, MaterialId01Offset, equipRowSize);
-                        _paramService.RestoreFieldsToSpecificRows(equipMtrlSetParamTableIndex,
-                            itemNumRestoreIds, ItemNum01Offset, equipRowSize);
-                        _paramService.RestoreFieldToAllRows(reinforceParamWeaponTableIndex,
-                            ReinforcePriceRateOffset, _originalReinforcePriceRate,
-                            reinforceRowSize);
-                        _paramService.RestoreFieldToAllRows(reinforceParamWeaponTableIndex,
-                            BaseChangePriceRateOffset, _originalBaseChangePriceRate,
-                            reinforceRowSize);
-                    }
-                });
-            }
-        }
-
         #endregion
 
         #region Public Methods
@@ -710,7 +626,6 @@ namespace NightfarerTool.ViewModels
             IsDrawPlayerSoundEnabled = false;
             IsHideCharactersEnabled = false;
             IsHideMapEnabled = false;
-            IsNoUpgradeCostEnabled = false;
             _is7xSpeedActive = false;
             _utilityService.SetSpeed(DefaultGameSpeed);
             SetProperty(ref _gameSpeed, DefaultGameSpeed, nameof(GameSpeed));
@@ -839,8 +754,6 @@ namespace NightfarerTool.ViewModels
             _hotkeyManager.RegisterAction(HotkeyActions.Set120Fps, () => SafeExecuteFps(() => Fps = 120));
             _hotkeyManager.RegisterAction(HotkeyActions.Set180Fps, () => SafeExecuteFps(() => Fps = 180));
             _hotkeyManager.RegisterAction(HotkeyActions.Set240Fps, () => SafeExecuteFps(() => Fps = 240));
-            _hotkeyManager.RegisterAction(HotkeyActions.NoUpgradeCost,
-                () => SafeExecute(() => { IsNoUpgradeCostEnabled = !IsNoUpgradeCostEnabled; }));
             _hotkeyManager.RegisterAction(HotkeyActions.HideMap, () => IsHideMapEnabled = !IsHideMapEnabled);
             _hotkeyManager.RegisterAction(HotkeyActions.HideCharacters,
                 () => IsHideCharactersEnabled = !IsHideCharactersEnabled);
@@ -870,13 +783,7 @@ namespace NightfarerTool.ViewModels
                 return;
             action();
         }
-
-
-        private void SafeExecuteIfNotBusy(Action action, bool isBusy)
-        {
-            if (!AreOptionsEnabled || isBusy) return;
-            action();
-        }
+        
 
         private void ApplyPrefs()
         {
@@ -925,6 +832,14 @@ namespace NightfarerTool.ViewModels
 
         private void OpenCommenceExpeditionMenu() =>
             _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.OpenCommenceExpeditionMenu);
+
+        private const int MaxFlaskCharges = 14;
+        private void IncreaseFlasks()
+        {
+            int currentFlasksAlloc = _ezStateService.EnvQuery(EzState.EnvQueries.GetEstusAllocation, 0).IntValue;
+            if (currentFlasksAlloc >= MaxFlaskCharges) return;
+            _ezStateService.ExecuteTalkCommand(EzState.TalkCommands.EstusAllocationUpdate(currentFlasksAlloc + 1));
+        }
 
 
         private void OpenUpgrade()
@@ -1008,19 +923,7 @@ namespace NightfarerTool.ViewModels
 
         private void MoveCamToPlayer() => _utilityService.MoveCamToPlayer();
         private void MovePlayerToCam() => _utilityService.MovePlayerToCam();
-
-
-        private static List<byte[]> SetBitInAll(List<byte[]> originals, int mask, bool set)
-        {
-            var result = new List<byte[]>(originals.Count);
-            foreach (var b in originals)
-            {
-                byte val = set ? (byte)(b[0] | mask) : (byte)(b[0] & ~mask);
-                result.Add(new byte[] { val });
-            }
-
-            return result;
-        }
+        
 
         #endregion
     }

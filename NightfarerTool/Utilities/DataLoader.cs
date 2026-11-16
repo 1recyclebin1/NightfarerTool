@@ -236,17 +236,7 @@ namespace NightfarerTool.Utilities
 
             return attachedEffectsList;
         }
-
-        private static byte[] HexStringToByteArray(string hex)
-        {
-            byte[] bytes = new byte[hex.Length / 2];
-            for (int i = 0; i < bytes.Length; i++)
-            {
-                bytes[i] = Convert.ToByte(hex.Substring(i * 2, 2), 16);
-            }
-
-            return bytes;
-        }
+        
 
         internal static string[] ParseCsvLine(string line)
         {
@@ -314,31 +304,7 @@ namespace NightfarerTool.Utilities
 
             return weathers;
         }
-
-
-        public static List<EquipMtrlUpgrades> GetEquipMtrlUpgrades()
-        {
-            List<EquipMtrlUpgrades> materials = new List<EquipMtrlUpgrades>();
-            string csvData = Resources.EquipMtrlUpgrades;
-            if (string.IsNullOrWhiteSpace(csvData)) return materials;
-
-            using StringReader reader = new StringReader(csvData);
-            reader.ReadLine();
-            string line;
-            while ((line = reader.ReadLine()) != null)
-            {
-                if (string.IsNullOrWhiteSpace(line)) continue;
-                string[] parts = line.Split(',');
-                materials.Add(new EquipMtrlUpgrades
-                {
-                    Id = uint.Parse(parts[0], CultureInfo.InvariantCulture),
-                    Material = int.Parse(parts[1], CultureInfo.InvariantCulture),
-                    ItemNum = int.Parse(parts[2], CultureInfo.InvariantCulture)
-                });
-            }
-
-            return materials;
-        }
+        
 
         public static Dictionary<int, GoalInfo> LoadGoalInfo()
         {

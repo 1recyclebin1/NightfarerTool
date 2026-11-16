@@ -18,7 +18,6 @@ public enum AsmScript
     NoClip_Keyboard,
     NoClip_Triggers,
     NoClip_UpdateCoords,
-    NoClip_JumpHook,
     SetEvent,
     GetEvent,
     EventLogHook,
@@ -34,10 +33,8 @@ public enum AsmScript
     RemoveSpEffect,
     ItemSpawn,
     PlayerLockHp,
-    NoRollHook,
     ActionRequestIntercept,
     DamageMultiplier,
-    SpeedBuff,
     LevelUp,
     PoiseMultiplier,
     AiRequestAttackCooldown,
@@ -45,6 +42,5 @@ public enum AsmScript
     ChangeHero,
     WarpPlayer,
     MultiplayerQuickMatch,
-    MultiplayerCommence,
     MultiplayerGameThread
 }

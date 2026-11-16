@@ -377,42 +377,7 @@ namespace NightfarerTool.Services
                 gameMan + Offsets.GameMan.RequestWarp,
                 (byte)1);
         }
-
-        private bool IsChrDbgFlagEnabled(int offset) =>
-            memoryService.Read<byte>(Offsets.ChrDbgFlags.Base + offset) == 1;
-
-        private Vector3 LegacyConv(Position targetPosition)
-        {
-            var src = new byte[]
-            {
-                (byte)((targetPosition.BlockId >> 24) & 0xFF),
-                (byte)((targetPosition.BlockId >> 16) & 0xFF),
-                (byte)((targetPosition.BlockId >> 8) & 0xFF)
-            };
-
-            var row = paramService.GetParamRowByMatchingBytes(
-                (int)Param.WorldMapLegacyConvParam, src, 0x4);
-
-
-            var block = new MemoryBlock(memoryService.ReadBytes(row, 0x24));
-
-            var srcPosX = block.Get<float>(0x08);
-            var srcPosY = block.Get<float>(0x0C);
-            var srcPosZ = block.Get<float>(0x10);
-            var dstGridXNo = block.Get<byte>(0x15);
-            var dstGridZNo = block.Get<byte>(0x16);
-            var dstPosX = block.Get<float>(0x18);
-            var dstPosY = block.Get<float>(0x1C);
-            var dstPosZ = block.Get<float>(0x20);
-
-
-            return new Vector3(
-                targetPosition.Coords.X + (dstPosX - srcPosX) + (dstGridXNo * 256),
-                targetPosition.Coords.Y + (dstPosY - srcPosY),
-                targetPosition.Coords.Z + (dstPosZ - srcPosZ) + (dstGridZNo * 256)
-            );
-        }
-
+        
 
         public nint GetPlayerIns() =>
             memoryService.Read<nint>(memoryService.Read<nint>(Offsets.WorldChrMan.Base) +
@@ -813,13 +778,6 @@ namespace NightfarerTool.Services
         {
             chrInsService.ToggleNoGravity(GetPlayerIns(), isEnabled);
         }
-
-        private void SetNoGravity(nint playerIns, bool on) =>
-            memoryService.SetBitValue(
-                playerIns + Offsets.WorldChrMan.PlayerInsOffsets.NoGravity,
-                Offsets.WorldChrMan.PlayerInsOffsets.NoGravityBit,
-                on);
-
 
         public int GetCurrentAnimation() => chrInsService.GetCurrentAnimation(GetPlayerIns());
 

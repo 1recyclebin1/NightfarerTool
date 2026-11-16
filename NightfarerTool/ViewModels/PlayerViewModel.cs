@@ -111,7 +111,6 @@ namespace NightfarerTool.ViewModels
             SetMaxLevelCommand = new DelegateCommand(() => SafeExecute(SetMaxLevel));
             SetRuneLevelOneCommand = new DelegateCommand(() => SafeExecute(SetRuneLevelOne));
             LevelUpCommand = new DelegateCommand(() => SafeExecute(LevelUp));
-            GetPlayerInsCommand = new DelegateCommand(() => SafeExecute(GetPlayerIns));
             ChangeHeroCommand = new DelegateCommand(() => SafeExecute(ChangeHero));
 
             ApplyPrefs();
@@ -223,14 +222,12 @@ namespace NightfarerTool.ViewModels
         public ICommand RestorePositionCommand { get; set; }
 
         public ICommand GiveCurrencyCommand { get; set; }
-        public ICommand ApplyRuneArcCommand { get; set; }
         public ICommand RestCommand { get; set; }
 
         public ICommand SetMaxLevelCommand { get; set; }
         public ICommand SetRuneLevelOneCommand { get; set; }
         public ICommand LevelUpCommand { get; set; }
 
-        public ICommand GetPlayerInsCommand { get; set; }
         public ICommand ChangeHeroCommand { get; set; }
 
         #endregion
@@ -1614,25 +1611,6 @@ namespace NightfarerTool.ViewModels
         {
             get => _playerInsColour;
             set => SetProperty(ref _playerInsColour, value);
-        }
-
-        private void GetPlayerIns()
-        {
-            var playerIns = _playerService.GetPlayerIns();
-
-            if (playerIns == 0)
-            {
-                PlayerInsText = "Not Found";
-                PlayerInsColour = NotFoundColour;
-                return;
-            }
-
-            PlayerInsText = "0x" + playerIns.ToString("X");
-            PlayerInsColour = FoundColour;
-
-#if DEBUG
-            Console.WriteLine(PlayerInsText);
-#endif
         }
 
         #endregion
