@@ -59,7 +59,6 @@ public class AdvancedViewModel : BaseViewModel
 
         _aiService = aiService;
         _utilityService = utilityService;
-        _hotkeyManager = hotkeyManager;
         _chrInsService = chrInsService;
         _aiWindowService = aiWindowService;
 
@@ -229,7 +228,9 @@ public class AdvancedViewModel : BaseViewModel
 
     private void OnGameLoaded()
     {
-        AreOptionsEnabled = true;
+        _isGameLoaded = true;
+        _isFadedIn = false;
+        UpdateOptionsAvailability();
         if (IsSpEffectWindowOpen) _gameTickService.Subscribe(SpEffectsTick);
     }
 
@@ -255,6 +256,7 @@ public class AdvancedViewModel : BaseViewModel
 
     private void OnFadedIn()
     {
+        _isGameLoaded = true;
         _isFadedIn = true;
         _multiplayerGuardService.RefreshSession();
         UpdateOptionsAvailability();
