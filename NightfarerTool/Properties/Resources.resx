@@ -137281,4 +137281,27 @@ FF 25 0F 00 00 00            jmp qword near [rel 0xe0]
 55 55 55 55 55 55 55 55      dq 0x5555555555555555 ; ReturnAddress
 </value>
     </data>
+    <data name="TargetViewRevenantFilter" xml:space="preserve">
+        <value>48 8b 4f 10             mov    rcx,QWORD PTR [rdi+0x10]
+48 85 c9                test   rcx,rcx
+74 2d                   je     36 &lt;orig&gt;
+48 8b 49 10             mov    rcx,QWORD PTR [rcx+0x10]
+48 85 c9                test   rcx,rcx
+74 24                   je     36 &lt;orig&gt;
+8b 51 68                mov    edx,DWORD PTR [rcx+0x68]
+81 fa 70 e9 2a 08       cmp    edx,0x82ae970
+74 10                   je     2d &lt;check_active&gt;
+81 fa 40 1c 8c 08       cmp    edx,0x88c1c40
+74 08                   je     2d &lt;check_active&gt;
+81 fa 10 de ea 08       cmp    edx,0x8eade10
+75 09                   jne    36 &lt;orig&gt;
+000000000000002d &lt;check_active&gt;:
+f6 81 f3 01 00 00 08    test   BYTE PTR [rcx+0x1f3],0x8
+74 0a                   je     40 &lt;skip&gt;
+0000000000000036 &lt;orig&gt;:
+be 00 04 00 00          mov    esi,0x400
+e9 00 00 00 00          jmp    hook+0x5
+0000000000000040 &lt;skip&gt;:
+e9 00 00 00 00          jmp    hook+0x29e</value>
+    </data>
 </root>

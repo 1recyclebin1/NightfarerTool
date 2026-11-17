@@ -36,8 +36,32 @@ public class EnemyService(IMemoryService memoryService, HookManager hookManager)
         memoryService.Write(Offsets.ChrDbgFlags.Base + Offsets.ChrDbgFlags.AllDisableAi, isEnabled);
     }
 
-    public void ToggleTargetingView(bool isTargetingViewEnabled) =>
+    public void ToggleTargetingView(bool isTargetingViewEnabled)
+    {
         memoryService.Write(Offsets.TargetView.Base, isTargetingViewEnabled);
+        ToggleTargetViewRevenantFilter(isTargetingViewEnabled);
+    }
+
+    private void ToggleTargetViewRevenantFilter(bool isEnabled)
+    {
+        var code = CodeCaveOffsets.Base + (int)CodeCaveOffsets.TargetView.RevenantFilter;
+        if (isEnabled)
+        {
+            var hook = Offsets.Hooks.TargetViewRevenantFilter;
+            var codeBytes = AsmLoader.GetAsmBytes(AsmScript.TargetViewRevenantFilter);
+            AsmHelper.WriteRelativeOffsets(codeBytes, new[]
+            {
+                (code + 0x3B, hook + 0x5, 5, 0x3B + 1),
+                (code + 0x40, hook + 0x29E, 5, 0x40 + 1),
+            });
+            memoryService.WriteBytes(code, codeBytes);
+            hookManager.InstallHook(code, hook, new byte[] { 0xBE, 0x00, 0x04, 0x00, 0x00 });
+        }
+        else
+        {
+            hookManager.UninstallHook(code);
+        }
+    }
 
     public void ToggleReducedTargetingView(bool isTargetingViewEnabled)
     {

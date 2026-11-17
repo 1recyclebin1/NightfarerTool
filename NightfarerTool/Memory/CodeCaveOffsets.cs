@@ -21,7 +21,8 @@ namespace NightfarerTool.Memory
         public enum TargetView
         {
             MaxDist = 0x350,
-            BlueTargetView = 0x360
+            BlueTargetView = 0x360,
+            RevenantFilter = 0x460
         }
 
         public const int TargetPtr = 0x560;
