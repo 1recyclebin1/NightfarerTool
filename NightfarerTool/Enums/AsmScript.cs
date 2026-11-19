@@ -42,5 +42,6 @@ public enum AsmScript
     ChangeHero,
     WarpPlayer,
     MultiplayerQuickMatch,
-    MultiplayerGameThread
+    MultiplayerGameThread,
+    TargetViewRevenantFilter
 }
