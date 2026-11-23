@@ -20,6 +20,7 @@ public interface IUtilityService
     void ToggleDrawLowHit(bool isEnabled);
     void ToggleDrawHighHit(bool isEnabled);
     void SetColDrawMode(int val);
+    void SetMapGeometryVisible(bool isVisible);
     void PatchDebugFont();
     void TogglePlayerSound(bool isEnabled);
     void ToggleHideChr(bool isEnabled);

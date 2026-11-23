@@ -13,7 +13,6 @@ namespace NightfarerTool.Services
         IMemoryService memoryService,
         HookManager hookManager,
         IPlayerService playerService,
-  
         IChrInsService chrInsService)
         : ITargetService
     {
@@ -22,7 +21,7 @@ namespace NightfarerTool.Services
             var code = CodeCaveOffsets.Base + CodeCaveOffsets.SaveTargetPtrCode;
             if (isEnabled)
             {
-                var hook = Offsets.Hooks.LockedTargetPtr;
+                var hook = Hooks.LockedTargetPtr;
                 var savedPtr = CodeCaveOffsets.Base + CodeCaveOffsets.TargetPtr;
                 var bytes = AsmLoader.GetAsmBytes(AsmScript.LockedTarget);
                 AsmHelper.WriteRelativeOffsets(bytes, [
@@ -68,22 +67,22 @@ namespace NightfarerTool.Services
         public bool IsNoMoveEnabled() => chrInsService.IsNoMoveEnabled(GetTargetChrIns());
 
         public void ForceAct(int act) =>
-            memoryService.Write(GetAiThinkPtr() + Offsets.ChrIns.AiThinkOffsets.ForceAct, (byte)act);
+            memoryService.Write(GetAiThinkPtr() + ChrIns.AiThinkOffsets.ForceAct, (byte)act);
 
         public int GetLastAct() =>
-            memoryService.Read<byte>(GetAiThinkPtr() + Offsets.ChrIns.AiThinkOffsets.LastAct);
+            memoryService.Read<byte>(GetAiThinkPtr() + ChrIns.AiThinkOffsets.LastAct);
 
         public int GetForceAct() =>
-            memoryService.Read<byte>(GetAiThinkPtr() + Offsets.ChrIns.AiThinkOffsets.ForceAct);
+            memoryService.Read<byte>(GetAiThinkPtr() + ChrIns.AiThinkOffsets.ForceAct);
 
         public void ToggleRepeatAct(bool isRepeatActEnabled)
         {
-            var ptr = GetAiThinkPtr() + Offsets.ChrIns.AiThinkOffsets.ForceAct;
+            var ptr = GetAiThinkPtr() + ChrIns.AiThinkOffsets.ForceAct;
             memoryService.Write(ptr, isRepeatActEnabled ? memoryService.Read<byte>(ptr + 1) : (byte)0);
         }
 
         public bool IsTargetRepeating() =>
-            memoryService.Read<byte>(GetAiThinkPtr() + Offsets.ChrIns.AiThinkOffsets.ForceAct) != 0;
+            memoryService.Read<byte>(GetAiThinkPtr() + ChrIns.AiThinkOffsets.ForceAct) != 0;
 
         public int GetCurrentAnimation() => chrInsService.GetCurrentAnimation(GetTargetChrIns());
 
@@ -102,7 +101,7 @@ namespace NightfarerTool.Services
             var code = CodeCaveOffsets.Base + CodeCaveOffsets.TargetNoStagger;
             if (isEnabled)
             {
-                var hookLoc = Offsets.Hooks.TargetNoStagger;
+                var hookLoc = Hooks.TargetNoStagger;
                 var lockedTarget = CodeCaveOffsets.Base + CodeCaveOffsets.TargetPtr;
                 var bytes = AsmLoader.GetAsmBytes(AsmScript.TargetNoStagger);
                 AsmHelper.WriteRelativeOffsets(bytes, [
@@ -119,34 +118,13 @@ namespace NightfarerTool.Services
             }
         }
 
-        public void KillAllBesidesTarget()
-        {
-            var worldChrMan = memoryService.Read<nint>(Offsets.WorldChrMan.Base);
-            var lockedTarget =
-                memoryService.Read<nint>(CodeCaveOffsets.Base + CodeCaveOffsets.TargetPtr);
-            var bytes = AsmLoader.GetAsmBytes(AsmScript.KillAll);
-
-            AsmHelper.WriteImmediateDwords(bytes, [
-                (Offsets.WorldChrMan.PlayerIns, 0x18 + 3),
-                (Offsets.WorldChrMan.ChrInsByUpdatePrioBegin, 0x27 + 3),
-                (Offsets.WorldChrMan.ChrInsByUpdatePrioEnd, 0x2E + 3)
-            ]);
-
-            AsmHelper.WriteAbsoluteAddresses(bytes, [
-                (lockedTarget, 0x4 + 2),
-                (worldChrMan, 0xE + 2)
-            ]);
-
-            memoryService.AllocateAndExecute(bytes);
-        }
-
         public void ToggleDisableAllExceptTarget(bool isEnabled)
         {
             var code = CodeCaveOffsets.Base + CodeCaveOffsets.DisableAllExceptTarget;
             if (isEnabled)
             {
                 var lockedTargetPtr = CodeCaveOffsets.Base + CodeCaveOffsets.TargetPtr;
-                var hookLoc = Offsets.Hooks.ShouldUpdateAi;
+                var hookLoc = Hooks.ShouldUpdateAi;
                 var bytes = AsmLoader.GetAsmBytes(AsmScript.DisableAllExceptTarget);
 
                 AsmHelper.WriteRelativeOffsets(bytes, [
@@ -172,7 +150,7 @@ namespace NightfarerTool.Services
             var code = CodeCaveOffsets.Base + CodeCaveOffsets.EntityLockHp;
             if (isLockHpEnabled)
             {
-                var hook = Offsets.Hooks.EntityLockHp;
+                var hook = Hooks.EntityLockHp;
                 var codeBytes = AsmLoader.GetAsmBytes(AsmScript.EntityLockHp);
                 var target = CodeCaveOffsets.Base + CodeCaveOffsets.TargetPtr;
                 AsmHelper.WriteRelativeOffsets(codeBytes, [
@@ -199,7 +177,7 @@ namespace NightfarerTool.Services
 
         public nint GetAiThinkPtr() =>
             memoryService.FollowPointers(CodeCaveOffsets.Base + CodeCaveOffsets.TargetPtr,
-                [..Offsets.ChrIns.AiThink], true);
+                [..ChrIns.AiThink], true);
 
         public void SetDrawCritView(bool enabled) => chrInsService.SetDrawCritView(GetTargetChrIns(), enabled);
 

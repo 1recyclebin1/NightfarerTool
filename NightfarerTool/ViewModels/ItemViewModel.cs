@@ -18,7 +18,6 @@ public class ItemViewModel : BaseViewModel
 {
     private readonly IItemService _itemService;
     private readonly IDlcService _dlcService;
-    private readonly IEventService _eventService;
     private readonly IMultiplayerGuardService _multiplayerGuardService;
     private readonly IPlayerService _playerService;
     private readonly IGameTickService _gameTickService;
@@ -49,13 +48,11 @@ public class ItemViewModel : BaseViewModel
 
 
     public ItemViewModel(IItemService itemService, IDlcService dlcService,
-        IStateService stateService, IEventService eventService, IMultiplayerGuardService multiplayerGuardService,
-        IPlayerService playerService,
-        IGameTickService gameTickService, HotkeyManager hotkeyManager)
+        IStateService stateService, IMultiplayerGuardService multiplayerGuardService,
+        IPlayerService playerService, IGameTickService gameTickService, HotkeyManager hotkeyManager)
     {
         _itemService = itemService;
         _dlcService = dlcService;
-        _eventService = eventService;
         _multiplayerGuardService = multiplayerGuardService;
         _playerService = playerService;
         _gameTickService = gameTickService;
@@ -68,7 +65,6 @@ public class ItemViewModel : BaseViewModel
         _attachedEffects = DataLoader.GetAttachedEffects();
         ItemSelection = new ItemSelectionViewModel(
             _itemsByCategory, _swordArts, _magic, _attachedEffects);
-
 
         SpawnItemCommand = new DelegateCommand(SpawnItem,
             () => AreOptionsEnabled && ItemSelection.SelectedItem != null);
@@ -158,20 +154,15 @@ public class ItemViewModel : BaseViewModel
         RefreshCommands();
     }
 
-    private void OnGameFirstLoaded()
-    {
-        var hasDlc = _dlcService.IsDlcAvailable;
-        ItemSelection.SetDlcAvailable(hasDlc);
-    }
+    private void OnGameFirstLoaded() => ItemSelection.SetDlcAvailable(_dlcService.IsDlcAvailable);
 
     private void OnFadedIn()
     {
         _fadedIn = true;
         _multiplayerGuardService.RefreshSession();
         UpdateOptionsAvailability();
-        if (!IsTabEnabled)
-            if (!_multiplayerGuardService.IsCheckingFriendship)
-                OnCheatsBlocked();
+        if (!IsTabEnabled && !_multiplayerGuardService.IsCheckingFriendship)
+            OnCheatsBlocked();
     }
 
     private void UpdateOptionsAvailability()
@@ -203,9 +194,7 @@ public class ItemViewModel : BaseViewModel
         ItemSelection.IsScholar = _playerService.GetHeroId() == Heroes.HeroId.Scholar;
 
         if (AutoSpawnEnabled)
-        {
             TrySpawnAtExpeditionStart();
-        }
         else
             _expeditionSpawnPending = false;
     }
@@ -369,17 +358,13 @@ public class ItemViewModel : BaseViewModel
 
     private async Task SpawnRequestsAsync(List<ItemSpawnRequest> requests, bool replaceOldWeapons = false)
     {
-        if (!AreOptionsEnabled || !_multiplayerGuardService.CanEnableCheats)
-            return;
+        if (!AreOptionsEnabled) return;
 
         if (_spawnCancellation == null || _spawnCancellation.IsCancellationRequested)
         {
             _spawnCancellation?.Dispose();
             _spawnCancellation = new CancellationTokenSource();
         }
-
-        var cancellationToken = _spawnCancellation.Token;
-
 
         if (requests.Count == 1 && !replaceOldWeapons)
         {
@@ -390,7 +375,7 @@ public class ItemViewModel : BaseViewModel
             _spawningBatch = true;
             RefreshCommands();
 
-            await _itemService.SpawnItemsAsync(requests, cancellationToken, replaceOldWeapons);
+            await _itemService.SpawnItemsAsync(requests, _spawnCancellation.Token, replaceOldWeapons);
 
             _spawningBatch = false;
             RefreshCommands();

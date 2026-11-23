@@ -13,7 +13,6 @@ namespace NightfarerTool.ViewModels
 {
     public class TargetViewModel : BaseViewModel
     {
-        private bool _customHpHasBeenSet = true;
         private nint _currentTargetChrIns;
 
         private float _targetDesiredSpeed = -1f;
@@ -21,9 +20,9 @@ namespace NightfarerTool.ViewModels
         private const float Epsilon = 0.0001f;
 
         private AttackInfoWindow _attackInfoWindow;
-        private AttackInfoViewModel _attackInfoViewModel;
+        private readonly AttackInfoViewModel _attackInfoViewModel = new();
 
-        private ResistancesWindow _resistancesWindowWindow;
+        private ResistancesWindow _resistancesWindow;
 
         private DefensesWindow _defensesWindow;
 
@@ -53,9 +52,6 @@ namespace NightfarerTool.ViewModels
             _multiplayerGuardService = multiplayerGuardService;
             _enemyService = enemyService;
             _attackInfoService = attackInfoService;
-
-            _attackInfoViewModel = new AttackInfoViewModel();
-
             _hotkeyManager = hotkeyManager;
             _spEffectService = spEffectService;
             _emevdService = emevdService;
@@ -661,13 +657,7 @@ namespace NightfarerTool.ViewModels
         public string CustomHp
         {
             get => _customHp;
-            set
-            {
-                if (SetProperty(ref _customHp, value))
-                {
-                    _customHpHasBeenSet = true;
-                }
-            }
+            set => SetProperty(ref _customHp, value);
         }
 
         private int _currentHealth;
@@ -1018,6 +1008,8 @@ namespace NightfarerTool.ViewModels
             LastAct = 0;
             _forceAct = 0;
             OnPropertyChanged(nameof(ForceAct));
+            _enemyService.UnhookForceAct();
+            IsShowAiInfoEnabled = false;
             UpdateOptionsAvailability();
         }
 
@@ -1046,22 +1038,10 @@ namespace NightfarerTool.ViewModels
                 () => SafeExecute(() => ExecuteTargetAction(() => SetSpeed(Math.Max(0, TargetSpeed - 0.25f)))));
             _hotkeyManager.RegisterAction(HotkeyActions.ToggleTargetSpeed,
                 () => SafeExecute(() => ExecuteTargetAction(ToggleTargetSpeed)));
-            _hotkeyManager.RegisterAction(HotkeyActions.IncrementForceAct, () => SafeExecute(() =>
-                ExecuteTargetAction(() =>
-                {
-                    if (ForceAct + 1 > 99)
-                        ForceAct = 0;
-                    else
-                        ForceAct += 1;
-                })));
-            _hotkeyManager.RegisterAction(HotkeyActions.DecrementForceAct, () => SafeExecute(() =>
-                ExecuteTargetAction(() =>
-                {
-                    if (ForceAct - 1 < 0)
-                        ForceAct = 99;
-                    else
-                        ForceAct -= 1;
-                })));
+            _hotkeyManager.RegisterAction(HotkeyActions.IncrementForceAct,
+                () => SafeExecute(() => ExecuteTargetAction(() => ForceAct = ForceAct >= 99 ? 0 : ForceAct + 1)));
+            _hotkeyManager.RegisterAction(HotkeyActions.DecrementForceAct,
+                () => SafeExecute(() => ExecuteTargetAction(() => ForceAct = ForceAct <= 0 ? 99 : ForceAct - 1)));
             _hotkeyManager.RegisterAction(HotkeyActions.SetForceActToZero,
                 () => SafeExecute(() => ExecuteTargetAction(() => ForceAct = 0)));
             _hotkeyManager.RegisterAction(HotkeyActions.DisableTargetAi,
@@ -1142,8 +1122,6 @@ namespace NightfarerTool.ViewModels
 
         private void ToggleTargetSpeed()
         {
-            if (!AreOptionsEnabled) return;
-
             if (!IsApproximately(TargetSpeed, DefaultSpeed))
             {
                 _targetDesiredSpeed = TargetSpeed;
@@ -1169,20 +1147,14 @@ namespace NightfarerTool.ViewModels
 
         private void SetCustomHp()
         {
-            if (!_customHpHasBeenSet) return;
-            var (CustomHp, error) = ParseCustomHp();
-            if (CustomHp == null)
+            var (customHp, error) = ParseCustomHp();
+            if (customHp == null)
             {
                 MsgBox.Show(error, "Invalid Input");
                 return;
             }
 
-            {
-                if (CustomHp > MaxHealth)
-                    CustomHp = MaxHealth;
-
-                _targetService.SetHp(CustomHp.Value);
-            }
+            _targetService.SetHp(Math.Min(customHp.Value, MaxHealth));
         }
 
         private (int? value, string error) ParseCustomHp()
@@ -1287,7 +1259,7 @@ namespace NightfarerTool.ViewModels
 
             if (IsShowSpEffectEnabled)
             {
-                var spEffects = _spEffectService.GetActiveSpEffectList(_targetService.GetTargetChrIns());
+                var spEffects = _spEffectService.GetActiveSpEffectList(chrIns);
                 _spEffectViewModel.RefreshEffects(spEffects);
             }
         }
@@ -1404,6 +1376,7 @@ namespace NightfarerTool.ViewModels
             {
                 _defensesWindow = null;
                 _isShowDefensesEnabled = false;
+                OnPropertyChanged(nameof(IsShowDefensesEnabled));
             };
             _defensesWindow.Show();
         }
@@ -1440,28 +1413,17 @@ namespace NightfarerTool.ViewModels
         private void UpdateResistancesDisplay()
         {
             if (!IsTargetOptionsEnabled) return;
-            if (_showAllResistances)
-            {
-                ShowPoise = true;
-                ShowSleep = true;
-                ShowPoison = true;
-                ShowRot = true;
-                ShowFrost = true;
-                ShowBleed = true;
-                ShowMadness = true;
-                ShowDeathBlight = true;
-            }
-            else
-            {
-                ShowPoise = false;
-                ShowSleep = false;
-                ShowPoison = false;
-                ShowRot = false;
-                ShowFrost = false;
-                ShowBleed = false;
-                ShowMadness = false;
-                ShowDeathBlight = false;
-            }
+
+            // copy first: each Show setter recalculates _showAllResistances
+            bool showAll = _showAllResistances;
+            ShowPoise = showAll;
+            ShowSleep = showAll;
+            ShowPoison = showAll;
+            ShowRot = showAll;
+            ShowFrost = showAll;
+            ShowBleed = showAll;
+            ShowMadness = showAll;
+            ShowDeathBlight = showAll;
 
             RefreshResistancesWindow();
         }
@@ -1475,30 +1437,34 @@ namespace NightfarerTool.ViewModels
 
         private void OpenResistancesWindow()
         {
-            if (_resistancesWindowWindow != null && _resistancesWindowWindow.IsVisible) return;
+            if (_resistancesWindow != null && _resistancesWindow.IsVisible) return;
 
             ShowCombatInfo = SettingsManager.Default.ResistancesShowCombatInfo;
 
-            _resistancesWindowWindow = new ResistancesWindow
+            _resistancesWindow = new ResistancesWindow
             {
                 DataContext = this
             };
-            _resistancesWindowWindow.Closed += (s, e) => _isResistancesWindowOpen = false;
-            _resistancesWindowWindow.Show();
+            _resistancesWindow.Closed += (s, e) =>
+            {
+                _isResistancesWindowOpen = false;
+                OnPropertyChanged(nameof(IsResistancesWindowOpen));
+            };
+            _resistancesWindow.Show();
         }
 
         private void CloseResistancesWindow()
         {
-            if (_resistancesWindowWindow == null || !_resistancesWindowWindow.IsVisible) return;
-            _resistancesWindowWindow.Close();
-            _resistancesWindowWindow = null;
+            if (_resistancesWindow == null || !_resistancesWindow.IsVisible) return;
+            _resistancesWindow.Close();
+            _resistancesWindow = null;
         }
 
         private void RefreshResistancesWindow()
         {
-            if (!IsResistancesWindowOpen || _resistancesWindowWindow == null) return;
-            _resistancesWindowWindow.DataContext = null;
-            _resistancesWindowWindow.DataContext = this;
+            if (!IsResistancesWindowOpen || _resistancesWindow == null) return;
+            _resistancesWindow.DataContext = null;
+            _resistancesWindow.DataContext = this;
         }
 
         private void OpenSpEffectsWindow()
@@ -1526,7 +1492,6 @@ namespace NightfarerTool.ViewModels
 
         private void PlayAnimation()
         {
-            if (!AreOptionsEnabled) return;
             if (!int.TryParse(ForceAnimationId?.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture,
                     out int animationId))
             {
@@ -1542,7 +1507,11 @@ namespace NightfarerTool.ViewModels
         {
             var chrInsEntry = CreateChrInsEntry(_currentTargetChrIns);
 
-            _aiWindowService.OpenAiWindow(chrInsEntry);
+            _aiWindowService.OpenAiWindow(chrInsEntry, () =>
+            {
+                _isShowAiInfoEnabled = false;
+                OnPropertyChanged(nameof(IsShowAiInfoEnabled));
+            });
         }
 
         private void UpdateAiWindow(nint oldTarget, nint newTarget)

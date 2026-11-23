@@ -28,25 +28,24 @@ namespace NightfarerTool.ViewModels
         private readonly IUtilityService _utilityService;
         private readonly IEventLogReader _eventLogReader;
 
+        private readonly List<int> _gestureIds;
 
-        private readonly List<int> _GestureIds;
+        private readonly List<long> _baseHeroes;
+        private readonly List<long> _dlcHeroes;
 
-        private readonly List<int> _baseHeroes;
-        private readonly List<int> _dlcHeroes;
+        private readonly List<long> _baseHeroSkins;
+        private readonly List<long> _dlcHeroSkins;
 
-        private readonly List<int> _baseHeroSkins;
-        private readonly List<int> _dlcHeroSkins;
+        private readonly List<long> _baseExpeditions;
+        private readonly List<long> _dlcExpeditions;
 
-        private readonly List<int> _baseExpeditions;
-        private readonly List<int> _dlcExpeditions;
-
-        private readonly List<int> _baseShiftingEarths;
+        private readonly List<long> _baseShiftingEarths;
 
         private readonly EventLogViewModel _eventLogViewModel = new();
         private EventLogWindow _eventLogWindow;
 
-        private static readonly Brush OnColor = Brushes.Chartreuse;
-        private static readonly Brush OffColor = Brushes.Red;
+        private static readonly Brush OnColor = (Brush)new BrushConverter().ConvertFrom("#3DBE5A");
+        private static readonly Brush OffColor = (Brush)new BrushConverter().ConvertFrom("#E8453C");
 
         public EventViewModel(IEventService eventService, IStateService stateService, IItemService itemService,
             IDlcService dlcService, IEzStateService ezStateService, IMultiplayerGuardService multiplayerGuardService,
@@ -62,7 +61,6 @@ namespace NightfarerTool.ViewModels
             _hotkeyManager = hotkeyManager;
             _utilityService = utilityService;
             _eventLogReader = eventLogReader;
-
 
             stateService.Subscribe(State.Loaded, OnGameLoaded);
             stateService.Subscribe(State.NotLoaded, OnGameNotLoaded);
@@ -84,32 +82,30 @@ namespace NightfarerTool.ViewModels
             WarpToRoundtableCommand = new DelegateCommand(() => SafeExecute(WarpToRoundtable));
             WarpToSpiritShelterCommand = new DelegateCommand(() => SafeExecute(WarpToSpiritShelter));
 
-            _GestureIds =
+            _gestureIds =
                 DataLoader.GetSimpleList("Gestures", s => int.Parse(s, CultureInfo.InvariantCulture));
 
             _baseHeroes =
-                DataLoader.GetSimpleList("BaseHeroes", s => int.Parse(s, CultureInfo.InvariantCulture));
+                DataLoader.GetSimpleList("BaseHeroes", s => long.Parse(s, CultureInfo.InvariantCulture));
             _dlcHeroes =
-                DataLoader.GetSimpleList("DlcHeroes", s => int.Parse(s, CultureInfo.InvariantCulture));
+                DataLoader.GetSimpleList("DlcHeroes", s => long.Parse(s, CultureInfo.InvariantCulture));
 
             _baseHeroSkins =
-                DataLoader.GetSimpleList("BaseHeroSkins", s => int.Parse(s, CultureInfo.InvariantCulture));
+                DataLoader.GetSimpleList("BaseHeroSkins", s => long.Parse(s, CultureInfo.InvariantCulture));
             _dlcHeroSkins =
-                DataLoader.GetSimpleList("DlcHeroSkins", s => int.Parse(s, CultureInfo.InvariantCulture));
+                DataLoader.GetSimpleList("DlcHeroSkins", s => long.Parse(s, CultureInfo.InvariantCulture));
 
             _baseExpeditions =
-                DataLoader.GetSimpleList("BaseExpeditions", s => int.Parse(s, CultureInfo.InvariantCulture));
+                DataLoader.GetSimpleList("BaseExpeditions", s => long.Parse(s, CultureInfo.InvariantCulture));
             _dlcExpeditions =
-                DataLoader.GetSimpleList("DlcExpeditions", s => int.Parse(s, CultureInfo.InvariantCulture));
+                DataLoader.GetSimpleList("DlcExpeditions", s => long.Parse(s, CultureInfo.InvariantCulture));
 
             _baseShiftingEarths =
-                DataLoader.GetSimpleList("BaseShiftingEarths", s => int.Parse(s, CultureInfo.InvariantCulture));
-
+                DataLoader.GetSimpleList("BaseShiftingEarths", s => long.Parse(s, CultureInfo.InvariantCulture));
 
             SelectedWeatherType = WeatherTypes.FirstOrDefault();
 
             RegisterHotkeys();
-
 
             _eventLogReader.EntriesReceived += OnLogEntriesReceived;
         }
@@ -157,37 +153,10 @@ namespace NightfarerTool.ViewModels
             set => SetProperty(ref _preOrderGesture, value);
         }
 
-        private bool _preOrderDlcGesture;
-
-        public bool PreOrderDlcGesture
-        {
-            get => _preOrderDlcGesture;
-            set => SetProperty(ref _preOrderDlcGesture, value);
-        }
-
         private void UnlockAllHeroes()
         {
-            UnlockBaseHeroes();
-
-            if (!IsDlcAvailable) return;
-
-            UnlockDlcHeroes();
-        }
-
-        private void UnlockBaseHeroes()
-        {
-            foreach (var baseHeroId in _baseHeroes)
-            {
-                _eventService.SetEvent(baseHeroId, true);
-            }
-        }
-
-        private void UnlockDlcHeroes()
-        {
-            foreach (var dlcHeroId in _dlcHeroes)
-            {
-                _eventService.SetEvent(dlcHeroId, true);
-            }
+            _eventService.SetEvents(_baseHeroes, true);
+            if (IsDlcAvailable) _eventService.SetEvents(_dlcHeroes, true);
         }
 
         private const int GoodsItemType = 3;
@@ -197,13 +166,11 @@ namespace NightfarerTool.ViewModels
 
         private async void UnlockAllHeroSkins()
         {
-            if (!AreOptionsEnabled || _unlockSkinsCancellation != null)
+            if (_unlockSkinsCancellation != null)
                 return;
 
-            UnlockBaseHeroSkins();
-
-            if (IsDlcAvailable)
-                UnlockDlcHeroSkins();
+            _eventService.SetEvents(_baseHeroSkins, true);
+            if (IsDlcAvailable) _eventService.SetEvents(_dlcHeroSkins, true);
 
             var requests = new List<ItemSpawnRequest>();
 
@@ -231,62 +198,16 @@ namespace NightfarerTool.ViewModels
             _unlockSkinsCancellation = null;
         }
 
-        private void UnlockBaseHeroSkins()
-        {
-            foreach (var baseHeroSkinId in _baseHeroSkins)
-            {
-                _eventService.SetEvent(baseHeroSkinId, true);
-            }
-        }
-
-        private void UnlockDlcHeroSkins()
-        {
-            foreach (var dlcHeroSkinId in _dlcHeroSkins)
-            {
-                _eventService.SetEvent(dlcHeroSkinId, true);
-            }
-        }
-
         private void UnlockAllExpeditions()
         {
-            UnlockBaseExpeditions();
-
-            if (!IsDlcAvailable) return;
-
-            UnlockDlcExpeditions();
-        }
-
-        private void UnlockBaseExpeditions()
-        {
-            foreach (var baseExpeditionId in _baseExpeditions)
-            {
-                _eventService.SetEvent(baseExpeditionId, true);
-            }
-        }
-
-        private void UnlockDlcExpeditions()
-        {
-            foreach (var dlcExpeditionId in _dlcExpeditions)
-            {
-                _eventService.SetEvent(dlcExpeditionId, true);
-            }
+            _eventService.SetEvents(_baseExpeditions, true);
+            if (IsDlcAvailable) _eventService.SetEvents(_dlcExpeditions, true);
         }
 
         private void UnlockAllShiftingEarths()
         {
-            UnlockBaseShiftingEarths();
-
-            if (!IsDlcAvailable) return;
-
-            _eventService.SetEvent(6074, true); // Great Hollow
-        }
-
-        private void UnlockBaseShiftingEarths()
-        {
-            foreach (var baseShiftingEarth in _baseShiftingEarths)
-            {
-                _eventService.SetEvent(baseShiftingEarth, true);
-            }
+            _eventService.SetEvents(_baseShiftingEarths, true);
+            if (IsDlcAvailable) _eventService.SetEvent(6074, true); // Great Hollow
         }
 
         private string _setFlagId;
@@ -327,54 +248,6 @@ namespace NightfarerTool.ViewModels
         {
             get => _eventStatusColor;
             set => SetProperty(ref _eventStatusColor, value);
-        }
-
-        private string _dlcClearStatusText;
-
-        public string DlcClearStatusText
-        {
-            get => _dlcClearStatusText;
-            set => SetProperty(ref _dlcClearStatusText, value);
-        }
-
-        private Brush _dlcClearStatusColor;
-
-        public Brush DlcClearStatusColor
-        {
-            get => _dlcClearStatusColor;
-            set => SetProperty(ref _dlcClearStatusColor, value);
-        }
-
-        private string _deactivateMausoleumStatusText;
-
-        public string DeactivateMausoleumStatusText
-        {
-            get => _deactivateMausoleumStatusText;
-            set => SetProperty(ref _deactivateMausoleumStatusText, value);
-        }
-
-        private Brush _deactivateMausoleumStatusColor;
-
-        public Brush DeactivateMausoleumStatusColor
-        {
-            get => _deactivateMausoleumStatusColor;
-            set => SetProperty(ref _deactivateMausoleumStatusColor, value);
-        }
-
-        private string _deactivatePlatformsStatusText;
-
-        public string DeactivatePlatformsStatusText
-        {
-            get => _deactivatePlatformsStatusText;
-            set => SetProperty(ref _deactivatePlatformsStatusText, value);
-        }
-
-        private Brush _deactivatePlatformsStatusColor;
-
-        public Brush DeactivatePlatformsStatusColor
-        {
-            get => _deactivatePlatformsStatusColor;
-            set => SetProperty(ref _deactivatePlatformsStatusColor, value);
         }
 
         private bool _isDrawEventsEnabled;
@@ -479,7 +352,7 @@ namespace NightfarerTool.ViewModels
                 _eventService.ToggleDrawEvents(true);
             }
 
-            if (IsDisableEventsEnabled) _eventService.ToggleDisableEvents(false);
+            if (IsDisableEventsEnabled) _eventService.ToggleDisableEvents(true);
         }
 
 
@@ -497,10 +370,7 @@ namespace NightfarerTool.ViewModels
         private void ApplyEnabledOptions()
         {
             if (IsDrawEventsEnabled)
-            {
                 _eventService.ToggleDrawEvents(true);
-            }
-
             if (IsDisableEventsEnabled)
                 _eventService.ToggleDisableEvents(true);
         }
@@ -530,10 +400,7 @@ namespace NightfarerTool.ViewModels
 
         private void UpdateOptionsAvailability()
         {
-            var wasTabEnabled = IsTabEnabled;
             AreOptionsEnabled = AreToggleWritesReady && _multiplayerGuardService.CanEnableCheats;
-            if (wasTabEnabled != IsTabEnabled)
-                OnPropertyChanged(nameof(IsTabEnabled));
         }
 
         private void OnFadedIn()
@@ -587,7 +454,7 @@ namespace NightfarerTool.ViewModels
 
         private void UnlockGestures()
         {
-            var vm = new GestureSelectionViewModel(_ezStateService, _GestureIds, IsDlcAvailable, PreOrderGesture);
+            var vm = new GestureSelectionViewModel(_ezStateService, _gestureIds, IsDlcAvailable, PreOrderGesture);
             _gestureSelectionWindow?.Close();
             _gestureSelectionWindow = new GestureSelectionWindow
             {
@@ -599,21 +466,14 @@ namespace NightfarerTool.ViewModels
 
         private void UnlockAllGesturesInternal()
         {
-            var vm = new GestureSelectionViewModel(
-                _ezStateService, _GestureIds,
-                IsDlcAvailable, PreOrderGesture);
-
+            var vm = new GestureSelectionViewModel(_ezStateService, _gestureIds, IsDlcAvailable, PreOrderGesture);
             vm.UnlockAllCommand.Execute(null);
         }
 
+        // NumberStyles.Integer already allows leading/trailing spaces, and TryParse(null) is just false
         private void SetEvent()
         {
-            if (string.IsNullOrWhiteSpace(SetFlagId))
-                return;
-
-            string trimmedFlagId = SetFlagId.Trim();
-
-            if (!long.TryParse(trimmedFlagId, NumberStyles.Integer, CultureInfo.InvariantCulture,
+            if (!long.TryParse(SetFlagId, NumberStyles.Integer, CultureInfo.InvariantCulture,
                     out long flagIdValue) || flagIdValue <= 0)
                 return;
 
@@ -622,20 +482,16 @@ namespace NightfarerTool.ViewModels
 
         private void GetEvent()
         {
-            if (string.IsNullOrWhiteSpace(GetFlagId)) return;
-            if (!long.TryParse(GetFlagId.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture,
-                    out long flagIdValue) || flagIdValue <= 0) return;
+            if (!long.TryParse(GetFlagId, NumberStyles.Integer, CultureInfo.InvariantCulture,
+                    out long flagIdValue) || flagIdValue <= 0)
+                return;
 
             var isOn = _eventService.GetEvent(flagIdValue);
             (EventStatusText, EventStatusColor) = isOn ? ("True", OnColor) : ("False", OffColor);
         }
-        
 
         private void SetWeather() =>
             _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.SetWeather(SelectedWeatherType.Type));
-
-        private void SetWeatherByType(sbyte type) =>
-            _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.SetWeather(type));
 
         private void OpenEventLogWindow()
         {
@@ -660,9 +516,6 @@ namespace NightfarerTool.ViewModels
 
         private void OnLogEntriesReceived(List<EventLogEntry> events) =>
             _eventLogViewModel.RefreshEventLogs(events);
-
-        private void GiveStartingFlasks() =>
-            _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.AwardItemsIncludingClients(2000));
 
         private void WarpToRoundtable() =>
             _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.WarpPlayerWithPlayerNo(10, 0, 0, 0, 10004000));

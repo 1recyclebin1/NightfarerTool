@@ -13,31 +13,25 @@ public class EnemyService(IMemoryService memoryService, HookManager hookManager)
 
     
     public void ToggleNoDeath(bool isEnabled) =>
-        memoryService.Write(Offsets.ChrDbgFlags.Base + Offsets.ChrDbgFlags.AllNoDeath, isEnabled);
+        memoryService.Write(ChrDbgFlags.Base + ChrDbgFlags.AllNoDeath, isEnabled);
 
     public void ToggleNoDamage(bool isEnabled) =>
-        memoryService.Write(Offsets.ChrDbgFlags.Base + Offsets.ChrDbgFlags.AllNoDamage, isEnabled);
+        memoryService.Write(ChrDbgFlags.Base + ChrDbgFlags.AllNoDamage, isEnabled);
 
     public void ToggleNoHit(bool isEnabled) =>
-        memoryService.Write(Offsets.ChrDbgFlags.Base + Offsets.ChrDbgFlags.AllNoHit, isEnabled);
+        memoryService.Write(ChrDbgFlags.Base + ChrDbgFlags.AllNoHit, isEnabled);
 
-    public void ToggleNoAttack(bool isEnabled)
-    {
-        memoryService.Write(Offsets.ChrDbgFlags.Base + Offsets.ChrDbgFlags.AllNoAttack, isEnabled);
-    }
+    public void ToggleNoAttack(bool isEnabled) =>
+        memoryService.Write(ChrDbgFlags.Base + ChrDbgFlags.AllNoAttack, isEnabled);
 
-    public void ToggleNoMove(bool isEnabled)
-    {
-        memoryService.Write(Offsets.ChrDbgFlags.Base + Offsets.ChrDbgFlags.AllNoMove, isEnabled);
-    }
+    public void ToggleNoMove(bool isEnabled) =>
+        memoryService.Write(ChrDbgFlags.Base + ChrDbgFlags.AllNoMove, isEnabled);
 
-    public void ToggleDisableAi(bool isEnabled)
-    {
-        memoryService.Write(Offsets.ChrDbgFlags.Base + Offsets.ChrDbgFlags.AllDisableAi, isEnabled);
-    }
+    public void ToggleDisableAi(bool isEnabled) =>
+        memoryService.Write(ChrDbgFlags.Base + ChrDbgFlags.AllDisableAi, isEnabled);
 
     public void ToggleTargetingView(bool isTargetingViewEnabled) =>
-        memoryService.Write(Offsets.TargetView.Base, isTargetingViewEnabled);
+        memoryService.Write(TargetView.Base, isTargetingViewEnabled);
 
     public void ToggleReducedTargetingView(bool isTargetingViewEnabled)
     {
@@ -47,10 +41,10 @@ public class EnemyService(IMemoryService memoryService, HookManager hookManager)
             var maxDist = CodeCaveOffsets.Base + (int)CodeCaveOffsets.TargetView.MaxDist;
             memoryService.Write(maxDist, 100.0f * 100.0f);
             var codeBytes = AsmLoader.GetAsmBytes(AsmScript.ReduceTargetView);
-            var bytes = BitConverter.GetBytes(Offsets.WorldChrMan.Base);
-            var hook = Offsets.Hooks.BlueTargetView;
+            var bytes = BitConverter.GetBytes(WorldChrMan.Base);
+            var hook = Hooks.BlueTargetView;
             
-            AsmHelper.WriteImmediateDwords(codeBytes, new[] { (Offsets.WorldChrMan.PlayerIns, 0x4F + 3) });
+            AsmHelper.WriteImmediateDwords(codeBytes, new[] { (WorldChrMan.PlayerIns, 0x4F + 3) });
             
             Array.Copy(bytes, 0, codeBytes, 0x42 + 2, 8);
             AsmHelper.WriteRelativeOffsets(codeBytes, new[]
@@ -83,7 +77,7 @@ public class EnemyService(IMemoryService memoryService, HookManager hookManager)
         var currentIdx = CodeCaveOffsets.Base + CodeCaveOffsets.CurrentIdx;
         var shouldRunFlag = CodeCaveOffsets.Base + CodeCaveOffsets.ShouldRun;
         var code = CodeCaveOffsets.Base + CodeCaveOffsets.ForceActSequence;
-        var hookLoc = Offsets.Hooks.GetForceActIdx;
+        var hookLoc = Hooks.GetForceActIdx;
 
         for (int i = 0; i < actSequence.Length; i++)
         {
@@ -130,10 +124,8 @@ public class EnemyService(IMemoryService memoryService, HookManager hookManager)
     
 
     public void ToggleDrawNavigationRoute(bool isDrawNavigationRouteEnabled) => 
-        memoryService.Write(Offsets.DrawPathing.Base, isDrawNavigationRouteEnabled);
+        memoryService.Write(DrawPathing.Base, isDrawNavigationRouteEnabled);
     
-    public void ToggleDeloadAll(bool isEnabled)
-    {
-        memoryService.Write(Offsets.ChrDbgFlags.Base + Offsets.ChrDbgFlags.AllDeload, isEnabled);
-    }
+    public void ToggleDeloadAll(bool isEnabled) =>
+        memoryService.Write(ChrDbgFlags.Base + ChrDbgFlags.AllDeload, isEnabled);
 }

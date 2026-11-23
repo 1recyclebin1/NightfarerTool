@@ -88,10 +88,10 @@
                             <TextBlock TextWrapping="Wrap" >
                                 <Run Text="ID: " /><Run Text="{Binding AnimationId}" FontWeight="SemiBold" />
                                 <LineBreak/>
-                                <Run Text="Last used: " /><Run Text="{Binding TimeSinceLastAttack, StringFormat=F1}" />
+                                <Run Text="Last used: " /><Run Text="{Binding TimeSinceLastAttack, StringFormat={}{0:0.0;-0.0;0.0}}" />
                                 <Run Text="s" Foreground="#ccf1ff"/>
                                 <LineBreak/>
-                                <Run Text="Cooldown: " /><Run Text="{Binding Cooldown, StringFormat=F1}" />
+                                <Run Text="Cooldown: " /><Run Text="{Binding Cooldown, StringFormat={}{0:0.0;-0.0;0.0}}" />
                                 <Run Text="s" Foreground="#ccefff"/>
                             </TextBlock>
                         </Border>

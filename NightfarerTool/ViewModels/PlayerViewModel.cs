@@ -3,10 +3,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Input;
-using System.Windows.Media;
 using NightfarerTool.Core;
 using NightfarerTool.Enums;
-using NightfarerTool.GameIds;
 using NightfarerTool.Interfaces;
 using NightfarerTool.Memory;
 using NightfarerTool.Models;
@@ -23,13 +21,13 @@ namespace NightfarerTool.ViewModels
         private float _playerDesiredSpeed = -1f;
         private const float DefaultSpeed = 1f;
         private const float Epsilon = 0.0001f;
+        private const int MaxLevel = 15;
 
         private bool _pauseUpdates = true;
 
         private Heroes.HeroId _currentHeroId;
 
         private readonly IPlayerService _playerService;
-        private readonly IParamService _paramService;
         private readonly IMultiplayerGuardService _multiplayerGuardService;
 
         private CharacterState _pendingRestoreState;
@@ -37,16 +35,9 @@ namespace NightfarerTool.ViewModels
         private readonly CharacterState _saveState2 = new();
 
         private readonly HotkeyManager _hotkeyManager;
-        private readonly IEventService _eventService;
-        private readonly ISpEffectService _spEffectService;
-        private readonly IEmevdService _emevdService;
-        private readonly IDlcService _dlcService;
-        private readonly IEzStateService _ezStateService;
         private readonly IGameTickService _gameTickService;
         private readonly IDamageService _damageService;
         private readonly IChrInsService _chrInsService;
-
-        public static readonly long[] NewGameEventIds = [50, 51, 52, 53, 54, 55, 56, 57];
 
         public RevenantSummonViewModel[] RevenantSummons { get; } =
         [
@@ -65,23 +56,18 @@ namespace NightfarerTool.ViewModels
 
 
         public PlayerViewModel(IPlayerService playerService, IStateService stateService, HotkeyManager hotkeyManager,
-            IEventService eventService, ISpEffectService spEffectService, IEmevdService emevdService,
-            IDlcService dlcService, IEzStateService ezStateService, IGameTickService gameTickService,
-            IParamService paramService, IMultiplayerGuardService multiplayerGuardService, IDamageService damageService,
-            IChrInsService chrInsService)
+            IGameTickService gameTickService, IMultiplayerGuardService multiplayerGuardService,
+            IDamageService damageService, IChrInsService chrInsService)
         {
             _playerService = playerService;
             _hotkeyManager = hotkeyManager;
-            _eventService = eventService;
-            _spEffectService = spEffectService;
-            _emevdService = emevdService;
-            _dlcService = dlcService;
-            _ezStateService = ezStateService;
             _gameTickService = gameTickService;
-            _paramService = paramService;
             _multiplayerGuardService = multiplayerGuardService;
             _damageService = damageService;
             _chrInsService = chrInsService;
+
+            foreach (var summon in RevenantSummons)
+                summon.OnHeal = HealRevenantSummon;
 
             RegisterHotkeys();
 
@@ -94,13 +80,13 @@ namespace NightfarerTool.ViewModels
             stateService.Subscribe(State.CheatsChecking, UpdateOptionsAvailability);
 
 
-            SetRfbsCommand = new DelegateCommand(() => SafeExecute(SetRfbs));
-            SetMaxHpCommand = new DelegateCommand(() => SafeExecute(SetMaxHp));
+            SetRfbsCommand = new DelegateCommand(() => SafeExecute(_playerService.SetRfbs));
+            SetMaxHpCommand = new DelegateCommand(() => SafeExecute(_playerService.SetFullHp));
             SetCustomHpCommand = new DelegateCommand(() => SafeExecute(SetCustomHp));
-            DieCommand = new DelegateCommand(() => SafeExecute(Die));
+            DieCommand = new DelegateCommand(() => SafeExecute(() => _playerService.SetHp(0)));
 
-            EmptyFpCommand = new DelegateCommand(() => SafeExecute(EmptyFp));
-            SetMaxFpCommand = new DelegateCommand(() => SafeExecute(SetMaxFp));
+            EmptyFpCommand = new DelegateCommand(() => SafeExecute(() => _playerService.SetFp(0)));
+            SetMaxFpCommand = new DelegateCommand(() => SafeExecute(_playerService.SetFullFp));
             SetCustomFpCommand = new DelegateCommand(() => SafeExecute(SetCustomFp));
 
             SavePositionCommand = new DelegateCommand(parameter => SafeExecute(() => SavePosition(parameter)));
@@ -108,8 +94,8 @@ namespace NightfarerTool.ViewModels
 
             GiveCurrencyCommand = new DelegateCommand(() => SafeExecute(GiveCurrency));
 
-            SetMaxLevelCommand = new DelegateCommand(() => SafeExecute(SetMaxLevel));
-            SetRuneLevelOneCommand = new DelegateCommand(() => SafeExecute(SetRuneLevelOne));
+            SetMaxLevelCommand = new DelegateCommand(() => SafeExecute(() => _playerService.SetLevel(MaxLevel)));
+            SetLevelOneCommand = new DelegateCommand(() => SafeExecute(() => _playerService.SetLevel(1)));
             LevelUpCommand = new DelegateCommand(() => SafeExecute(LevelUp));
             ChangeHeroCommand = new DelegateCommand(() => SafeExecute(ChangeHero));
 
@@ -222,10 +208,9 @@ namespace NightfarerTool.ViewModels
         public ICommand RestorePositionCommand { get; set; }
 
         public ICommand GiveCurrencyCommand { get; set; }
-        public ICommand RestCommand { get; set; }
 
         public ICommand SetMaxLevelCommand { get; set; }
-        public ICommand SetRuneLevelOneCommand { get; set; }
+        public ICommand SetLevelOneCommand { get; set; }
         public ICommand LevelUpCommand { get; set; }
 
         public ICommand ChangeHeroCommand { get; set; }
@@ -240,14 +225,6 @@ namespace NightfarerTool.ViewModels
         {
             get => _areOptionsEnabled;
             set => SetProperty(ref _areOptionsEnabled, value);
-        }
-
-        private bool _isDlcAvailable;
-
-        public bool IsDlcAvailable
-        {
-            get => _isDlcAvailable;
-            set => SetProperty(ref _isDlcAvailable, value);
         }
 
         private int _currentHp;
@@ -422,30 +399,6 @@ namespace NightfarerTool.ViewModels
             set => SetProperty(ref _isStateIncluded, value);
         }
 
-        private float _posX;
-
-        public float PosX
-        {
-            get => _posX;
-            set => SetProperty(ref _posX, value);
-        }
-
-        private float _posY;
-
-        public float PosY
-        {
-            get => _posY;
-            set => SetProperty(ref _posY, value);
-        }
-
-        private float _posZ;
-
-        public float PosZ
-        {
-            get => _posZ;
-            set => SetProperty(ref _posZ, value);
-        }
-
         private bool _isNoDeathEnabled;
 
         public bool IsNoDeathEnabled
@@ -506,7 +459,7 @@ namespace NightfarerTool.ViewModels
             {
                 if (TrySetGuardedProperty(ref _isInfiniteConsumablesEnabled, value, _multiplayerGuardService) &&
                     AreToggleWritesReady)
-                    _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.InfiniteGoods, _isInfiniteConsumablesEnabled);
+                    _playerService.ToggleDebugFlag(ChrDbgFlags.InfiniteGoods, _isInfiniteConsumablesEnabled);
             }
         }
 
@@ -533,7 +486,7 @@ namespace NightfarerTool.ViewModels
             {
                 if (TrySetGuardedProperty(ref _isOneShotEnabled, value, _multiplayerGuardService) &&
                     AreToggleWritesReady)
-                    _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.OneShot, _isOneShotEnabled);
+                    _playerService.ToggleDebugFlag(ChrDbgFlags.OneShot, _isOneShotEnabled);
             }
         }
 
@@ -559,7 +512,7 @@ namespace NightfarerTool.ViewModels
             {
                 if (TrySetGuardedProperty(ref _isSilentEnabled, value, _multiplayerGuardService) &&
                     AreToggleWritesReady)
-                    _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.Silent, _isSilentEnabled, true);
+                    _playerService.ToggleDebugFlag(ChrDbgFlags.Silent, _isSilentEnabled, true);
             }
         }
 
@@ -572,7 +525,7 @@ namespace NightfarerTool.ViewModels
             {
                 if (TrySetGuardedProperty(ref _isHiddenEnabled, value, _multiplayerGuardService) &&
                     AreToggleWritesReady)
-                    _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.Hidden, _isHiddenEnabled, true);
+                    _playerService.ToggleDebugFlag(ChrDbgFlags.Hidden, _isHiddenEnabled, true);
             }
         }
 
@@ -644,11 +597,7 @@ namespace NightfarerTool.ViewModels
         public Ingredient MixcraftIngredient1
         {
             get => _mixcraftIngredient1;
-            set
-            {
-                if (!_multiplayerGuardService.CanEnableCheats) return;
-                SetMixcraftIngredient(ref _mixcraftIngredient1, value, 0, nameof(MixcraftIngredient1));
-            }
+            set => SetMixcraftIngredient(ref _mixcraftIngredient1, value, 0, nameof(MixcraftIngredient1));
         }
 
         private Ingredient _mixcraftIngredient2;
@@ -656,11 +605,7 @@ namespace NightfarerTool.ViewModels
         public Ingredient MixcraftIngredient2
         {
             get => _mixcraftIngredient2;
-            set
-            {
-                if (!_multiplayerGuardService.CanEnableCheats) return;
-                SetMixcraftIngredient(ref _mixcraftIngredient2, value, 1, nameof(MixcraftIngredient2));
-            }
+            set => SetMixcraftIngredient(ref _mixcraftIngredient2, value, 1, nameof(MixcraftIngredient2));
         }
 
         private Ingredient _mixcraftIngredient3;
@@ -668,20 +613,16 @@ namespace NightfarerTool.ViewModels
         public Ingredient MixcraftIngredient3
         {
             get => _mixcraftIngredient3;
-            set
-            {
-                if (!_multiplayerGuardService.CanEnableCheats) return;
-                SetMixcraftIngredient(ref _mixcraftIngredient3, value, 2, nameof(MixcraftIngredient3));
-            }
+            set => SetMixcraftIngredient(ref _mixcraftIngredient3, value, 2, nameof(MixcraftIngredient3));
         }
 
 
-        private int _runeLevel;
+        private int _level;
 
-        public int RuneLevel
+        public int Level
         {
-            get => _runeLevel;
-            private set => SetProperty(ref _runeLevel, value);
+            get => _level;
+            private set => SetProperty(ref _level, value);
         }
 
         private int _vigor;
@@ -798,7 +739,7 @@ namespace NightfarerTool.ViewModels
                 if (SetProperty(ref _playerSpeed, value))
                 {
                     _playerService.SetSpeed(value);
-                    if (IsRememberSpeedEnabled && Math.Abs(value - DefaultSpeed) > Epsilon)
+                    if (IsRememberSpeedEnabled && !IsApproximately(value, DefaultSpeed))
                         SettingsManager.Default.PlayerSpeed = value;
                 }
             }
@@ -812,23 +753,13 @@ namespace NightfarerTool.ViewModels
             get => _isRememberSpeedEnabled;
             set
             {
-                if (SetProperty(ref _isRememberSpeedEnabled, value))
-                {
-                    if (_isRememberSpeedEnabled)
-                    {
-                        SettingsManager.Default.RememberPlayerSpeed = _isRememberSpeedEnabled;
+                if (!SetProperty(ref _isRememberSpeedEnabled, value)) return;
 
-                        if (Math.Abs(PlayerSpeed - DefaultSpeed) > Epsilon)
-                        {
-                            SettingsManager.Default.PlayerSpeed = PlayerSpeed;
-                        }
-                    }
-                    else
-                    {
-                        SettingsManager.Default.PlayerSpeed = DefaultSpeed;
-                        SettingsManager.Default.RememberPlayerSpeed = _isRememberSpeedEnabled;
-                    }
-                }
+                SettingsManager.Default.RememberPlayerSpeed = value;
+                if (!value)
+                    SettingsManager.Default.PlayerSpeed = DefaultSpeed;
+                else if (!IsApproximately(PlayerSpeed, DefaultSpeed))
+                    SettingsManager.Default.PlayerSpeed = PlayerSpeed;
             }
         }
 
@@ -885,8 +816,6 @@ namespace NightfarerTool.ViewModels
             }
         }
 
-        public void SetSpeed(float value) => PlayerSpeed = value;
-
         #endregion
 
         #region Private Methods
@@ -912,7 +841,7 @@ namespace NightfarerTool.ViewModels
         private void ApplyEnabledOptions()
         {
             if (IsSetRfbsOnLoadEnabled)
-                SetRfbs();
+                _playerService.SetRfbs();
             if (IsNoDeathEnabled)
                 _playerService.ToggleNoDeath(true);
             if (IsHpLocked)
@@ -1003,7 +932,6 @@ namespace NightfarerTool.ViewModels
             RefreshHeroStats(true);
             _gameTickService.Subscribe(PlayerTick);
             _pauseUpdates = false;
-            IsDlcAvailable = _dlcService.IsDlcAvailable;
         }
 
         private void OnFadedIn()
@@ -1025,63 +953,6 @@ namespace NightfarerTool.ViewModels
 
         private void OnGameFirstLoaded()
         {
-            if (IsInfiniteConsumablesEnabled)
-            {
-                if (_multiplayerGuardService.CanEnableCheats)
-                    _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.InfiniteGoods, true);
-                else
-                    IsInfiniteConsumablesEnabled = false;
-            }
-
-            if (IsOneShotEnabled)
-            {
-                if (_multiplayerGuardService.CanEnableCheats)
-                    _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.OneShot, true);
-                else
-                    IsOneShotEnabled = false;
-            }
-
-            if (IsInfinitePoiseEnabled)
-            {
-                if (_multiplayerGuardService.CanEnableCheats)
-                    _playerService.ToggleInfinitePoise(true);
-                else
-                    IsInfinitePoiseEnabled = false;
-            }
-
-            if (IsSilentEnabled)
-            {
-                if (_multiplayerGuardService.CanEnableCheats)
-                    _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.Silent, true);
-                else
-                    IsSilentEnabled = false;
-            }
-
-            if (IsHiddenEnabled)
-            {
-                if (_multiplayerGuardService.CanEnableCheats)
-                    _playerService.ToggleDebugFlag(Offsets.ChrDbgFlags.Hidden, true);
-                else
-                    IsHiddenEnabled = false;
-            }
-
-            if (IsDamageMultiplierEnabled)
-            {
-                if (_multiplayerGuardService.CanEnableCheats)
-                    _damageService.ToggleDamageMultiplier(true, OutgoingDamageMultiplier, IncomingDamageMultiplier);
-                else
-                    IsDamageMultiplierEnabled = false;
-            }
-
-            if (IsPoiseDamageMultiplierEnabled)
-            {
-                if (_multiplayerGuardService.CanEnableCheats)
-                    _damageService.TogglePoiseDamageMultiplier(true, OutgoingPoiseDamageMultiplier,
-                        IncomingDamageMultiplier);
-                else
-                    IsPoiseDamageMultiplierEnabled = false;
-            }
-
             _pauseUpdates = false;
         }
 
@@ -1103,24 +974,18 @@ namespace NightfarerTool.ViewModels
             void Register(HotkeyActions hotkey, Action action) =>
                 _hotkeyManager.RegisterAction(hotkey, () => SafeExecute(action));
 
-            Register(HotkeyActions.SetMaxFp,
-                SetMaxFp);
-            Register(HotkeyActions.EmptyFp,
-                EmptyFp);
-            Register(HotkeyActions.PlayerSetCustomFp,
-                SetCustomFp);
-            Register(HotkeyActions.PlayerLevelUp,
-                LevelUp);
-            Register(HotkeyActions.GiveCurrency,
-                GiveCurrency);
-            Register(HotkeyActions.ChangeHero,
-                ChangeHero);
+            Register(HotkeyActions.SetMaxFp, _playerService.SetFullFp);
+            Register(HotkeyActions.EmptyFp, () => _playerService.SetFp(0));
+            Register(HotkeyActions.PlayerSetCustomFp, SetCustomFp);
+            Register(HotkeyActions.PlayerLevelUp, LevelUp);
+            Register(HotkeyActions.GiveCurrency, GiveCurrency);
+            Register(HotkeyActions.ChangeHero, ChangeHero);
             _hotkeyManager.RegisterAction(HotkeyActions.NoSkillCooldown,
                 () => IsNoSkillCooldownEnabled = !IsNoSkillCooldownEnabled);
             _hotkeyManager.RegisterAction(HotkeyActions.NoUltimateCooldown,
                 () => IsNoUltimateCooldownEnabled = !IsNoUltimateCooldownEnabled);
-            Register(HotkeyActions.SetRfbs, SetRfbs);
-            Register(HotkeyActions.SetMaxHp, SetMaxHp);
+            Register(HotkeyActions.SetRfbs, _playerService.SetRfbs);
+            Register(HotkeyActions.SetMaxHp, _playerService.SetFullHp);
             Register(HotkeyActions.SavePos1, () => SavePosition(0));
             Register(HotkeyActions.SavePos2, () => SavePosition(1));
             Register(HotkeyActions.RestorePos1, () => RestorePosition(0));
@@ -1141,10 +1006,8 @@ namespace NightfarerTool.ViewModels
             _hotkeyManager.RegisterAction(HotkeyActions.Silent, () => { IsSilentEnabled = !IsSilentEnabled; });
             _hotkeyManager.RegisterAction(HotkeyActions.Hidden, () => { IsHiddenEnabled = !IsHiddenEnabled; });
             Register(HotkeyActions.TogglePlayerSpeed, ToggleSpeed);
-            Register(HotkeyActions.IncreasePlayerSpeed,
-                () => SetSpeed(Math.Min(10, PlayerSpeed + 0.25f)));
-            Register(HotkeyActions.DecreasePlayerSpeed,
-                () => SetSpeed(Math.Max(0, PlayerSpeed - 0.25f)));
+            Register(HotkeyActions.IncreasePlayerSpeed, () => PlayerSpeed = Math.Min(10, PlayerSpeed + 0.25f));
+            Register(HotkeyActions.DecreasePlayerSpeed, () => PlayerSpeed = Math.Max(0, PlayerSpeed - 0.25f));
             Register(HotkeyActions.PlayerSetCustomHp, SetCustomHp);
             _hotkeyManager.RegisterAction(HotkeyActions.NoHit, () => { IsNoHitEnabled = !IsNoHitEnabled; });
             _hotkeyManager.RegisterAction(HotkeyActions.HealOverTime, () => { IsHotEnabled = !IsHotEnabled; });
@@ -1153,8 +1016,8 @@ namespace NightfarerTool.ViewModels
                 () => { IsSetRfbsOnLoadEnabled = !IsSetRfbsOnLoadEnabled; });
             _hotkeyManager.RegisterAction(HotkeyActions.NoRuneLossOnDeath,
                 () => { IsNoRuneLossEnabled = !IsNoRuneLossEnabled; });
-            Register(HotkeyActions.Level1, SetRuneLevelOne);
-            Register(HotkeyActions.MaxLevel, SetMaxLevel);
+            Register(HotkeyActions.Level1, () => _playerService.SetLevel(1));
+            Register(HotkeyActions.MaxLevel, () => _playerService.SetLevel(MaxLevel));
             _hotkeyManager.RegisterAction(HotkeyActions.FpRegen, () => { IsFpRegenEnabled = !IsFpRegenEnabled; });
             _hotkeyManager.RegisterAction(HotkeyActions.LockHp, () => { IsHpLocked = !IsHpLocked; });
         }
@@ -1194,9 +1057,6 @@ namespace NightfarerTool.ViewModels
 
         private void ChangeHero()
         {
-            if (!_multiplayerGuardService.CanEnableCheats) return;
-            if (!AreOptionsEnabled || _pauseUpdates) return;
-
             _playerService.ChangeHero(SelectedHeroId, SelectedOutfit);
             RefreshHeroStats(true);
         }
@@ -1220,7 +1080,6 @@ namespace NightfarerTool.ViewModels
 
         private void TryApplyHot()
         {
-            if (!_multiplayerGuardService.CanEnableCheats) return;
             int currentHp = _playerService.GetCurrentHp();
             int maxHp = _playerService.GetMaxHp();
 
@@ -1231,7 +1090,6 @@ namespace NightfarerTool.ViewModels
 
         private void TryApplyFpRegen()
         {
-            if (!_multiplayerGuardService.CanEnableCheats) return;
             int currentFp = _playerService.GetCurrentFp();
             int maxFp = _playerService.GetMaxFp();
 
@@ -1242,7 +1100,6 @@ namespace NightfarerTool.ViewModels
 
         private void TryApplyNoSkillCooldown()
         {
-            if (!_multiplayerGuardService.CanEnableCheats) return;
             float currentSkillCooldown = _playerService.GetCurrentSkillTimer();
             float maxSkillCooldown = _playerService.GetMaxSkillTimer();
 
@@ -1252,7 +1109,6 @@ namespace NightfarerTool.ViewModels
 
         private void TryApplyNoUltimateCooldown()
         {
-            if (!_multiplayerGuardService.CanEnableCheats) return;
             float currentUltimateCooldown = _playerService.GetCurrentUltimateTimer();
             float maxUltimateCooldown = _playerService.GetMaxUltimateTimer();
 
@@ -1263,12 +1119,12 @@ namespace NightfarerTool.ViewModels
         private void RefreshHeroStats(bool refresh = false)
         {
             var heroId = _playerService.GetHeroId();
-            int runeLevel = _playerService.GetRuneLevel();
+            int level = _playerService.GetLevel();
 
-            if (!refresh && CurrentHeroId == heroId && RuneLevel == runeLevel) return;
+            if (!refresh && CurrentHeroId == heroId && Level == level) return;
 
             CurrentHeroId = heroId;
-            RuneLevel = runeLevel;
+            Level = level;
             LoadStats();
         }
 
@@ -1297,8 +1153,6 @@ namespace NightfarerTool.ViewModels
                 summon.Update(
                     _chrInsService.GetCurrentHp(entry.ChrIns),
                     _chrInsService.GetMaxHp(entry.ChrIns));
-
-                summon.OnHeal = HealRevenantSummon;
             }
         }
 
@@ -1352,11 +1206,9 @@ namespace NightfarerTool.ViewModels
             Arcane = stats.Arcane;
         }
 
-        private ChrInsEntry GetRevenantSummon(RevenantSummonViewModel summon)
+        private void HealRevenantSummon(RevenantSummonViewModel summon)
         {
-            if (!_multiplayerGuardService.CanEnableCheats) return null;
-            if (!AreOptionsEnabled || _pauseUpdates || !IsRevenant)
-                return null;
+            if (!AreOptionsEnabled || _pauseUpdates || !IsRevenant) return;
 
             var entries = _chrInsService.GetNearbyChrInsEntries()
                 .Where(entry =>
@@ -1365,14 +1217,8 @@ namespace NightfarerTool.ViewModels
                 .Take(2)
                 .ToArray();
 
-            return entries.Length == 1 ? entries[0] : null;
-        }
-
-        private void HealRevenantSummon(RevenantSummonViewModel summon)
-        {
-            if (!_multiplayerGuardService.CanEnableCheats) return;
-            var entry = GetRevenantSummon(summon);
-            if (entry == null) return;
+            if (entries.Length != 1) return;
+            var entry = entries[0];
 
             int currentHp = _chrInsService.GetCurrentHp(entry.ChrIns);
             int maxHp = _chrInsService.GetMaxHp(entry.ChrIns);
@@ -1383,34 +1229,8 @@ namespace NightfarerTool.ViewModels
             summon.Update(_chrInsService.GetCurrentHp(entry.ChrIns), maxHp);
         }
 
-        private void SetRfbs()
-        {
-            _playerService.SetRfbs();
-        }
-
-        private void SetMaxHp()
-        {
-            if (!_multiplayerGuardService.CanEnableCheats) return;
-            _playerService.SetFullHp();
-        }
-
-        private void SetMaxFp()
-        {
-            if (!_multiplayerGuardService.CanEnableCheats) return;
-            _playerService.SetFullFp();
-        }
-
-        private void EmptyFp()
-        {
-            if (!_multiplayerGuardService.CanEnableCheats) return;
-            _playerService.SetFp(0);
-        }
-
-        private void Die() => _playerService.SetHp(0);
-
         private void SetCustomHp()
         {
-            if (!_multiplayerGuardService.CanEnableCheats) return;
             if (!_customHpHasBeenSet) return;
             var (customHp, error) = ParseCustomVal(CustomHp, CurrentMaxHp);
             if (customHp == null)
@@ -1429,7 +1249,6 @@ namespace NightfarerTool.ViewModels
 
         private void SetCustomFp()
         {
-            if (!_multiplayerGuardService.CanEnableCheats) return;
             if (!_customFpHasBeenSet) return;
             var (customFp, error) = ParseCustomVal(CustomFp, CurrentMaxFp);
             if (customFp == null)
@@ -1468,7 +1287,6 @@ namespace NightfarerTool.ViewModels
 
         private void SavePosition(object parameter)
         {
-            if (!_multiplayerGuardService.CanEnableCheats) return;
             int index = Convert.ToInt32(parameter);
             var state = index == 0 ? _saveState1 : _saveState2;
             if (index == 0) IsPos1Saved = true;
@@ -1487,17 +1305,12 @@ namespace NightfarerTool.ViewModels
 
         private void RestorePosition(object parameter)
         {
-            if (!_multiplayerGuardService.CanEnableCheats) return;
             int index = Convert.ToInt32(parameter);
 
-            if (!AreOptionsEnabled || _pauseUpdates) return;
             if (index == 0 && !IsPos1Saved) return;
             if (index == 1 && !IsPos2Saved) return;
 
-            if (!_playerService.RestorePos(index, out bool requiresLoading))
-            {
-                return;
-            }
+            if (!_playerService.RestorePos(index, out bool requiresLoading)) return;
 
             var saved = index == 0 ? _saveState1 : _saveState2;
             if (!IsStateIncluded || !saved.IncludesState) return;
@@ -1509,23 +1322,18 @@ namespace NightfarerTool.ViewModels
 
         private void RestoreSavedState()
         {
-            if (!_multiplayerGuardService.CanEnableCheats) return;
-            if (_pendingRestoreState != null)
-            {
-                var state = _pendingRestoreState;
-                _pendingRestoreState = null;
+            if (_pendingRestoreState == null) return;
 
-                _playerService.SetHp(state.Hp);
-                _playerService.SetFp(state.Fp);
-                _playerService.SetSp(state.Sp);
-            }
+            var state = _pendingRestoreState;
+            _pendingRestoreState = null;
+
+            _playerService.SetHp(state.Hp);
+            _playerService.SetFp(state.Fp);
+            _playerService.SetSp(state.Sp);
         }
 
         private void GiveCurrency()
         {
-            if (!_multiplayerGuardService.CanEnableCheats) return;
-            if (!AreOptionsEnabled || _pauseUpdates) return;
-
             switch (SelectedCurrency)
             {
                 case Currency.Runes:
@@ -1544,17 +1352,14 @@ namespace NightfarerTool.ViewModels
 
         private void ToggleSpeed()
         {
-            if (!_multiplayerGuardService.CanEnableCheats) return;
-            if (!AreOptionsEnabled) return;
-
             if (!IsApproximately(PlayerSpeed, DefaultSpeed))
             {
                 _playerDesiredSpeed = PlayerSpeed;
-                SetSpeed(DefaultSpeed);
+                PlayerSpeed = DefaultSpeed;
             }
             else if (_playerDesiredSpeed >= 0)
             {
-                SetSpeed(_playerDesiredSpeed);
+                PlayerSpeed = _playerDesiredSpeed;
             }
         }
 
@@ -1573,44 +1378,11 @@ namespace NightfarerTool.ViewModels
         }
 
 
-        private void SetRuneLevelOne()
-        {
-            if (!_multiplayerGuardService.CanEnableCheats) return;
-            _playerService.SetRuneLevel(1);
-        }
-
         private void LevelUp()
         {
-            if (!_multiplayerGuardService.CanEnableCheats) return;
-            var currentLevel = _playerService.GetRuneLevel();
-            if (currentLevel < 1 || currentLevel >= 15) return;
-            _playerService.SetRuneLevel(currentLevel + 1);
-        }
-
-        private void SetMaxLevel()
-        {
-            if (!_multiplayerGuardService.CanEnableCheats) return;
-            _playerService.SetRuneLevel(15);
-        }
-
-
-        private static readonly Brush FoundColour = Brushes.Chartreuse;
-        private static readonly Brush NotFoundColour = Brushes.Red;
-
-        private string _playerInsText;
-
-        public string PlayerInsText
-        {
-            get => _playerInsText;
-            set => SetProperty(ref _playerInsText, value);
-        }
-
-        private Brush _playerInsColour;
-
-        public Brush PlayerInsColour
-        {
-            get => _playerInsColour;
-            set => SetProperty(ref _playerInsColour, value);
+            var currentLevel = _playerService.GetLevel();
+            if (currentLevel < 1 || currentLevel >= MaxLevel) return;
+            _playerService.SetLevel(currentLevel + 1);
         }
 
         #endregion

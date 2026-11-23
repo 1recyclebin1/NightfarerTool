@@ -55,9 +55,9 @@ namespace NightfarerTool
             IParamService paramService = new ParamService(_memoryService);
             IChrInsService chrInsService = new ChrInsService(_memoryService);
             IPlayerService playerService =
-                new PlayerService(_memoryService, hookManager, paramService, chrInsService, actionRequestService);
-            IMultiplayerGuardService multiplayerGuardService = new MultiplayerGuardService(_memoryService, hookManager, _stateService,
-                playerService.TryGetSteamFriend);
+                new PlayerService(_memoryService, hookManager, chrInsService, actionRequestService);
+            IMultiplayerGuardService multiplayerGuardService =
+                new MultiplayerGuardService(_memoryService, hookManager, _stateService);
             _multiplayerGuardService = multiplayerGuardService;
             _stateService.Subscribe(State.Detached, () => multiplayerGuardService.ResetSession());
             _stateService.Subscribe(State.Attached, () =>
@@ -93,9 +93,7 @@ namespace NightfarerTool
             _dlcService = new DlcService(_memoryService);
 
             PlayerViewModel playerViewModel = new PlayerViewModel(
-                playerService, _stateService, hotkeyManager,
-                eventService, spEffectService, emevdService,
-                _dlcService, ezStateService, gameTickService, paramService, multiplayerGuardService, damageService,
+                playerService, _stateService, hotkeyManager, gameTickService, multiplayerGuardService, damageService,
                 chrInsService
             );
 
@@ -120,11 +118,11 @@ namespace NightfarerTool
             UtilityViewModel utilityViewModel = new UtilityViewModel(
                 utilityService, _stateService, ezStateService,
                 playerService, hotkeyManager, playerViewModel,
-                _dlcService, spEffectService, paramService, multiplayerGuardService, eventService
+                _dlcService, multiplayerGuardService, eventService
             );
 
             ItemViewModel itemViewModel = new ItemViewModel(
-                itemService, _dlcService, _stateService, eventService, multiplayerGuardService, playerService, gameTickService, hotkeyManager
+                itemService, _dlcService, _stateService, multiplayerGuardService, playerService, gameTickService, hotkeyManager
             );
 
             AdvancedViewModel advancedViewModel = new AdvancedViewModel(

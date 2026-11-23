@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
@@ -37,6 +37,9 @@ public class AdvancedViewModel : BaseViewModel
     private ChrInsWindow _chrInsWindow;
 
     private ParamEditorWindow _paramEditorWindow;
+
+    private CharacterLogViewModel _characterLogViewModel;
+    private CharacterLogWindow _characterLogWindow;
 
     private readonly IPlayerService _playerService;
     private readonly IMultiplayerGuardService _multiplayerGuardService;
@@ -78,6 +81,7 @@ public class AdvancedViewModel : BaseViewModel
         AboutSpEffectsCommand = new DelegateCommand(ShowAboutSpEffects);
         OpenAiWindowCommand = new DelegateCommand(() => SafeExecute(OpenAiWindow));
         InjectScriptCommand = new DelegateCommand(() => SafeExecute(InjectScript));
+        OpenCharacterLogWindowCommand = new DelegateCommand(() => SafeExecute(OpenCharacterLogWindow));
 
         _paramEditorViewModel = new ParamEditorViewModel(paramRepository, paramService);
         _chrInsWindowViewModel =
@@ -93,23 +97,12 @@ public class AdvancedViewModel : BaseViewModel
     public ICommand RemoveSpEffectCommand { get; set; }
     public ICommand AboutSpEffectsCommand { get; set; }
     public ICommand OpenAiWindowCommand { get; set; }
+    public ICommand OpenCharacterLogWindowCommand { get; set; }
     public ICommand InjectScriptCommand { get; set; }
 
     #endregion
 
     #region Properties
-
-    public ObservableCollection<KeyValuePair<string, int>> ChrTypes { get; } = new(
-        Enum.GetValues(typeof(ChrType)).Cast<ChrType>()
-            .Select(v => new KeyValuePair<string, int>(v.ToString(), (int)v)));
-
-    public ObservableCollection<KeyValuePair<string, int>> CharacterTypes { get; } = new(
-        Enum.GetValues(typeof(CharacterType)).Cast<CharacterType>()
-            .Select(v => new KeyValuePair<string, int>(v.ToString(), (int)v)));
-
-    public ObservableCollection<KeyValuePair<string, int>> TeamTypes { get; } = new(
-        Enum.GetValues(typeof(TeamType)).Cast<TeamType>()
-            .Select(v => new KeyValuePair<string, int>(v.ToString(), (int)v)));
 
     private int _selectedChrType;
 
@@ -224,6 +217,10 @@ public class AdvancedViewModel : BaseViewModel
     {
         AreOptionsEnabled = AreToggleWritesReady && _multiplayerGuardService.CanEnableCheats;
         OnPropertyChanged(nameof(IsTabEnabled));
+        if (AreOptionsEnabled && _characterLogWindow != null)
+            _gameTickService.Subscribe(CharacterLogTick);
+        else
+            _gameTickService.Unsubscribe(CharacterLogTick);
     }
 
     private void OnGameLoaded()
@@ -254,6 +251,14 @@ public class AdvancedViewModel : BaseViewModel
         action();
     }
 
+
+    private void CharacterLogTick()
+    {
+        if (!AreOptionsEnabled || _characterLogWindow == null)
+            return;
+        _characterLogViewModel.RefreshCharacters();
+    }
+
     private void OnFadedIn()
     {
         _isGameLoaded = true;
@@ -268,6 +273,7 @@ public class AdvancedViewModel : BaseViewModel
     private void OnCheatsBlocked()
     {
         UpdateOptionsAvailability();
+        _characterLogWindow?.Close();
         IsSpEffectWindowOpen = false;
         _gameTickService.Unsubscribe(SpEffectsTick);
         CloseAdvancedWindows();
@@ -282,7 +288,8 @@ public class AdvancedViewModel : BaseViewModel
 
     private void OnGameNotLoaded()
     {
-        CloseAdvancedWindows();
+        _gameTickService.Unsubscribe(CharacterLogTick);
+        _characterLogViewModel?.ResetTracking();
         _isGameLoaded = false;
         _isFadedIn = false;
         UpdateOptionsAvailability();
@@ -429,14 +436,29 @@ public class AdvancedViewModel : BaseViewModel
         _aiService.InjectAiScript(scriptWithNullTermination);
     }
 
-    private (bool chrTypeInvalid, bool characterTypeInvalid, bool teamTypeInvalid) GetChrIdentityValidity(
-        nint playerIns)
-    {
-        bool chrTypeInvalid = !Enum.IsDefined(typeof(ChrType), _chrInsService.GetChrType(playerIns));
-        bool characterTypeInvalid = !Enum.IsDefined(typeof(CharacterType), _chrInsService.GetCharacterType(playerIns));
-        bool teamTypeInvalid = !Enum.IsDefined(typeof(TeamType), _chrInsService.GetTeamType(playerIns));
 
-        return (chrTypeInvalid, characterTypeInvalid, teamTypeInvalid);
+    private void OpenCharacterLogWindow()
+    {
+        if (_characterLogWindow != null)
+        {
+            _characterLogWindow.Activate();
+            return;
+        }
+
+        _characterLogViewModel ??= new CharacterLogViewModel(_chrInsService);
+        _characterLogWindow = new CharacterLogWindow
+        {
+            DataContext = _characterLogViewModel
+        };
+        _characterLogWindow.Closed += (_, _) =>
+        {
+            _characterLogWindow = null;
+            _gameTickService.Unsubscribe(CharacterLogTick);
+            _characterLogViewModel.ResetTracking();
+        };
+        _characterLogWindow.Show();
+        if (AreOptionsEnabled)
+            _gameTickService.Subscribe(CharacterLogTick);
     }
 
 

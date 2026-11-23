@@ -12,9 +12,9 @@ public class DlcService(IMemoryService memoryService) : IDlcService
     
     public void CheckDlc()
     {
-        var flags = memoryService.Read<nint>(Offsets.CsDlcImp.Base) + Offsets.CsDlcImp.ByteFlags;
-        IsPreOrderGestureAvailable = memoryService.Read<byte>(flags + (int)Offsets.CsDlcImp.Flags.PreOrderGestureCheck) == 1;
-        IsDlcAvailable = memoryService.Read<byte>(flags + (int)Offsets.CsDlcImp.Flags.DlcCheck) == 1;
+        var flags = memoryService.Read<nint>(CsDlcImp.Base) + CsDlcImp.ByteFlags;
+        IsPreOrderGestureAvailable = memoryService.Read<byte>(flags + (int)CsDlcImp.Flags.PreOrderGestureCheck) == 1;
+        IsDlcAvailable = memoryService.Read<byte>(flags + (int)CsDlcImp.Flags.DlcCheck) == 1;
     }
 
     public bool IsPreOrderGestureAvailable { get; private set; }

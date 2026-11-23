@@ -97,7 +97,7 @@ public class CustomItemsViewModel : BaseViewModel
             if (!SetProperty(ref _selectedCategory, value)) return;
             _searchText = string.Empty;
             OnPropertyChanged(nameof(SearchText));
-            UpdateItemsList();
+            ApplyFilter();
         }
     }
 
@@ -108,9 +108,7 @@ public class CustomItemsViewModel : BaseViewModel
         get => _searchText;
         set
         {
-            if (!SetProperty(ref _searchText, value)) return;
-            if (string.IsNullOrWhiteSpace(value)) UpdateItemsList();
-            else ApplyFilter();
+            if (SetProperty(ref _searchText, value)) ApplyFilter();
         }
     }
 
@@ -317,7 +315,7 @@ public class CustomItemsViewModel : BaseViewModel
         set => SetProperty(ref _selectedEffectTable6, value);
     }
 
-    private int _selectedSpawnSlot = 0;
+    private int _selectedSpawnSlot;
 
     public int SelectedSpawnSlot
     {
@@ -339,18 +337,13 @@ public class CustomItemsViewModel : BaseViewModel
 
     private void SelectDirectory()
     {
-        var dialog = new Microsoft.Win32.SaveFileDialog
+        var dialog = new Microsoft.Win32.OpenFolderDialog
         {
-            Title = "Select folder containing custom item CSVs",
-            FileName = "Select this folder",
-            Filter = "Folder selection|*.folder",
-            CheckFileExists = false,
-            CheckPathExists = true,
-            OverwritePrompt = false
+            Title = "Select folder containing custom item CSVs"
         };
         if (Directory.Exists(SelectedDirectory)) dialog.InitialDirectory = SelectedDirectory;
         if (dialog.ShowDialog() != true) return;
-        SelectedDirectory = Path.GetDirectoryName(dialog.FileName);
+        SelectedDirectory = dialog.FolderName;
         SettingsManager.Default.CustomItemsDirectory = SelectedDirectory;
         SettingsManager.Default.Save();
         ReloadCatalogs();
@@ -396,8 +389,7 @@ public class CustomItemsViewModel : BaseViewModel
                      nameof(MagicOptions), nameof(MagicTableOptions), nameof(EffectOptions), nameof(EffectTableOptions)
                  })
             OnPropertyChanged(property);
-        if (string.IsNullOrWhiteSpace(SearchText)) UpdateItemsList();
-        else ApplyFilter();
+        ApplyFilter();
         foreach (string property in new[]
                  {
                      nameof(SelectedSwordArt), nameof(SelectedSwordArtTable),
@@ -413,10 +405,7 @@ public class CustomItemsViewModel : BaseViewModel
 
     private IReadOnlyList<KeyValuePair<int, string>> GetOptions(Param param)
     {
-        IEnumerable<KeyValuePair<int, string>> names = _defaultNames.TryGetValue(param, out var defaults)
-            ? defaults
-            : Enumerable.Empty<KeyValuePair<int, string>>();
-        var options = names.Concat(_catalogs[param].Select(entry =>
+        var options = _defaultNames.GetValueOrDefault(param, []).Concat(_catalogs[param].Select(entry =>
                 new KeyValuePair<int, string>(unchecked((int)entry.Id), entry.Name)))
             .GroupBy(row => row.Key).Select(group => group.First())
             .OrderBy(row => unchecked((uint)row.Key)).ToList();
@@ -431,22 +420,12 @@ public class CustomItemsViewModel : BaseViewModel
         return options;
     }
 
-    private void UpdateItemsList()
-    {
-        Items = new ObservableCollection<Item>(_allItems
-            .Where(item => item.CategoryName == SelectedCategory)
-            .OrderBy(item => unchecked((uint)item.Id)));
-        SelectedItem = Items.FirstOrDefault(item => SelectedItem != null &&
-                                                    item.SourceParam == SelectedItem.SourceParam &&
-                                                    item.Id == SelectedItem.Id) ?? Items.FirstOrDefault();
-    }
-
     private void ApplyFilter()
     {
         string search = SearchText.Trim();
         Items = new ObservableCollection<Item>(_allItems
             .Where(item => item.CategoryName == SelectedCategory &&
-                           (item.Name.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                           (item.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
                             item.Id.ToString().Contains(search)))
             .OrderBy(item => unchecked((uint)item.Id)));
         SelectedItem = Items.FirstOrDefault(item => SelectedItem != null &&

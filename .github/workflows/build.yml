@@ -17,31 +17,20 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: microsoft/setup-msbuild@v2
-
-      - uses: nuget/setup-nuget@v2
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
 
       - name: Cache NuGet packages
         uses: actions/cache@v5
         with:
-          path: packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('**/packages.config') }}
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
           restore-keys: |
             nuget-${{ runner.os }}-
 
-      - name: Restore
-        run: nuget restore NightfarerTool.sln
-
-      - name: Build
-        run: msbuild NightfarerTool.sln /p:Configuration=Release /p:Platform="Any CPU" /m
-
-      - name: Stage files
-        shell: pwsh
-        run: |
-          $out = "NightfarerTool/bin/Release"
-          New-Item -ItemType Directory -Force -Path deploy | Out-Null
-          Copy-Item "$out/NightfarerTool.exe", "$out/NightfarerTool.exe.config" deploy/
-          Get-ChildItem "$out/*.dll" -ErrorAction SilentlyContinue | Copy-Item -Destination deploy/
+      - name: Publish
+        run: dotnet publish NightfarerTool/NightfarerTool.csproj -c Release -o deploy
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v6

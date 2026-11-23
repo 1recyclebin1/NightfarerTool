@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using NightfarerTool.Enums;
 using static NightfarerTool.Enums.GameVersion;
 
@@ -55,7 +55,7 @@ namespace NightfarerTool.Memory
 
             public static int PlayerIns => Version switch
             {
-                Version1_3_3 => 0x174e8,
+                Version1_1_5 or Version1_3_3 => 0x174e8,
                 _ => 0,
             };
 
@@ -792,7 +792,6 @@ namespace NightfarerTool.Memory
             public static nint GetForceActIdx;
             public static nint TargetNoStagger;
             public static nint AttackInfo;
-            public static nint LionCooldownHook;
             public static nint SetActionRequested;
             public static nint NoGrab;
             public static nint EntityLockHp;
@@ -836,6 +835,19 @@ namespace NightfarerTool.Memory
             public static nint ChangePlayerStats; // This only updates level and attributes
             public static nint ReflectChangedPlayerstats; // This tells the game to reflect the changes of the new stats
             public static nint AiRequestAttackCooldown;
+
+            // Item spawn
+            public static nint GetWeaponSlotItemId;
+            public static nint GetInventoryIndexForSlot;
+            public static nint FindEmptyGoodsSlot;
+            public static nint DiscardInventoryItem;
+            public static nint FindGoodsStack;
+            public static nint DropItemOnFloor;
+            public static nint AcquireItem;
+            public static nint PopulateItemSlot;
+            public static nint InitItemStruct;
+            public static nint GetCustomWeaponParam;
+            public static nint BuildWeapon;
         }
 
         public static class Patches
@@ -859,72 +871,89 @@ namespace NightfarerTool.Memory
         {
             WorldChrMan.Base = moduleBase + Version switch
             {
-                Version1_3_3 => 0x3c0f0a8,
+                Version1_1_5 => 0x3B04378,
+                Version1_2_0 or Version1_2_1 => 0x3B7B3B8,
+                Version1_2_2 => 0x3B8E3D8,
+                Version1_2_3 or Version1_2_4 => 0x3B9A8D8,
+                Version1_3_0 => 0x3C06D88,
+                Version1_3_1 => 0x3C0BE28,
+                Version1_3_2 or Version1_3_3 => 0x3C0F0A8,
                 _ => 0
             };
 
             FieldArea.Base = moduleBase + Version switch
             {
+                Version1_1_5 => 0x3B07678,
                 Version1_3_3 => 0x3C123F8,
                 _ => 0
             };
 
             LuaEventMan.Base = moduleBase + Version switch
             {
+                Version1_1_5 => 0x3B061E0,
                 Version1_3_3 => 0x3c10f60,
                 _ => 0
             };
 
             VirtualMemFlag.Base = moduleBase + Version switch // cs event flag man
             {
+                Version1_1_5 => 0x3B06828,
                 Version1_3_3 => 0x3c115a8,
                 _ => 0
             };
 
             DamageManager.Base = moduleBase + Version switch
             {
+                Version1_1_5 => 0x3B04790,
                 Version1_3_3 => 0x3c0f4c0,
                 _ => 0
             };
 
             MenuMan.Base = moduleBase + Version switch
             {
+                Version1_1_5 => 0x3B09C58,
                 Version1_3_3 => 0x3c149d8,
                 _ => 0
             };
 
             TargetView.Base = moduleBase + Version switch // CS Targeting System Base
             {
+                Version1_1_5 => 0x3AFFF85,
                 Version1_3_3 => 0x3c0a955,
                 _ => 0
             };
 
             GameMan.Base = moduleBase + Version switch
             {
+                Version1_1_5 => 0x3B084E8,
                 Version1_3_3 => 0x3c13258,
                 _ => 0
             };
 
             WorldHitMan.Base = moduleBase + Version switch
             {
+                Version1_1_5 => 0x3B08DD8,
                 Version1_3_3 => 0x3C13B30,
                 _ => 0
             };
 
             WorldChrManDbg.Base = moduleBase + Version switch
             {
+                Version1_1_5 => 0x3B04608,
                 Version1_3_3 => 0x3C0F338,
                 _ => 0
             };
 
             ChrDbgFlags.Base = moduleBase + Version switch // GlobalDebugFlags
             {
+                Version1_1_5 => 0x3B045C4,
                 Version1_3_3 => 0x3C0F2F4,
                 _ => 0
             };
 
             GameDataMan.Base = moduleBase + Version switch
             {
+                Version1_1_5 => 0x3AFCEF8,
                 Version1_3_3 => 0x3C078D0,
                 _ => 0
             };
@@ -937,54 +966,63 @@ namespace NightfarerTool.Memory
 
             MapItemManImpl.Base = moduleBase + Version switch
             {
+                Version1_1_5 => 0x3B05DF8,
                 Version1_3_3 => 0x3c10b68,
                 _ => 0
             };
 
             FD4PadManager.Base = moduleBase + Version switch
             {
+                Version1_1_5 => 0x45FBBD8,
                 Version1_3_3 => 0x4707d48,
                 _ => 0
             };
 
             CSEmkSystem.Base = moduleBase + Version switch
             {
+                Version1_1_5 => 0x3B05F90,
                 Version1_3_3 => 0x3C10D08,
                 _ => 0
             };
 
             WorldAreaTimeImpl.Base = moduleBase + Version switch
             {
+                Version1_1_5 => 0x3B07858,
                 Version1_3_3 => 0x3c125d8,
                 _ => 0
             };
 
             GroupMask.Base = moduleBase + Version switch
             {
+                Version1_1_5 => 0x38A8858,
                 Version1_3_3 => 0x39a8df0, // ?
                 _ => 0
             };
 
             CSFlipperImp.Base = moduleBase + Version switch
             {
+                Version1_1_5 => 0x4324CE8,
                 Version1_3_3 => 0x442fef8,
                 _ => 0
             };
 
             CSDbgEvent.Base = moduleBase + Version switch
             {
+                Version1_1_5 => 0x3B06450,
                 Version1_3_3 => 0x3c111d0,
                 _ => 0
             };
 
             UserInputManager.Base = moduleBase + Version switch
             {
+                Version1_1_5 => 0x45FBD38,
                 Version1_3_3 => 0x4707ea8, // might be wrong, check again later
                 _ => 0
             };
 
             CSTrophy.Base = moduleBase + Version switch
             {
+                Version1_1_5 => 0x4324750,
                 Version1_3_3 => 0x442f960,
                 _ => 0
             };
@@ -992,12 +1030,14 @@ namespace NightfarerTool.Memory
 
             SoloParamRepositoryImp.Base = moduleBase + Version switch
             {
+                Version1_1_5 => 0x3B1D7E0,
                 Version1_3_3 => 0x3c28880,
                 _ => 0
             };
 
             MsgRepository.Base = moduleBase + Version switch
             {
+                Version1_1_5 => 0x2BD1A58,
                 Version1_3_3 => 0x2ca9688,
                 _ => 0
             };
@@ -1010,18 +1050,21 @@ namespace NightfarerTool.Memory
 
             WorldAiManagerImp.Base = moduleBase + Version switch
             {
+                Version1_1_5 => 0x3B001F0,
                 Version1_3_3 => 0x3c0abd8,
                 _ => 0
             };
 
             CSSound.Base = moduleBase + Version switch
             {
+                Version1_1_5 => 0x3B1F310,
                 Version1_3_3 => 0x3c2a3b0,
                 _ => 0
             };
 
             CSHavokMan.Base = moduleBase + Version switch
             {
+                Version1_1_5 => 0x3B130A8,
                 Version1_3_3 => 0x3C1E028,
                 _ => 0
             };
@@ -1031,90 +1074,111 @@ namespace NightfarerTool.Memory
 
             Functions.SetEvent = moduleBase + Version switch // CS::CSFD4VirtualMemoryFlag::SetEventFlagBit
             {
-                Version1_3_3 => 0x60d330,
+                Version1_1_5 => 0x5E43D0,
+                Version1_2_0 => 0x5EBAC0,
+                Version1_2_1 => 0x5EBC60,
+                Version1_2_2 => 0x5EF480,
+                Version1_2_3 or Version1_2_4 => 0x5EF560,
+                Version1_3_0 => 0x60AB70,
+                Version1_3_1 => 0x60BCD0,
+                Version1_3_2 or Version1_3_3 => 0x60D330,
                 _ => 0
             };
 
             Functions.SetSpEffect = moduleBase + Version switch
             {
+                Version1_1_5 => 0x3BE960,
                 Version1_3_3 => 0x3c7fd0,
                 _ => 0
             };
 
             Functions.GiveRunes = moduleBase + Version switch
             {
+                Version1_1_5 => 0x204FE0,
                 Version1_3_3 => 0x2098C0,
                 _ => 0
             };
 
             Functions.GiveMurks = moduleBase + Version switch
             {
+                Version1_1_5 => 0x204E50,
                 Version1_3_3 => 0x209730,
                 _ => 0
             };
 
             Functions.GiveSovereignSigils = moduleBase + Version switch
             {
+                Version1_1_5 => 0x205080,
                 Version1_3_3 => 0x209970,
                 _ => 0
             };
 
             Functions.GetEvent = moduleBase + Version switch
             {
+                Version1_1_5 => 0x5E3EE0,
                 Version1_3_3 => 0x60ce40,
                 _ => 0
             };
 
             Functions.ChrInsByHandle = moduleBase + Version switch
             {
+                Version1_1_5 => 0x4D75C0,
                 Version1_3_3 => 0x4f85c0,
                 _ => 0
             };
 
             Functions.FindAndRemoveSpEffect = moduleBase + Version switch
             {
+                Version1_1_5 => 0x3C45E0,
                 Version1_3_3 => 0x3cdd40,
                 _ => 0
             };
 
             Functions.EmevdSwitch = moduleBase + Version switch
             {
+                Version1_1_5 => 0x5604B0,
                 Version1_3_3 => 0x587470,
                 _ => 0
             };
 
             Functions.EmkEventInsCtor = moduleBase + Version switch
             {
+                Version1_1_5 => 0x582AA0,
                 Version1_3_3 => 0x5aaaa0,
                 _ => 0
             };
 
             Functions.GetMovement = moduleBase + Version switch
             {
+                Version1_1_5 => 0x273A5B0,
                 Version1_3_3 => 0x27eb8e0,
                 _ => 0
             };
 
             Functions.GetChrInsByEntityId = moduleBase + Version switch
             {
+                Version1_1_5 => 0x4F6220,
                 Version1_3_3 => 0x5190c0,
                 _ => 0
             };
 
             Functions.NpcEzStateTalkCtor = moduleBase + Version switch
             {
+                Version1_1_5 => 0xF3C990,
                 Version1_3_3 => 0xfd4d30,
                 _ => 0
             };
 
             Functions.EzStateEnvQueryImplCtor = moduleBase + Version switch
             {
+                Version1_1_5 => 0x22609C0,
                 Version1_3_3 => 0x2314120,
                 _ => 0
             };
 
             Functions.ExternalEventTempCtor = moduleBase + Version switch
             {
+                Version1_1_5 => 0x2225B80,
                 Version1_3_3 => 0x22d92e0,
                 _ => 0
             };
@@ -1127,121 +1191,217 @@ namespace NightfarerTool.Memory
 
             Functions.LocalToMapCoords = moduleBase + Version switch
             {
+                Version1_1_5 => 0x607B40,
                 Version1_3_3 => 0x631740,
                 _ => 0
             };
 
             Functions.MapToSceneCoords = moduleBase + Version switch // loaded game environment
             {
+                Version1_1_5 => 0x607930,
                 Version1_3_3 => 0x631530,
                 _ => 0
             };
 
             Functions.WarpPlayer = moduleBase + Version switch
             {
+                Version1_1_5 => 0x60F4F0,
                 Version1_3_3 => 0x639230,
                 _ => 0
             };
 
             Functions.LuaDoString = moduleBase + Version switch
             {
+                Version1_1_5 => 0x220B6F0,
                 Version1_3_3 => 0x22bee50,
                 _ => 0
             };
 
             Functions.LevelUp = moduleBase + Version switch
             {
+                Version1_1_5 => 0x7B1870,
                 Version1_3_3 => 0x7ECD70,
                 _ => 0
             };
 
             Functions.ChangeHero = moduleBase + Version switch
             {
+                Version1_1_5 => 0x1FE840,
                 Version1_3_3 => 0x202AA0,
                 _ => 0
             };
 
             Functions.ChangePlayerStats = moduleBase + Version switch
             {
+                Version1_1_5 => 0x205620,
                 Version1_3_3 => 0x209E20,
                 _ => 0
             };
 
             Functions.ReflectChangedPlayerstats = moduleBase + Version switch
             {
+                Version1_1_5 => 0x2090B0,
                 Version1_3_3 => 0x20DCD0,
                 _ => 0
             };
 
             Functions.AiRequestAttackCooldown = moduleBase + Version switch
             {
+                Version1_1_5 => 0x270200,
                 Version1_3_3 => 0x275E80,
                 _ => 0
             };
-            
+
             Functions.TestFloor = moduleBase + Version switch
             {
+                Version1_1_5 => 0xD1E4A0,
                 Version1_3_3 => 0xDAC2B0,
+                _ => 0
+            };
+
+            Functions.GetWeaponSlotItemId = moduleBase + Version switch
+            {
+                Version1_1_5 => 0x1EE060,
+                Version1_3_3 => 0x1F14E0,
+                _ => 0
+            };
+
+            Functions.GetInventoryIndexForSlot = moduleBase + Version switch
+            {
+                Version1_1_5 => 0x1EEC90,
+                Version1_3_3 => 0x1F2130,
+                _ => 0
+            };
+
+            Functions.FindEmptyGoodsSlot = moduleBase + Version switch
+            {
+                Version1_1_5 => 0x1EF090,
+                Version1_3_3 => 0x1F2540,
+                _ => 0
+            };
+
+            Functions.DiscardInventoryItem = moduleBase + Version switch
+            {
+                Version1_1_5 => 0x1F09C0,
+                Version1_3_3 => 0x1F3E90,
+                _ => 0
+            };
+
+            Functions.FindGoodsStack = moduleBase + Version switch
+            {
+                Version1_1_5 => 0x1F1F90,
+                Version1_3_3 => 0x1F5470,
+                _ => 0
+            };
+
+            Functions.DropItemOnFloor = moduleBase + Version switch
+            {
+                Version1_1_5 => 0x54F050,
+                Version1_3_3 => 0x574A60,
+                _ => 0
+            };
+
+            Functions.AcquireItem = moduleBase + Version switch
+            {
+                Version1_1_5 => 0x554B20,
+                Version1_3_3 => 0x57A0F0,
+                _ => 0
+            };
+
+            Functions.PopulateItemSlot = moduleBase + Version switch
+            {
+                Version1_1_5 => 0x554E50,
+                Version1_3_3 => 0x57A470,
+                _ => 0
+            };
+
+            Functions.InitItemStruct = moduleBase + Version switch
+            {
+                Version1_1_5 => 0x68EE50,
+                Version1_3_3 => 0x6C0C10,
+                _ => 0
+            };
+
+            Functions.GetCustomWeaponParam = moduleBase + Version switch
+            {
+                Version1_1_5 => 0xDE0D80,
+                Version1_3_3 => 0xE747F0,
+                _ => 0
+            };
+
+            Functions.BuildWeapon = moduleBase + Version switch
+            {
+                Version1_3_3 => 0xE74980,
                 _ => 0
             };
 
             // Hooks
             Hooks.UpdateCoords = moduleBase + Version switch
             {
+                Version1_1_5 => 0x451763,
                 Version1_3_3 => 0x470933,
                 _ => 0
             };
 
             Hooks.InAirTimer = moduleBase + Version switch
             {
+                Version1_1_5 => 0x42C55B,
                 Version1_3_3 => 0x4427db,
                 _ => 0
             };
 
             Hooks.NoClipKb = moduleBase + Version switch
             {
+                Version1_1_5 => 0x215EFD0,
                 Version1_3_3 => 0x22125d0,
                 _ => 0
             };
 
             Hooks.NoClipTriggers = moduleBase + Version switch
             {
+                Version1_1_5 => 0x215E0C6,
                 Version1_3_3 => 0x22116c6,
                 _ => 0
             };
 
             Hooks.HasSpEffect = moduleBase + Version switch
             {
+                Version1_1_5 => 0x4E6DA0,
                 Version1_3_3 => 0x509150,
                 _ => 0
             };
 
             Hooks.BlueTargetView = moduleBase + Version switch
             {
+                Version1_1_5 => 0x2EEE2F,
                 Version1_3_3 => 0x2f4c9f,
                 _ => 0
             };
 
             Hooks.LockedTargetPtr = moduleBase + Version switch
             {
+                Version1_1_5 => 0x725D32,
                 Version1_3_3 => 0x759335,
                 _ => 0
             };
 
             Hooks.InfinitePoise = moduleBase + Version switch
             {
+                Version1_1_5 => 0x42368A,
                 Version1_3_3 => 0x43827A,
                 _ => 0
             };
 
             Hooks.ShouldUpdateAi = moduleBase + Version switch
             {
+                Version1_1_5 => 0x3935E0,
                 Version1_3_3 => 0x39c5c0,
                 _ => 0
             };
 
             Hooks.GetForceActIdx = moduleBase + Version switch
             {
+                Version1_1_5 => 0x6E05B88,
                 Version1_3_3 => 0xA35528,
                 _ => 0
             };
@@ -1249,31 +1409,30 @@ namespace NightfarerTool.Memory
 
             Hooks.AttackInfo = moduleBase + Version switch
             {
+                Version1_1_5 => 0x46E790,
                 Version1_3_3 => 0x48DCAC,
                 _ => 0
             };
 
 
-            Hooks.LionCooldownHook = moduleBase + Version switch
-            {
-                _ => 0
-            };
-
             Hooks.SetActionRequested = moduleBase + Version switch
                 // 3 weapon art, 5 backstep, 6 jump, 12 backstep again?, 13 is roll so it moved 2 from er | surely don't need extra stuff for other nightfarers :hu:
                 {
+                    Version1_1_5 => 0x3DF1D9,
                     Version1_3_3 => 0x3E9849,
                     _ => 0
                 };
 
             Hooks.NoGrab = moduleBase + Version switch
             {
+                Version1_1_5 => 0x427628,
                 Version1_3_3 => 0x43D3CF,
                 _ => 0
             };
 
             Hooks.TargetNoStagger = moduleBase + Version switch
             {
+                Version1_1_5 => 0x46F2C2,
                 Version1_3_3 => 0x48E702,
                 _ => 0
             };
@@ -1281,31 +1440,36 @@ namespace NightfarerTool.Memory
 
             Hooks.EntityLockHp = moduleBase + Version switch
             {
+                Version1_1_5 => 0x412C79,
                 Version1_3_3 => 0x426B49,
                 _ => 0
             };
 
             Hooks.PlayerLockHp = moduleBase + Version switch
             {
+                Version1_1_5 => 0x412C30,
                 Version1_3_3 => 0x426b00,
                 _ => 0
             };
 
             Hooks.DamageApply = moduleBase + Version switch
             {
+                Version1_1_5 => 0x4260B2,
                 Version1_3_3 => 0x43BFB1,
                 _ => 0
             };
 
             Hooks.PoiseDamageApply = moduleBase + Version switch
             {
-                Version1_3_3 => 0x48DCAC,
+                Version1_1_5 => 0x46E77E,
+                Version1_3_3 => 0x48DC90,
                 _ => 0
             };
 
 
             Hooks.ProcessNearbyRestore = moduleBase + Version switch
             {
+                Version1_1_5 => 0xBAD9ED,
                 Version1_3_3 => 0xC3A9B9,
                 _ => 0
             };
@@ -1333,37 +1497,50 @@ namespace NightfarerTool.Memory
 
             Patches.NoLogo = moduleBase + Version switch // Title Step begin logo (look for JZ)
             {
-                Version1_3_3 => 0xc497cb,
+                Version1_1_5 => 0xBBC4CB,
+                Version1_2_0 => 0xBFDCDB,
+                Version1_2_1 => 0xBFE4CB,
+                Version1_2_2 => 0xC025AB,
+                Version1_2_3 => 0xC03F5B,
+                Version1_2_4 => 0xC03F4B,
+                Version1_3_0 => 0xC4409B,
+                Version1_3_1 => 0xC46A9B,
+                Version1_3_2 or Version1_3_3 => 0xC497CB,
                 _ => 0
             };
 
 
             Patches.NoRuneLossOnDeath = moduleBase + Version switch // CSEventBloodstainCtrl
             {
+                Version1_1_5 => 0x59B47B,
                 Version1_3_3 => 0x5C395B,
                 _ => 0
             };
 
             Patches.EnableFreeCam = moduleBase + Version switch
             {
+                Version1_1_5 => 0xEEE8A0,
                 Version1_3_3 => 0xf86320,
                 _ => 0
             };
 
             Patches.CanDrawEvents1 = moduleBase + Version switch
             {
+                Version1_1_5 => 0xEF3AB0,
                 Version1_3_3 => 0xf8b630,
                 _ => 0
             };
 
             Patches.CanDrawEvents2 = moduleBase + Version switch
             {
+                Version1_1_5 => 0xEF3A90,
                 Version1_3_3 => 0xf8b610,
                 _ => 0
             };
 
             Patches.DebugFont = moduleBase + Version switch
             {
+                Version1_1_5 => 0x276C8E0,
                 Version1_3_3 => 0x281dc10,
                 _ => 0
             };
@@ -1371,6 +1548,7 @@ namespace NightfarerTool.Memory
 
             Patches.PlayerSound = moduleBase + Version switch
             {
+                Version1_1_5 => 0x2EF145,
                 Version1_3_3 => 0x2F4FB5,
                 _ => 0
             };
@@ -1378,36 +1556,42 @@ namespace NightfarerTool.Memory
 
             Patches.IsWorldPaused = moduleBase + Version switch
             {
+                Version1_1_5 => 0xBA9085,
                 Version1_3_3 => 0xc35e45,
                 _ => 0
             };
 
             Patches.FpsCap = moduleBase + Version switch
             {
+                Version1_1_5 => 0xF1B301,
                 Version1_3_3 => 0xFB2FE1,
                 _ => 0
             };
 
             Patches.ToggleRain = moduleBase + Version switch
             {
+                Version1_1_5 => 0x3B07E90,
                 Version1_3_3 => 0x3C12C00,
                 _ => 0
             };
 
             Patches.NoQuitMessage = moduleBase + Version switch
             {
+                Version1_1_5 => 0x83DDAF,
                 Version1_3_3 => 0x87E29F,
                 _ => 0
             };
 
-            Patches.NoSkillCooldown = moduleBase + Version switch // Confirm that this doesn't affect co-op later
+            Patches.NoSkillCooldown = moduleBase + Version switch 
             {
+                Version1_1_5 => 0x46C050,
                 Version1_3_3 => 0x48B570,
                 _ => 0
             };
 
-            Patches.NoUltimateCooldown = moduleBase + Version switch // Confirm that this doesn't affect co-op later
+            Patches.NoUltimateCooldown = moduleBase + Version switch
             {
+                Version1_1_5 => 0x46C070,
                 Version1_3_3 => 0x48B590,
                 _ => 0
             };
@@ -1506,7 +1690,6 @@ namespace NightfarerTool.Memory
             PrintOffset("ShouldUpdateAi", Hooks.ShouldUpdateAi);
             PrintOffset("GetForceActIdx", Hooks.GetForceActIdx);
             PrintOffset("AttackInfo", Hooks.AttackInfo);
-            PrintOffset("LionCooldownHook", Hooks.LionCooldownHook);
             PrintOffset("SetActionRequested", Hooks.SetActionRequested);
             PrintOffset("NoGrab", Hooks.NoGrab);
             PrintOffset("TargetNoStagger", Hooks.TargetNoStagger);
@@ -1532,6 +1715,17 @@ namespace NightfarerTool.Memory
             PrintOffset("ExecuteTalkCommand", Functions.ExecuteTalkCommand);
             PrintOffset("LocalToMapCoords", Functions.LocalToMapCoords);
             PrintOffset("LuaDoString", Functions.LuaDoString);
+            PrintOffset("GetWeaponSlotItemId", Functions.GetWeaponSlotItemId);
+            PrintOffset("GetInventoryIndexForSlot", Functions.GetInventoryIndexForSlot);
+            PrintOffset("FindEmptyGoodsSlot", Functions.FindEmptyGoodsSlot);
+            PrintOffset("DiscardInventoryItem", Functions.DiscardInventoryItem);
+            PrintOffset("FindGoodsStack", Functions.FindGoodsStack);
+            PrintOffset("DropItemOnFloor", Functions.DropItemOnFloor);
+            PrintOffset("AcquireItem", Functions.AcquireItem);
+            PrintOffset("PopulateItemSlot", Functions.PopulateItemSlot);
+            PrintOffset("InitItemStruct", Functions.InitItemStruct);
+            PrintOffset("GetCustomWeaponParam", Functions.GetCustomWeaponParam);
+            PrintOffset("BuildWeapon", Functions.BuildWeapon);
         }
 
         private static void PrintOffset(string name, nint value)

@@ -53,21 +53,21 @@ public static class ItemSpawnLayout
     public const int BuildWeapon = 0x950;
     public const int ReturnJump = 0x7C9;
     public const int Size = 0x958;
-    public static readonly (int PatchOffset, int Rva)[] AbsolutePatches =
+    public static (int PatchOffset, nint Address)[] AbsolutePatches =>
     [
-        (GameDataMan, 0x3C078D0),
-        (WorldChrMan, 0x3C0F0A8),
-        (MapItemMan, 0x3C10B68),
-        (GetWeaponSlotItemId, 0x1F14E0),
-        (GetInventoryIndexForSlot, 0x1F2130),
-        (FindEmptyGoodsSlot, 0x1F2540),
-        (DiscardInventoryItem, 0x1F3E90),
-        (FindGoodsStack, 0x1F5470),
-        (DropItemOnFloor, 0x574A60),
-        (AcquireItem, 0x57A0F0),
-        (PopulateItemSlot, 0x57A470),
-        (InitItemStruct, 0x6C0C10),
-        (GetCustomWeaponParam, 0xE747F0),
-        (BuildWeapon, 0xE74980),
+        (GameDataMan, Offsets.GameDataMan.Base),
+        (WorldChrMan, Offsets.WorldChrMan.Base),
+        (MapItemMan, Offsets.MapItemManImpl.Base),
+        (GetWeaponSlotItemId, Offsets.Functions.GetWeaponSlotItemId),
+        (GetInventoryIndexForSlot, Offsets.Functions.GetInventoryIndexForSlot),
+        (FindEmptyGoodsSlot, Offsets.Functions.FindEmptyGoodsSlot),
+        (DiscardInventoryItem, Offsets.Functions.DiscardInventoryItem),
+        (FindGoodsStack, Offsets.Functions.FindGoodsStack),
+        (DropItemOnFloor, Offsets.Functions.DropItemOnFloor),
+        (AcquireItem, Offsets.Functions.AcquireItem),
+        (PopulateItemSlot, Offsets.Functions.PopulateItemSlot),
+        (InitItemStruct, Offsets.Functions.InitItemStruct),
+        (GetCustomWeaponParam, Offsets.Functions.GetCustomWeaponParam),
+        (BuildWeapon, Offsets.Functions.BuildWeapon),
     ];
 }

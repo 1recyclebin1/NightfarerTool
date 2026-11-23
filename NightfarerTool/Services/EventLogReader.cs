@@ -31,7 +31,7 @@ public class EventLogReader(IMemoryService memoryService) : IEventLogReader, IDi
     }
 
     public void Stop() => _timer?.Stop();
-    public void Dispose() => _timer?.Stop();
+    public void Dispose() => Stop();
     
     private void Poll(object sender, EventArgs e)
     {

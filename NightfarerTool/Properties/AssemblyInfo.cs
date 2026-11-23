@@ -7,12 +7,12 @@ using System.Windows;
 // General Information about an assembly is controlled through the following
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
-[assembly: AssemblyTitle("NightfarerTool")]
-[assembly: AssemblyDescription("")]
+[assembly: AssemblyTitle("Nightfarer Tool")]
+[assembly: AssemblyDescription("A practice tool for Elden Ring Nightreign")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("")]
-[assembly: AssemblyProduct("NightfarerTool")]
-[assembly: AssemblyCopyright("Copyright ©  2026")]
+[assembly: AssemblyCompany("Recycle")]
+[assembly: AssemblyProduct("Nightfarer Tool")]
+    [assembly: AssemblyCopyright("Copyright ©  2026")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 

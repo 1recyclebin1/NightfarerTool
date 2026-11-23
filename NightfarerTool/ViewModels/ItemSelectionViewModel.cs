@@ -25,8 +25,7 @@ public class ItemSelectionViewModel : BaseViewModel
         private set => SetProperty(ref _isSearchActive, value);
     }
 
-    public ItemSelectionViewModel(Dictionary<string, List<Item>>
-            itemsByCategory,
+    public ItemSelectionViewModel(Dictionary<string, List<Item>> itemsByCategory,
         List<SwordArt> swordArts, List<Magic> magic, List<AttachedEffects> attachEffects)
     {
         _allItems = itemsByCategory.Values.SelectMany(x => x).ToList();
@@ -75,7 +74,6 @@ public class ItemSelectionViewModel : BaseViewModel
     }
 
     public Weapon SelectedWeapon => SelectedVariant;
-    public int SelectedItemUpgradeType => SelectedWeapon?.UpgradeType ?? -1;
 
     public ObservableCollection<SwordArt> AvailableSwordArts { get; }
     public ObservableCollection<AttachedEffects> AvailableEffects { get; }
@@ -208,15 +206,7 @@ public class ItemSelectionViewModel : BaseViewModel
         private set => SetProperty(ref _availableSpawnSlots, value);
     }
 
-    private bool _quantityEnabled;
-
-    public bool QuantityEnabled
-    {
-        get => _quantityEnabled;
-        private set => SetProperty(ref _quantityEnabled, value);
-    }
-
-    private bool _showQuantityOptions = false;
+    private bool _showQuantityOptions;
 
     public bool ShowQuantityOptions
     {
@@ -252,16 +242,7 @@ public class ItemSelectionViewModel : BaseViewModel
         private set => SetProperty(ref _canUpgrade, value);
     }
 
-    private bool _showUpgradeOptions;
-
-    public bool ShowUpgradeOptions
-    {
-        get => _showUpgradeOptions;
-        private set => SetProperty(ref _showUpgradeOptions, value);
-    }
-
-
-    private int _maxUpgradeLevel = 0; // Legendary weapons um
+    private int _maxUpgradeLevel; // Legendary weapons um
 
     public int MaxUpgradeLevel
     {
@@ -269,7 +250,7 @@ public class ItemSelectionViewModel : BaseViewModel
         private set => SetProperty(ref _maxUpgradeLevel, value);
     }
 
-    private bool _showWeaponOptions = false;
+    private bool _showWeaponOptions;
 
     public bool ShowWeaponOptions
     {
@@ -277,7 +258,7 @@ public class ItemSelectionViewModel : BaseViewModel
         private set => SetProperty(ref _showWeaponOptions, value);
     }
 
-    private bool _showSwordArtOptions = false;
+    private bool _showSwordArtOptions;
 
     public bool ShowSwordArtOptions
     {
@@ -285,7 +266,7 @@ public class ItemSelectionViewModel : BaseViewModel
         private set => SetProperty(ref _showSwordArtOptions, value);
     }
 
-    private bool _showMagicOptions = false;
+    private bool _showMagicOptions;
 
     public bool ShowMagicOptions
     {
@@ -293,7 +274,7 @@ public class ItemSelectionViewModel : BaseViewModel
         private set => SetProperty(ref _showMagicOptions, value);
     }
 
-    private bool _showVariantOptions = false;
+    private bool _showVariantOptions;
 
     public bool ShowVariantOptions
     {
@@ -301,7 +282,7 @@ public class ItemSelectionViewModel : BaseViewModel
         private set => SetProperty(ref _showVariantOptions, value);
     }
 
-    private bool _showSpawnSlotOptions = false;
+    private bool _showSpawnSlotOptions;
 
     public bool ShowSpawnSlotOptions
     {
@@ -310,7 +291,7 @@ public class ItemSelectionViewModel : BaseViewModel
     }
 
     // the cool stuff :cutewaiting:
-    private bool _showSpawnBehaviourOptions = false;
+    private bool _showSpawnBehaviourOptions;
 
     public bool ShowSpawnBehaviourOptions
     {
@@ -499,24 +480,7 @@ public class ItemSelectionViewModel : BaseViewModel
             item.CategoryName == SelectedCategory &&
             (_hasDlc || !item.IsDlc));
 
-        var groupedItems = items.GroupBy(item => (
-            item.SourceParam,
-            item.CategoryName,
-            IsWeapon: item is Weapon,
-            GroupId: item is Weapon weapon && weapon.GroupId != 0
-                ? weapon.GroupId
-                : item.Id));
-
-        Items = new ObservableCollection<Item>(
-            groupedItems
-                .Select(group =>
-                    group.FirstOrDefault(item =>
-                        item is Weapon weapon &&
-                        weapon.Variant == "Default") ?? group.First())
-                .OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase));
-
-        SelectedItems.Clear();
-        SelectedItem = Items.FirstOrDefault();
+        ShowGroupedItems(items, preferDefaultVariant: true);
     }
 
     private void ApplyFilter()
@@ -535,6 +499,11 @@ public class ItemSelectionViewModel : BaseViewModel
                  search,
                  CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0));
 
+        ShowGroupedItems(items, preferDefaultVariant: false);
+    }
+
+    private void ShowGroupedItems(IEnumerable<Item> items, bool preferDefaultVariant)
+    {
         var groupedItems = items.GroupBy(item => (
             item.SourceParam,
             item.CategoryName,
@@ -545,7 +514,10 @@ public class ItemSelectionViewModel : BaseViewModel
 
         Items = new ObservableCollection<Item>(
             groupedItems
-                .Select(group => group.First())
+                .Select(group => preferDefaultVariant
+                    ? group.FirstOrDefault(item => item is Weapon weapon && weapon.Variant == "Default") ??
+                      group.First()
+                    : group.First())
                 .OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase));
 
         SelectedItems.Clear();
@@ -553,11 +525,9 @@ public class ItemSelectionViewModel : BaseViewModel
     }
 
 
-    // big method, maybe turn it into smaller methods for easier readability, it's fine as is for now ig
     private void ConfigureSelection()
     {
         OnPropertyChanged(nameof(SelectedWeapon));
-        OnPropertyChanged(nameof(SelectedItemUpgradeType));
 
         ResetSpawnOptions();
         ConfigureQuantity(SelectedItem);
@@ -590,20 +560,10 @@ public class ItemSelectionViewModel : BaseViewModel
     {
         bool isGoods = item?.CategoryName == "Goods";
         ShowQuantityOptions = isGoods;
-        QuantityEnabled = isGoods;
         MaxQuantity = isGoods ? short.MaxValue : 1;
-        if (isGoods)
-        {
-            int stackSize = IsScholar
-                ? item.BagcraftStackSize ?? item.StackSize
-                : item.StackSize;
-
-            SelectedQuantity = Math.Max(1, stackSize);
-        }
-        else
-        {
-            SelectedQuantity = 1;
-        }
+        SelectedQuantity = !isGoods ? 1
+            : IsScholar ? item.BagcraftStackSize ?? item.StackSize
+            : item.StackSize;
     }
 
     private void ConfigureForWeapon(Weapon weapon)
@@ -611,7 +571,6 @@ public class ItemSelectionViewModel : BaseViewModel
         ShowWeaponOptions = weapon != null;
         ShowVariantOptions = weapon != null && AvailableVariants.Count > 1;
         CanUpgrade = weapon != null && weapon.UpgradeType < 3;
-        ShowUpgradeOptions = CanUpgrade;
         MaxUpgradeLevel = weapon == null
             ? 0
             : CanUpgrade
@@ -650,16 +609,14 @@ public class ItemSelectionViewModel : BaseViewModel
 
     private void ApplyWeaponDefaults(Weapon weapon)
     {
-        if (weapon != null)
-        {
-            SelectedSwordArt = weapon.OverrideSwordArt ?? -2;
-            if (weapon.OverrideEffects != null)
-            {
-                SelectedEffect1 = weapon.OverrideEffects[0];
-                SelectedEffect2 = weapon.OverrideEffects[1];
-                SelectedEffect3 = weapon.OverrideEffects[2];
-            }
-        }
+        if (weapon == null) return;
+
+        SelectedSwordArt = weapon.OverrideSwordArt ?? -2;
+        if (weapon.OverrideEffects == null) return;
+
+        SelectedEffect1 = weapon.OverrideEffects[0];
+        SelectedEffect2 = weapon.OverrideEffects[1];
+        SelectedEffect3 = weapon.OverrideEffects[2];
     }
 
     public IEnumerable<SpawnBehaviour> AvailableSpawnBehaviours =>

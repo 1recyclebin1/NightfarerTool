@@ -58,7 +58,7 @@ namespace NightfarerTool.Services
 
             hookManager.InstallHook(
                 _interceptCode,
-                Offsets.Hooks.SetActionRequested,
+                Hooks.SetActionRequested,
                 [0x49, 0x89, 0x51, 0x10, 0xC3]);
         }
 

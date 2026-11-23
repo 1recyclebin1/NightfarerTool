@@ -272,24 +272,6 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 80 3d 00 00 00 00 01    cmp    BYTE PTR [rip+0x0],0x1        # 7 &lt;_main+0x7&gt;
-        ///75 40                   jne    49 &lt;skip&gt;
-        ///45 84 c9                test   r9b,r9b
-        ///74 3b                   je     49 &lt;skip&gt;
-        ///3b 15 00 00 00 00       cmp    edx,DWORD PTR [rip+0x0]        # 14 &lt;_main+0x14&gt;
-        ///75 33                   jne    49 &lt;skip&gt;
-        ///41 53                   push   r11
-        ///48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # 1f &lt;_main+0x1f&gt;
-        ///48 8b 80 00 00 00 00    mov    rax,QWORD PTR [rax+0x0]
-        ///4c 8b 19       [rest of string was truncated]&quot;;.
-        /// </summary>
-        internal static string CancelSpeedBuff {
-            get {
-                return ResourceManager.GetString("CancelSpeedBuff", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to 48 83 EC 48                      sub rsp,0x48
         ///48 B9 00 00 00 00 00 00 00 00    mov rcx,GameDataManAddress
         ///48 8B 09                         mov rcx,[rcx]
@@ -375,6 +357,15 @@ namespace NightfarerTool.Properties {
         internal static string DamageMultiplier {
             get {
                 return ResourceManager.GetString("DamageMultiplier", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the 1.1.5 version of DamageMultiplier.
+        /// </summary>
+        internal static string DamageMultiplier1_1_5 {
+            get {
+                return ResourceManager.GetString("DamageMultiplier1_1_5", resourceCulture);
             }
         }
         
@@ -547,39 +538,6 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 49 c7 c1 04 00 00 00    mov    r9,0x4
-        ///41 b8 cd 00 00 00       mov    r8d,0xcd
-        ///e9 00 00 00 00          jmp    12 &lt;_main+0x12&gt;.
-        /// </summary>
-        internal static string ForceLoadScreenMidPatches {
-            get {
-                return ResourceManager.GetString("ForceLoadScreenMidPatches", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 49 c7 c1 04 00 00 00    mov    r9,0x4
-        ///31 d2                   xor    edx,edx
-        ///e9 00 00 00 00          jmp    e &lt;_main+0xe&gt;.
-        /// </summary>
-        internal static string ForceLoadScreenReminder {
-            get {
-                return ResourceManager.GetString("ForceLoadScreenReminder", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 49 c7 c0 04 00 00 00    mov    r8,0x4
-        ///ba cd 00 00 00          mov    edx,0xcd
-        ///e9 00 00 00 00          jmp    11 &lt;_main+0x11&gt;.
-        /// </summary>
-        internal static string ForceLoadScreenReminderEarlyPatches {
-            get {
-                return ResourceManager.GetString("ForceLoadScreenReminderEarlyPatches", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to 0
         ///1
         ///2
@@ -746,26 +704,6 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 0,40001B59,Agheel&apos;s Flame,1,600
-        ///0,40001B1C,Ancient Dragons&apos; Lightning Spear,1,600
-        ///0,40001AFE,Ancient Dragons&apos; Lightning Strike,1,600
-        ///1,401E9E84,Aspects of the Crucible: Bloom,1,600
-        ///0,40001D60,Aspects of the Crucible: Breath,1,600
-        ///0,40001D56,Aspects of the Crucible: Horns,1,600
-        ///0,40001D4C,Aspects of the Crucible: Tail,1,600
-        ///1,401E9E7A,Aspects of the Crucible: Thorns,1,600
-        ///0,4000196E,Assassin&apos;s Approach,1,600
-        ///0,400018BA,Barrier of Gold,1,600
-        ///1,401E9FE2,Bayle&apos;s Flame Lightning,1,600
-        ///1,401E9FD8,Bayle [rest of string was truncated]&quot;;.
-        /// </summary>
-        internal static string Incantations {
-            get {
-                return ResourceManager.GetString("Incantations", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to 4c 8b c7                mov    r8,rdi
         ///41 0f b6 d7             movzx  edx,r15b
         ///50                      push   rax
@@ -825,27 +763,6 @@ namespace NightfarerTool.Properties {
         internal static string KeyItems {
             get {
                 return ResourceManager.GetString("KeyItems", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 48 83 ec 28             sub    rsp,0x28
-        ///49 be 00 00 00 00 00    movabs r14,0x0
-        ///00 00 00
-        ///49 bf 00 00 00 00 00    movabs r15,0x0
-        ///00 00 00
-        ///49 8b 8f 08 e5 01 00    mov    rcx,QWORD PTR [r15+0x1e508]
-        ///48 8b 01                mov    rax,QWORD PTR [rcx]
-        ///ff 10                   call   QWORD PTR [rax]
-        ///48 89 c6                mov    rsi,rax
-        ///49 8b bf b8 f1 01 00    mov    rdi,QWORD PTR [r15+0x1f1b8]
-        ///49 8b 9f c0 f1 01 00    mov    rbx,QWORD PTR [r15+0x1f1c0]
-        ///000000000035 &lt;loop_start&gt;:
-        ///48 39 df                [rest of string was truncated]&quot;;.
-        /// </summary>
-        internal static string KillAll {
-            get {
-                return ResourceManager.GetString("KillAll", resourceCulture);
             }
         }
         
@@ -1013,26 +930,6 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 51                      push   rcx
-        ///52                      push   rdx
-        ///41 50                   push   r8
-        ///41 51                   push   r9
-        ///50                      push   rax
-        ///48 8b 0d 00 00 00 00    mov    rcx,QWORD PTR [rip+0x0]        # e &lt;_main+0xe&gt;
-        ///48 8b 54 24 70          mov    rdx,QWORD PTR [rsp+0x70]
-        ///8b 52 18                mov    edx,DWORD PTR [rdx+0x18]
-        ///41 b8 00 00 00 00       mov    r8d,0x0
-        ///48 83 ec 20             sub    rsp,0x20
-        ///e8 00 00 00 00          call   25 &lt;_main+0x25&gt;
-        ///48 83 c4 20  [rest of string was truncated]&quot;;.
-        /// </summary>
-        internal static string NoAcquiredMapPopup {
-            get {
-                return ResourceManager.GetString("NoAcquiredMapPopup", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to 50                      push   rax
         ///48 a1 00 00 00 00 00    movabs rax,ds:0x0                     # WorldChrMan
         ///00 00 00
@@ -1125,6 +1022,15 @@ namespace NightfarerTool.Properties {
         internal static string NoGrab {
             get {
                 return ResourceManager.GetString("NoGrab", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the 1.1.5 version of NoGrab.
+        /// </summary>
+        internal static string NoGrab1_1_5 {
+            get {
+                return ResourceManager.GetString("NoGrab1_1_5", resourceCulture);
             }
         }
         
@@ -4106,7 +4012,7 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to F3 0F 59 74 24 20               mulss xmm6,[rsp+0x20]
+        ///   Looks up a localized string similar to F3 41 0F 59 F1                  mulss xmm6,xmm9
         ///50                              push rax
         ///51                              push rcx
         ///48 8B 4E 08                     mov rcx,[rsi+8]
@@ -4125,20 +4031,11 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 0,4000089A,Prattling Pate &quot;Apologies&quot;,1,600
-        ///0,40000898,Prattling Pate &quot;Hello&quot;,1,600
-        ///1,401E8CE6,Prattling Pate &quot;Lamentation&quot;,1,600
-        ///0,4000089E,Prattling Pate &quot;Let&apos;s get to it&quot;,1,600
-        ///0,4000089D,Prattling Pate &quot;My beloved&quot;,1,600
-        ///0,4000089C,Prattling Pate &quot;Please help&quot;,1,600
-        ///0,40000899,Prattling Pate &quot;Thank you&quot;,1,600
-        ///0,4000089B,Prattling Pate &quot;Wonderful&quot;,1,600
-        ///0,4000089F,Prattling Pate &quot;You&apos;re beautiful&quot;,1,600
-        ///.
+        ///   Looks up a localized string similar to the 1.1.5 version of PoiseMultiplier.
         /// </summary>
-        internal static string PrattlingPate {
+        internal static string PoiseMultiplier1_1_5 {
             get {
-                return ResourceManager.GetString("PrattlingPate", resourceCulture);
+                return ResourceManager.GetString("PoiseMultiplier1_1_5", resourceCulture);
             }
         }
         
@@ -4158,20 +4055,6 @@ namespace NightfarerTool.Properties {
         internal static string ReduceTargetView {
             get {
                 return ResourceManager.GetString("ReduceTargetView", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 48 83 ec 20             sub    rsp,0x20
-        ///48 b8 00 00 00 00 00    movabs rax,0x0
-        ///00 00 00 
-        ///ff d0                   call   rax
-        ///48 83 c4 20             add    rsp,0x20
-        ///c3                      ret.
-        /// </summary>
-        internal static string RefreshFromStorage {
-            get {
-                return ResourceManager.GetString("RefreshFromStorage", resourceCulture);
             }
         }
         
@@ -4213,6 +4096,15 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to the 1.1.5 version of SaveAttackInfo.
+        /// </summary>
+        internal static string SaveAttackInfo1_1_5 {
+            get {
+                return ResourceManager.GetString("SaveAttackInfo1_1_5", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 48 83 ec 20             sub    rsp,0x20
         ///48 b9 00 00 00 00 00    movabs rcx,0x0
         ///00 00 00
@@ -4248,47 +4140,6 @@ namespace NightfarerTool.Properties {
         internal static string SetSpEffect {
             get {
                 return ResourceManager.GetString("SetSpEffect", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 0,4000114F,Adula&apos;s Moonblade,1,600
-        ///0,400011F8,Ambush Shard,1,600
-        ///0,40001389,Ancient Death Rancor,1,600
-        ///1,401E96DC,Blades of Stone,1,600
-        ///0,4000132E,Briars of Punishment,1,600
-        ///0,40001324,Briars of Sin,1,600
-        ///0,40000FF0,Cannon of Haima,1,600
-        ///0,4000114E,Carian Greatsword,1,600
-        ///0,400010CD,Carian Phalanx,1,600
-        ///0,40001162,Carian Piercer,1,600
-        ///0,40001220,Carian Retaliation,1,600
-        ///0,40001158,Carian Slicer,1,600
-        ///1,401EA17C,Cherishing Fingers,1,600
-        ///0,40001271,Collapsing Stars,1,600
-        ///0,40000FB5,Comet,1,600
-        /// [rest of string was truncated]&quot;;.
-        /// </summary>
-        internal static string Sorceries {
-            get {
-                return ResourceManager.GetString("Sorceries", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 48 89 5c 24 10          mov    QWORD PTR [rsp+0x10],rbx
-        ///48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # c &lt;_main+0xc&gt;
-        ///48 8b 80 00 00 00 00    mov    rax,QWORD PTR [rax+0x0]
-        ///48 3b 41 18             cmp    rax,QWORD PTR [rcx+0x18]
-        ///0f 85 00 00 00 00       jne    1d &lt;_main+0x1d&gt;
-        ///80 3d 00 00 00 00 01    cmp    BYTE PTR [rip+0x0],0x1        # 24 &lt;_main+0x24&gt;
-        ///74 19                   je     3f &lt;continue&gt;
-        ///48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # 2d &lt;_main+0x2d&gt;
-        ///48 8b 80 [rest of string was truncated]&quot;;.
-        /// </summary>
-        internal static string SpeedBuff {
-            get {
-                return ResourceManager.GetString("SpeedBuff", resourceCulture);
             }
         }
         
@@ -4370,104 +4221,6 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 411
-        ///412
-        ///413
-        ///424
-        ///426
-        ///431
-        ///432
-        ///433
-        ///434
-        ///435
-        ///442
-        ///449
-        ///455
-        ///459
-        ///460
-        ///481
-        ///482
-        ///486
-        ///490
-        ///495
-        ///504
-        ///509
-        ///512
-        ///513
-        ///514
-        ///544
-        ///550
-        ///650
-        ///651
-        ///663
-        ///665
-        ///675
-        ///676
-        ///730
-        ///731
-        ///732
-        ///733
-        ///734
-        ///735
-        ///736
-        ///737
-        ///740
-        ///741
-        ///744
-        ///750
-        ///752
-        ///766
-        ///774
-        ///782
-        ///786
-        ///797
-        ///808
-        ///810
-        ///813
-        ///815
-        ///821
-        ///823
-        ///831
-        ///834
-        ///852
-        ///853
-        ///872
-        ///884
-        ///886
-        ///911
-        ///954
-        ///958
-        ///960
-        ///967.
-        /// </summary>
-        internal static string TimeActIds {
-            get {
-                return ResourceManager.GetString("TimeActIds", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 0,40002774,Smithing Stone [1],999,999
-        ///0,40002775,Smithing Stone [2],999,999
-        ///0,40002776,Smithing Stone [3],999,999
-        ///0,40002777,Smithing Stone [4],999,999
-        ///0,40002778,Smithing Stone [5],999,999
-        ///0,40002779,Smithing Stone [6],999,999
-        ///0,4000277A,Smithing Stone [7],999,999
-        ///0,4000277B,Smithing Stone [8],999,999
-        ///0,4000279C,Ancient Dragon Smithing Stone,999,999
-        ///0,400027B0,Somber Smithing Stone [1],999,999
-        ///0,400027B1,Somber Smithing Stone [2],999,999
-        ///0,400027B2,Somber Smithing Stone [3],999,999
-        ///0,400027B3,S [rest of string was truncated]&quot;;.
-        /// </summary>
-        internal static string UpgradeMaterials {
-            get {
-                return ResourceManager.GetString("UpgradeMaterials", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to isDlc,ID,Name,StackSize,MaxStorage
         ///0,9600,Wylder&apos;s Urn,1,1
         ///0,9601,Wylder&apos;s Goblet,1,1
@@ -4495,17 +4248,6 @@ namespace NightfarerTool.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 0f 10 05 00 00 00 00    movups xmm0,XMMWORD PTR [rip+0x0]        # 7 &lt;_main+0x7&gt;
-        ///0f 11 80 a0 0a 00 00    movups XMMWORD PTR [rax+0xaa0],xmm0
-        ///e9 00 00 00 00          jmp    13 &lt;_main+0x13&gt;.
-        /// </summary>
-        internal static string WarpCoordWrite {
-            get {
-                return ResourceManager.GetString("WarpCoordWrite", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to 9c                                                       pushf
         ///50                                                       push rax
         ///53                                                       push rbx
@@ -4518,24 +4260,6 @@ namespace NightfarerTool.Properties {
         internal static string WarpPlayer {
             get {
                 return ResourceManager.GetString("WarpPlayer", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to b9 ff ff ff ff          mov    ecx,0xffffffff
-        ///ba ff ff ff ff          mov    edx,0xffffffff
-        ///41 b8 ff ff ff ff       mov    r8d,0xffffffff
-        ///41 b9 ff ff ff ff       mov    r9d,0xffffffff
-        ///48 b8 00 00 00 00 00    movabs rax,0x0
-        ///00 00 00
-        ///48 83 ec 20             sub    rsp,0x20
-        ///ff d0                   call   rax
-        ///48 83 c4 20             add    rsp,0x20
-        ///c3                      ret.
-        /// </summary>
-        internal static string WarpToBlock {
-            get {
-                return ResourceManager.GetString("WarpToBlock", resourceCulture);
             }
         }
         

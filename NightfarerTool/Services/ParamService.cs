@@ -68,7 +68,7 @@ public class ParamService(IMemoryService memoryService) : IParamService
 
     public void PrintAllParamTableNames()
     {
-        var soloParamRepo = memoryService.Read<nint>(Offsets.SoloParamRepositoryImp.Base);
+        var soloParamRepo = memoryService.Read<nint>(SoloParamRepositoryImp.Base);
 
         for (int tableIndex = 0; tableIndex < ParamTableCount; tableIndex++)
         {
@@ -342,7 +342,7 @@ public class ParamService(IMemoryService memoryService) : IParamService
     {
         if (tableIndex < 0 || tableIndex >= ParamTableCount) return null;
 
-        var soloParamRepo = memoryService.Read<nint>(Offsets.SoloParamRepositoryImp.Base);
+        var soloParamRepo = memoryService.Read<nint>(SoloParamRepositoryImp.Base);
         if (soloParamRepo == 0) return null;
 
         var tableBase = soloParamRepo + tableIndex * 0x48;

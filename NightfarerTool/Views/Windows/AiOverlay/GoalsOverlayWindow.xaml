@@ -57,7 +57,7 @@
                                                Margin="8,0,0,0"
                                                Visibility="{Binding HasTurnTime, Converter={StaticResource BoolToVis}}">
                                         <Run Text="TurnTime:" Foreground="#80e0ff"/>
-                                        <Run Text="{Binding TurnTime, StringFormat=F1, Mode=OneWay}"/>
+                                        <Run Text="{Binding TurnTime, StringFormat={}{0:0.0;-0.0;0.0}, Mode=OneWay}"/>
                                     </TextBlock>
                                 </StackPanel>
                                 <TextBlock FontSize="12" 
