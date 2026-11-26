@@ -14,9 +14,6 @@ public class SettingsManager
     private static SettingsManager _default;
     public static SettingsManager Default => _default ?? (_default = Load());
 
-    public double DefenseWindowLeft { get; set; }
-    public double DefenseWindowTop { get; set; }
-    public bool DefensesAlwaysOnTop { get; set; }
     public double AttackInfoWindowLeft { get; set; }
     public double AttackInfoWindowTop { get; set; }
     public bool AtkInfoAlwaysOnTop { get; set; }
@@ -29,14 +26,8 @@ public class SettingsManager
     public double WindowLeft { get; set; }
     public double WindowTop { get; set; }
     public bool AlwaysOnTop { get; set; }
-    public bool StutterFix { get; set; }
-    public bool DisableAchievements { get; set; }
-    public bool NoMenuDelay { get; set; }
     public bool NoQuitMessage { get; set; }
     public bool NoLogo { get; set; }
-    public bool MuteMusic { get; set; }
-    public bool HasOriginalMusicVolume { get; set; }
-    public byte OriginalMusicVolume { get; set; }
     [DefaultValue(true)] public bool ResistancesShowPoise { get; set; }
     [DefaultValue(true)] public bool ResistancesShowSleep { get; set; }
     [DefaultValue(true)] public bool ResistancesShowPoison { get; set; }
@@ -72,14 +63,6 @@ public class SettingsManager
     [DefaultValue(true)] public bool EnableUpdateChecks { get; set; }
     public string SaveCustomHp { get; set; } = "";
     public string SaveCustomFp { get; set; } = "";
-    public double GraceImportWindowLeft { get; set; }
-    public double GraceImportWindowTop { get; set; }
-    public double GracePresetWindowLeft { get; set; }
-    public double GracePresetWindowTop { get; set; }
-    public bool GracePresetWindowAlwaysOnTop { get; set; }
-    public double CreateCustomWarpWindowLeft { get; set; }
-    public double CreateCustomWarpWindowTop { get; set; }
-    public bool CreateCustomWarpWindowAlwaysOnTop { get; set; }
     public double ParamEditorWindowLeft { get; set; }
     public double ParamEditorWindowTop { get; set; }
     public bool ParamEditorWindowAlwaysOnTop { get; set; }
@@ -121,6 +104,12 @@ public class SettingsManager
     public double ParamEditorWindowWidth { get; set; }
     public double ParamEditorWindowHeight { get; set; }
     public string CustomItemsDirectory { get; set; } = "";
+
+    public double CharacterLogWindowLeft { get; set; }
+    public double CharacterLogWindowTop { get; set; }
+    public double CharacterLogWindowWidth { get; set; }
+    public double CharacterLogWindowHeight { get; set; }
+    public bool CharacterLogWindowAlwaysOnTop { get; set; }
 
     // Activate on Launch
 

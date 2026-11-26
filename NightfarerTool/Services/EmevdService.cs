@@ -20,10 +20,10 @@ public class EmevdService(IMemoryService memoryService) : IEmevdService
         var bytes = AsmLoader.GetAsmBytes(AsmScript.ExecuteEmevdCommand);
         AsmHelper.WriteAbsoluteAddresses(bytes, new []
         {
-            (Offsets.Functions.EmkEventInsCtor, 0x67 + 2),
+            (Functions.EmkEventInsCtor, 0x67 + 2),
             (args, 0x95 + 2),
-            (Offsets.CSEmkSystem.Base, 0xA9 + 2),
-            (Offsets.Functions.EmevdSwitch, 0xC0 + 2)
+            (CSEmkSystem.Base, 0xA9 + 2),
+            (Functions.EmevdSwitch, 0xC0 + 2)
         });
         
         AsmHelper.WriteImmediateDwords(bytes, new []

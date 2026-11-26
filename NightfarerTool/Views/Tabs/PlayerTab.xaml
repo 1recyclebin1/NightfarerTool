@@ -455,7 +455,7 @@
                                    VerticalAlignment="Center" />
                     </StackPanel>
 
-                    <TextBlock Text="{Binding RuneLevel,
+                    <TextBlock Text="{Binding Level,
                       StringFormat='Level: {0}'}"
                                FontWeight="Bold"
                                Margin="5,0,0,0" />
@@ -832,7 +832,7 @@
                                     IsEnabled="{Binding AreOptionsEnabled}"/>
                         <StackPanel Orientation="Horizontal">
                             <Button Content="Level 1"
-                                    Command="{Binding SetRuneLevelOneCommand}"
+                                    Command="{Binding SetLevelOneCommand}"
                                     Width="56"
                                     Height="25"
                                     IsEnabled="{Binding AreOptionsEnabled}"/>

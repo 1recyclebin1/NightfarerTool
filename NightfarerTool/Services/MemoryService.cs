@@ -19,6 +19,7 @@ namespace NightfarerTool.Services
         public nint BaseAddress { get; private set; }
         public int ModuleMemorySize { get; private set; }
 
+        private const int ProcessCreateThread = 0x0002;
         private const int ProcessVmRead = 0x0010;
         private const int ProcessVmWrite = 0x0020;
         private const int ProcessVmOperation = 0x0008;
@@ -80,17 +81,11 @@ namespace NightfarerTool.Services
         public string HexDump(nint addr, int size)
         {
             var data = ReadBytes(addr, size);
-            return HexDump(data);
-        }
-
-        private string HexDump(byte[] data, int? maxBytes = null)
-        {
-            int bytesToDump = maxBytes.HasValue ? Math.Min(maxBytes.Value, data.Length) : data.Length;
             var sb = new StringBuilder();
 
-            for (int i = 0; i < bytesToDump; i += 16)
+            for (int i = 0; i < data.Length; i += 16)
             {
-                int lineLength = Math.Min(16, bytesToDump - i);
+                int lineLength = Math.Min(16, data.Length - i);
                 string hex = BitConverter.ToString(data, i, lineLength).Replace("-", " ");
                 string ascii = new string(data.Skip(i).Take(lineLength)
                     .Select(b => b >= 32 && b < 127 ? (char)b : '.').ToArray());
@@ -144,13 +139,7 @@ namespace NightfarerTool.Services
         public void SetBitValue(nint addr, int flagMask, bool setValue)
         {
             byte currentByte = Read<byte>(addr);
-            byte modifiedByte;
-
-            if (setValue)
-                modifiedByte = (byte)(currentByte | flagMask);
-            else
-                modifiedByte = (byte)(currentByte & ~flagMask);
-            Write(addr, modifiedByte);
+            Write(addr, (byte)(setValue ? currentByte | flagMask : currentByte & ~flagMask));
         }
 
         public bool IsBitSet(nint addr, int flagMask)
@@ -164,7 +153,7 @@ namespace NightfarerTool.Services
         {
             IntPtr thread =
                 Kernel32.CreateRemoteThread(ProcessHandle, IntPtr.Zero, 0, address, IntPtr.Zero, 0, IntPtr.Zero);
-            var ret = Kernel32.WaitForSingleObject(thread, timeout);
+            Kernel32.WaitForSingleObject(thread, timeout);
             Kernel32.CloseHandle(thread);
         }
 
@@ -269,7 +258,7 @@ namespace NightfarerTool.Services
             try
             {
                 ProcessHandle = Kernel32.OpenProcess(
-                    ProcessVmRead | ProcessVmWrite | ProcessVmOperation | ProcessQueryInformation,
+                    ProcessCreateThread | ProcessVmRead | ProcessVmWrite | ProcessVmOperation | ProcessQueryInformation,
                     false,
                     candidate.Id);
 

@@ -1,5 +1,6 @@
 ﻿// 
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NightfarerTool.Interfaces;
@@ -47,13 +48,14 @@ public class AiWindowService : IAiWindowService
     }
 
     
-    public void OpenAiWindow(ChrInsEntry entry)
+    public void OpenAiWindow(ChrInsEntry entry, Action onClosed = null)
     {
         if (entry == null) return;
         var chrIns = entry.ChrIns;
 
         if (_openAiWindows.TryGetValue(chrIns, out var existing))
         {
+            if (onClosed != null) existing.Closed += (_, _) => onClosed();
             existing.Activate();
             return;
         }
@@ -61,6 +63,7 @@ public class AiWindowService : IAiWindowService
         if (_openAiWindows.Count >= MaxAiWindows)
         {
             MsgBox.Show("Only 3 AI windows can be open at once, close one to open another", "Too many AI windows");
+            onClosed?.Invoke(); // nothing was opened
             return;
         }
 
@@ -68,7 +71,11 @@ public class AiWindowService : IAiWindowService
         var vm = new AiWindowViewModel(_aiService, _gameTickService, _goalInfos, entry, _enumDicts,
             _aiInterruptEnums, _aiService.GetAiThinkPtr(chrIns), _spEffectService, window);
         window.DataContext = vm;
-        window.Closed += (_, _) => _openAiWindows.Remove(chrIns);
+        window.Closed += (_, _) =>
+        {
+            _openAiWindows.Remove(chrIns);
+            onClosed?.Invoke();
+        };
         _openAiWindows[chrIns] = window;
         window.Show();
     }

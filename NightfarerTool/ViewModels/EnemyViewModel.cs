@@ -25,7 +25,6 @@ public class EnemyViewModel : BaseViewModel
     private bool _pauseUpdates = true;
 
     public const uint LionBossEntityId = 52110800;
-    public const int LionBossNpcParamId = 52100010;
 
     public const int LightningAnimationId = 20002;
     public const int FrostAnimationId = 20004;
@@ -40,38 +39,17 @@ public class EnemyViewModel : BaseViewModel
     public const int LionPhaseTransition = 60216;
     private const float LionPhaseTransitionDuration = 30f;
     public const int LionTriplePhaseTransition = 60237;
-
     private const float LionTripleTransitionDuration = 15f;
-    // 60237
-    // 60216
 
-    // Gladius
-
-    private sealed class Gladius
-    {
-        public Gladius(uint mainEntityId, uint[] entityIds,
-            int splitAnimationId, uint splitSpEffectRowId, float splitSpEffectDuration,
-            int convergeAnimationId, uint convergedSpEffectRowId, float convergedSpEffectDuration)
-        {
-            MainEntityId = mainEntityId;
-            EntityIds = entityIds;
-            SplitAnimationId = splitAnimationId;
-            SplitSpEffectRowId = splitSpEffectRowId;
-            SplitSpEffectDuration = splitSpEffectDuration;
-            ConvergeAnimationId = convergeAnimationId;
-            ConvergedSpEffectRowId = convergedSpEffectRowId;
-            ConvergedSpEffectDuration = convergedSpEffectDuration;
-        }
-
-        public uint MainEntityId { get; }
-        public uint[] EntityIds { get; }
-        public int SplitAnimationId { get; }
-        public uint SplitSpEffectRowId { get; }
-        public float SplitSpEffectDuration { get; }
-        public int ConvergeAnimationId { get; }
-        public uint ConvergedSpEffectRowId { get; }
-        public float ConvergedSpEffectDuration { get; }
-    }
+    private sealed record Gladius(
+        uint MainEntityId,
+        uint[] EntityIds,
+        int SplitAnimationId,
+        uint SplitSpEffectRowId,
+        float SplitSpEffectDuration,
+        int ConvergeAnimationId,
+        uint ConvergedSpEffectRowId,
+        float ConvergedSpEffectDuration);
 
     private readonly DispatcherTimer _gladiusStateTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
 
@@ -117,12 +95,6 @@ public class EnemyViewModel : BaseViewModel
         WindPhaseSpEffectRowId
     };
 
-
-    public const int NpcParamTableIndex = 6;
-    public const int NpcParamSlotIndex = 0;
-
-    public const int PhaseTransitionCooldownSpEffectId = 60216;
-
     private bool _isGameLoaded;
 
     private bool _isFadedIn;
@@ -149,14 +121,17 @@ public class EnemyViewModel : BaseViewModel
         stateService.Subscribe(State.Loaded, OnGameLoaded);
         stateService.Subscribe(State.NotLoaded, OnGameNotLoaded);
         stateService.Subscribe(State.FadedIn, OnFadedIn);
-        stateService.Subscribe(State.EnemiesTabActivated, OnEnmemiesTabActivated);
+        stateService.Subscribe(State.EnemiesTabActivated, OnEnemiesTabActivated);
         stateService.Subscribe(State.CheatsAllowed, OnCheatsAllowed);
         stateService.Subscribe(State.CheatsBlocked, OnCheatsBlocked);
         stateService.Subscribe(State.CheatsChecking, UpdateOptionsAvailability);
 
-        SetLionBossLightningPhaseCommand = new DelegateCommand(() => SafeExecute(ForceLionBossLightningPhase));
-        SetLionBossFrostPhaseCommand = new DelegateCommand(() => SafeExecute(ForceLionBossFrostPhase));
-        SetLionBossWindPhaseCommand = new DelegateCommand(() => SafeExecute(ForceLionBossWindPhase));
+        SetLionBossLightningPhaseCommand = new DelegateCommand(() =>
+            SafeExecute(() => ForceAnimation(LionBossEntityId, LightningAnimationId)));
+        SetLionBossFrostPhaseCommand = new DelegateCommand(() =>
+            SafeExecute(() => ForceAnimation(LionBossEntityId, FrostAnimationId)));
+        SetLionBossWindPhaseCommand = new DelegateCommand(() =>
+            SafeExecute(() => ForceAnimation(LionBossEntityId, WindAnimationId)));
 
         _gladiusStateTimer.Tick += (_, _) => RefreshGladiusState();
 
@@ -272,10 +247,7 @@ public class EnemyViewModel : BaseViewModel
         get => _isTargetingViewEnabled;
         set
         {
-            if (!TrySetGuardedProperty(
-                    ref _isTargetingViewEnabled, value,
-                    _multiplayerGuardService))
-                return;
+            if (!TrySetGuardedProperty(ref _isTargetingViewEnabled, value, _multiplayerGuardService)) return;
 
             if (AreToggleWritesReady)
                 _enemyService.ToggleTargetingView(value);
@@ -292,11 +264,7 @@ public class EnemyViewModel : BaseViewModel
         get => _isDrawReducedTargetViewEnabled;
         set
         {
-            if (!TrySetGuardedProperty(
-                    ref _isDrawReducedTargetViewEnabled, value,
-                    _multiplayerGuardService))
-                return;
-
+            if (!TrySetGuardedProperty(ref _isDrawReducedTargetViewEnabled, value, _multiplayerGuardService)) return;
             if (!AreToggleWritesReady) return;
 
             _enemyService.ToggleReducedTargetingView(value);
@@ -410,9 +378,11 @@ public class EnemyViewModel : BaseViewModel
         if (IsTargetingViewEnabled)
             _enemyService.ToggleTargetingView(true);
         if (IsDrawReducedTargetViewEnabled && IsTargetingViewEnabled)
+        {
             _enemyService.ToggleReducedTargetingView(true);
-        if (IsDrawReducedTargetViewEnabled && IsTargetingViewEnabled)
             _enemyService.SetTargetViewMaxDist(ReducedTargetViewDistance);
+        }
+
         if (IsDrawNavigationRouteEnabled)
             _enemyService.ToggleDrawNavigationRoute(true);
         if (IsDeloadAllEnabled)
@@ -495,14 +465,9 @@ public class EnemyViewModel : BaseViewModel
         set => SetProperty(ref _isDlcAvailable, value);
     }
 
-    private void OnEnmemiesTabActivated()
+    private void OnEnemiesTabActivated()
     {
         if (!AreOptionsEnabled) return;
-        UpdateEnemiesTabStatus();
-    }
-
-    private void UpdateEnemiesTabStatus()
-    {
         RefreshGladiusSplitState();
         RefreshEverdarkGladiusPhaseState();
     }
@@ -525,9 +490,11 @@ public class EnemyViewModel : BaseViewModel
         _hotkeyManager.RegisterAction(HotkeyActions.DrawNavigationRoute,
             () => { IsDrawNavigationRouteEnabled = !IsDrawNavigationRouteEnabled; });
         _hotkeyManager.RegisterAction(HotkeyActions.LionLightning,
-            () => SafeExecute(ForceLionBossLightningPhase));
-        _hotkeyManager.RegisterAction(HotkeyActions.LionFrost, () => SafeExecute(ForceLionBossFrostPhase));
-        _hotkeyManager.RegisterAction(HotkeyActions.LionWind, () => SafeExecute(ForceLionBossWindPhase));
+            () => SafeExecute(() => ForceAnimation(LionBossEntityId, LightningAnimationId)));
+        _hotkeyManager.RegisterAction(HotkeyActions.LionFrost,
+            () => SafeExecute(() => ForceAnimation(LionBossEntityId, FrostAnimationId)));
+        _hotkeyManager.RegisterAction(HotkeyActions.LionWind,
+            () => SafeExecute(() => ForceAnimation(LionBossEntityId, WindAnimationId)));
         _hotkeyManager.RegisterAction(HotkeyActions.LionLockPhase,
             () => { IsLionPhaseLockEnabled = !IsLionPhaseLockEnabled; });
         _hotkeyManager.RegisterAction(HotkeyActions.GladiusTogglePhase, () => SafeExecute(ToggleGladiusPhase));
@@ -544,23 +511,8 @@ public class EnemyViewModel : BaseViewModel
 
     #region Lion stuff
 
-    private void ForceLionBossLightningPhase()
-    {
-        _emevdService.ExecuteEmevdCommand(
-            Emevd.EmevdCommands.ForceAnimationPlayback(LionBossEntityId, LightningAnimationId));
-    }
-
-    private void ForceLionBossFrostPhase()
-    {
-        _emevdService.ExecuteEmevdCommand(
-            Emevd.EmevdCommands.ForceAnimationPlayback(LionBossEntityId, FrostAnimationId));
-    }
-
-    private void ForceLionBossWindPhase()
-    {
-        _emevdService.ExecuteEmevdCommand(
-            Emevd.EmevdCommands.ForceAnimationPlayback(LionBossEntityId, WindAnimationId));
-    }
+    private void ForceAnimation(uint entityId, int animationId) =>
+        _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.ForceAnimationPlayback(entityId, animationId));
 
 
     private bool _isLionPhaseLockEnabled;
@@ -570,9 +522,7 @@ public class EnemyViewModel : BaseViewModel
         get => _isLionPhaseLockEnabled;
         set
         {
-            if (TrySetGuardedProperty(
-                    ref _isLionPhaseLockEnabled, value,
-                    _multiplayerGuardService) &&
+            if (TrySetGuardedProperty(ref _isLionPhaseLockEnabled, value, _multiplayerGuardService) &&
                 AreToggleWritesReady)
             {
                 SetLionPhaseLock(value);
@@ -628,12 +578,8 @@ public class EnemyViewModel : BaseViewModel
         return split;
     }
 
-    private void ForcePhase(Gladius boss, bool split)
-    {
-        _emevdService.ExecuteEmevdCommand(
-            Emevd.EmevdCommands.ForceAnimationPlayback(boss.MainEntityId,
-                split ? boss.SplitAnimationId : boss.ConvergeAnimationId));
-    }
+    private void ForcePhase(Gladius boss, bool split) =>
+        ForceAnimation(boss.MainEntityId, split ? boss.SplitAnimationId : boss.ConvergeAnimationId);
 
     private void SetPhaseLock(Gladius boss, bool locked)
     {
@@ -721,9 +667,7 @@ public class EnemyViewModel : BaseViewModel
         get => _isGladiusPhaseLockEnabled;
         set
         {
-            if (TrySetGuardedProperty(
-                    ref _isGladiusPhaseLockEnabled, value,
-                    _multiplayerGuardService) &&
+            if (TrySetGuardedProperty(ref _isGladiusPhaseLockEnabled, value, _multiplayerGuardService) &&
                 AreToggleWritesReady)
             {
                 SetPhaseLock(GladiusPhases, value);
@@ -776,8 +720,11 @@ public class EnemyViewModel : BaseViewModel
         get => _isEverdarkGladiusPhaseLockEnabled;
         set
         {
-            if (!SetProperty(ref _isEverdarkGladiusPhaseLockEnabled, value)) return;
-            SetPhaseLock(EverdarkGladiusPhases, value);
+            if (TrySetGuardedProperty(ref _isEverdarkGladiusPhaseLockEnabled, value, _multiplayerGuardService) &&
+                AreToggleWritesReady)
+            {
+                SetPhaseLock(EverdarkGladiusPhases, value);
+            }
         }
     }
 

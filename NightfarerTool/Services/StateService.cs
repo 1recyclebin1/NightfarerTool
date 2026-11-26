@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NightfarerTool.Enums;
 using NightfarerTool.Interfaces;
 using NightfarerTool.Memory;
+using static NightfarerTool.Memory.Offsets;
 
 namespace NightfarerTool.Services;
 
@@ -12,8 +13,8 @@ public class StateService(IMemoryService memoryService) : IStateService
 
     public bool IsLoaded()
     {
-        var worldChrman = memoryService.Read<nint>(Offsets.WorldChrMan.Base);
-        return memoryService.Read<nint>(worldChrman + Offsets.WorldChrMan.PlayerIns) != 0;
+        var worldChrman = memoryService.Read<nint>(WorldChrMan.Base);
+        return memoryService.Read<nint>(worldChrman + WorldChrMan.PlayerIns) != 0;
     }
 
     public void Publish(State eventType)

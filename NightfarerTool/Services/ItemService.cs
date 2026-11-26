@@ -9,7 +9,8 @@ using NightfarerTool.Interfaces;
 using NightfarerTool.Memory;
 using NightfarerTool.Models;
 using NightfarerTool.Utilities;
-using static NightfarerTool.Memory.ItemSpawnLayout;
+using static NightfarerTool.Memory.ItemSpawnLayout;
+using static NightfarerTool.Memory.Offsets;
 
 namespace NightfarerTool.Services;
 
@@ -73,13 +74,13 @@ public class ItemService(IMemoryService memoryService, HookManager hookManager) 
 
         var code = SpawnCode;
         var bytes = AsmLoader.GetAsmBytes(AsmScript.ItemSpawn);
-        foreach (var (patchOffset, rva) in AbsolutePatches)
-            AsmHelper.WriteAbsoluteAddress(bytes, memoryService.BaseAddress + rva, patchOffset);
+        foreach (var (patchOffset, address) in AbsolutePatches)
+            AsmHelper.WriteAbsoluteAddress(bytes, address, patchOffset);
 
         AsmHelper.WriteRelativeOffset(bytes, code + ReturnJump,
-            Offsets.Hooks.ItemSpawn + OriginalBytes.Length, 5, ReturnJump + 1);
+            Hooks.ItemSpawn + OriginalBytes.Length, 5, ReturnJump + 1);
         memoryService.WriteBytes(code, bytes);
-        hookManager.InstallHook(code, Offsets.Hooks.ItemSpawn, OriginalBytes);
+        hookManager.InstallHook(code, Hooks.ItemSpawn, OriginalBytes);
     }
 
     private void PublishRequest(ItemSpawnRequest request)
@@ -95,7 +96,7 @@ public class ItemService(IMemoryService memoryService, HookManager hookManager) 
 
         void Write(int offset, int value) => memoryService.Write(SpawnCode + offset, value);
         Write(SpawnKind, kind);
-        memoryService.Write(SpawnCode + SpawnCustomID, request.Item.Id);
+        Write(SpawnCustomID, request.Item.Id);
         Write(SpawnSlot, request.PreferredSlot);
         Write(SpawnAction, (int)request.Behaviour);
         Write(SpawnIsCursed, request.Cursed);

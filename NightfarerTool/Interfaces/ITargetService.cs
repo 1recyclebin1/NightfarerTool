@@ -36,7 +36,6 @@ public interface ITargetService
     void ToggleTargetNoDamage(bool isNoDamageEnabled);
     bool IsNoDamageEnabled();
     void ToggleNoStagger(bool isEnabled);
-    void KillAllBesidesTarget();
     void ToggleDisableAllExceptTarget(bool isEnabled);
     int GetNpcThinkParamId();
     ResistanceData GetAllResistances();

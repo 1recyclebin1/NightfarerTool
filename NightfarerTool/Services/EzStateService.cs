@@ -31,9 +31,9 @@ public class EzStateService(IMemoryService memoryService) : IEzStateService
         AsmHelper.WriteImmediateQword(bytes, chrHandle, 0x5A);
         AsmHelper.WriteAbsoluteAddresses(bytes, new[]
         {
-            (Offsets.Functions.ExternalEventTempCtor, 0x2A),
+            (Functions.ExternalEventTempCtor, 0x2A),
             (paramsLoc, 0x75),
-            (Offsets.Functions.ExecuteTalkCommand, 0xD5)
+            (Functions.ExecuteTalkCommand, 0xD5)
         });
 
         AsmHelper.WriteImmediateDwords(bytes, new[]
@@ -81,7 +81,7 @@ public class EzStateService(IMemoryService memoryService) : IEzStateService
         {
             (savedNpcTalk, 0x6),
             ((nint)chrHandle, 0x23),
-            (Offsets.Functions.NpcEzStateTalkCtor, 0x59),
+            (Functions.NpcEzStateTalkCtor, 0x59),
         });
 
         AsmHelper.WriteImmediateDwords(bytes, new[]
@@ -151,7 +151,7 @@ public class EzStateService(IMemoryService memoryService) : IEzStateService
             (envParams, 0x10 + 2),
             (savedNpcTalk, 0x2A + 2),
             (result, 0x37 + 2),
-            (Offsets.Functions.EzStateEnvQueryImplCtor, 0x45 + 2)
+            (Functions.EzStateEnvQueryImplCtor, 0x45 + 2)
         });
 
         memoryService.AllocateAndExecute(bytes);

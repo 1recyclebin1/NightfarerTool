@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -68,7 +68,7 @@ namespace NightfarerTool.Memory
             _module = memoryService.ReadBytes(_moduleBase, memoryService.ModuleMemorySize);
         }
       
-        /*
+        
         public void QueueFallbackPatterns()
         {
             Queue(nameof(Pattern.WorldChrMan), Pattern.WorldChrMan, addr => Offsets.WorldChrMan.Base = addr);
@@ -81,47 +81,43 @@ namespace NightfarerTool.Memory
             Queue(nameof(Pattern.GameMan), Pattern.GameMan, addr => Offsets.GameMan.Base = addr);
             Queue(nameof(Pattern.WorldHitMan), Pattern.WorldHitMan, addr => Offsets.WorldHitMan.Base = addr);
             Queue(nameof(Pattern.WorldChrManDbg), Pattern.WorldChrManDbg, addr => Offsets.WorldChrManDbg.Base = addr);
+            Queue(nameof(Pattern.ChrDbgFlags), Pattern.ChrDbgFlags, addr => Offsets.ChrDbgFlags.Base = addr);
             Queue(nameof(Pattern.GameDataMan), Pattern.GameDataMan, addr => Offsets.GameDataMan.Base = addr);
             Queue(nameof(Pattern.CsDlcImp), Pattern.CsDlcImp, addr => Offsets.CsDlcImp.Base = addr);
             Queue(nameof(Pattern.MapItemManImpl), Pattern.MapItemManImpl, addr => Offsets.MapItemManImpl.Base = addr);
             Queue(nameof(Pattern.FD4PadManager), Pattern.FD4PadManager, addr => Offsets.FD4PadManager.Base = addr);
             Queue(nameof(Pattern.CSEmkSystem), Pattern.CSEmkSystem, addr => Offsets.CSEmkSystem.Base = addr);
-            Queue(nameof(Pattern.WorldAreaTimeImpl), Pattern.WorldAreaTimeImpl, addr => Offsets.WorldAreaTimeImpl.Base = addr);
+            Queue(nameof(Pattern.WorldAreaTimeImpl), Pattern.WorldAreaTimeImpl,
+                addr => Offsets.WorldAreaTimeImpl.Base = addr);
             Queue(nameof(Pattern.GroupMask), Pattern.GroupMask, addr => Offsets.GroupMask.Base = addr);
+            Queue(nameof(Pattern.CSFlipperImp), Pattern.CSFlipperImp, addr => Offsets.CSFlipperImp.Base = addr);
+            Queue(nameof(Pattern.CSDbgEvent), Pattern.CSDbgEvent, addr => Offsets.CSDbgEvent.Base = addr);
+            Queue(nameof(Pattern.UserInputManager), Pattern.UserInputManager,
+                addr => Offsets.UserInputManager.Base = addr);
+            Queue(nameof(Pattern.CSTrophy), Pattern.CSTrophy, addr => Offsets.CSTrophy.Base = addr);
             Queue(nameof(Pattern.SoloParamRepositoryImp), Pattern.SoloParamRepositoryImp,
                 addr => Offsets.SoloParamRepositoryImp.Base = addr);
             Queue(nameof(Pattern.MsgRepository), Pattern.MsgRepository, addr => Offsets.MsgRepository.Base = addr);
-            Queue(nameof(Pattern.CSFlipperImp), Pattern.CSFlipperImp, addr => Offsets.CSFlipperImp.Base = addr);
-            Queue(nameof(Pattern.CSDbgEvent), Pattern.CSDbgEvent, addr => Offsets.CSDbgEvent.Base = addr);
-            Queue(nameof(Pattern.ChrDbgFlags), Pattern.ChrDbgFlags, addr => Offsets.ChrDbgFlags.Base = addr);
-            Queue(nameof(Pattern.UserInputManager), Pattern.UserInputManager, addr => Offsets.UserInputManager.Base = addr);
-            Queue(nameof(Pattern.CSTrophy), Pattern.CSTrophy, addr => Offsets.CSTrophy.Base = addr);
-            Queue(nameof(Pattern.DrawPathing), Pattern.DrawPathing, addr => Offsets.DrawPathing.Base = addr - 0x10);
-            Queue(nameof(Pattern.WorldAiManagerImp), Pattern.WorldAiManagerImp, addr => Offsets.WorldAiManagerImp.Base = addr);
+            Queue(nameof(Pattern.DrawPathing), Pattern.DrawPathing, addr => Offsets.DrawPathing.Base = addr);
+            Queue(nameof(Pattern.WorldAiManagerImp), Pattern.WorldAiManagerImp,
+                addr => Offsets.WorldAiManagerImp.Base = addr);
             Queue(nameof(Pattern.CSSound), Pattern.CSSound, addr => Offsets.CSSound.Base = addr);
+            Queue(nameof(Pattern.CSHavokMan), Pattern.CSHavokMan, addr => Offsets.CSHavokMan.Base = addr);
 
-            Queue(nameof(Pattern.GraceWarp), Pattern.GraceWarp, addr => Offsets.Functions.GraceWarp = addr);
             Queue(nameof(Pattern.SetEvent), Pattern.SetEvent, addr => Offsets.Functions.SetEvent = addr);
             Queue(nameof(Pattern.SetSpEffect), Pattern.SetSpEffect, addr => Offsets.Functions.SetSpEffect = addr);
             Queue(nameof(Pattern.GiveRunes), Pattern.GiveRunes, addr => Offsets.Functions.GiveRunes = addr);
-            Queue(nameof(Pattern.LookupByFieldInsHandle), Pattern.LookupByFieldInsHandle,
-                addr => Offsets.Functions.LookupByFieldInsHandle = addr);
-            Queue(nameof(Pattern.WarpToBlock), Pattern.WarpToBlock, addr => Offsets.Functions.WarpToBlock = addr);
-            Queue(nameof(Pattern.ExternalEventTempCtor), Pattern.ExternalEventTempCtor,
-                addr => Offsets.Functions.ExternalEventTempCtor = addr);
-            Queue(nameof(Pattern.ExecuteTalkCommand), Pattern.ExecuteTalkCommand,
-                addr => Offsets.Functions.ExecuteTalkCommand = addr);
+            Queue(nameof(Pattern.GiveMurks), Pattern.GiveMurks, addr => Offsets.Functions.GiveMurks = addr);
+            Queue(nameof(Pattern.GiveSovereignSigils), Pattern.GiveSovereignSigils,
+                addr => Offsets.Functions.GiveSovereignSigils = addr);
             Queue(nameof(Pattern.GetEvent), Pattern.GetEvent, addr => Offsets.Functions.GetEvent = addr);
-            Queue(nameof(Pattern.GetPlayerItemQuantityById), Pattern.GetPlayerItemQuantityById,
-                addr => Offsets.Functions.GetPlayerItemQuantityById = addr);
-            Queue(nameof(Pattern.ItemSpawn), Pattern.ItemSpawn, addr => Offsets.Functions.ItemSpawn = addr);
-            Queue(nameof(Pattern.MatrixVectorProduct), Pattern.MatrixVectorProduct,
-                addr => Offsets.Functions.MatrixVectorProduct = addr);
-            Queue(nameof(Pattern.ChrInsByHandle), Pattern.ChrInsByHandle, addr => Offsets.Functions.ChrInsByHandle = addr);
+            Queue(nameof(Pattern.ChrInsByHandle), Pattern.ChrInsByHandle,
+                addr => Offsets.Functions.ChrInsByHandle = addr);
             Queue(nameof(Pattern.FindAndRemoveSpEffect), Pattern.FindAndRemoveSpEffect,
                 addr => Offsets.Functions.FindAndRemoveSpEffect = addr);
             Queue(nameof(Pattern.EmevdSwitch), Pattern.EmevdSwitch, addr => Offsets.Functions.EmevdSwitch = addr);
-            Queue(nameof(Pattern.EmkEventInsCtor), Pattern.EmkEventInsCtor, addr => Offsets.Functions.EmkEventInsCtor = addr);
+            Queue(nameof(Pattern.EmkEventInsCtor), Pattern.EmkEventInsCtor,
+                addr => Offsets.Functions.EmkEventInsCtor = addr);
             Queue(nameof(Pattern.GetMovement), Pattern.GetMovement, addr => Offsets.Functions.GetMovement = addr);
             Queue(nameof(Pattern.GetChrInsByEntityId), Pattern.GetChrInsByEntityId,
                 addr => Offsets.Functions.GetChrInsByEntityId = addr);
@@ -129,56 +125,94 @@ namespace NightfarerTool.Memory
                 addr => Offsets.Functions.NpcEzStateTalkCtor = addr);
             Queue(nameof(Pattern.EzStateEnvQueryImplCtor), Pattern.EzStateEnvQueryImplCtor,
                 addr => Offsets.Functions.EzStateEnvQueryImplCtor = addr);
+            Queue(nameof(Pattern.ExternalEventTempCtor), Pattern.ExternalEventTempCtor,
+                addr => Offsets.Functions.ExternalEventTempCtor = addr);
+            Queue(nameof(Pattern.ExecuteTalkCommand), Pattern.ExecuteTalkCommand,
+                addr => Offsets.Functions.ExecuteTalkCommand = addr);
             Queue(nameof(Pattern.LocalToMapCoords), Pattern.LocalToMapCoords,
                 addr => Offsets.Functions.LocalToMapCoords = addr);
+            Queue(nameof(Pattern.MapToSceneCoords), Pattern.MapToSceneCoords,
+                addr => Offsets.Functions.MapToSceneCoords = addr);
+            Queue(nameof(Pattern.WarpPlayer), Pattern.WarpPlayer, addr => Offsets.Functions.WarpPlayer = addr);
             Queue(nameof(Pattern.LuaDoString), Pattern.LuaDoString, addr => Offsets.Functions.LuaDoString = addr);
-            Queue(nameof(Pattern.RefreshFromStorage), Pattern.RefreshFromStorage,
-                addr => Offsets.Functions.RefreshFromStorage = addr);
-
-            Queue(nameof(Pattern.NoRunesFromEnemies), Pattern.NoRunesFromEnemies,
-                addr => Offsets.Patches.NoRunesFromEnemies = addr);
-            Queue(nameof(Pattern.NoRuneLossOnDeath), Pattern.NoRuneLossOnDeath,
-                addr => Offsets.Patches.NoRuneLossOnDeath = addr);
-            Queue(nameof(Pattern.IsWorldPaused), Pattern.IsWorldPaused, addr => Offsets.Patches.IsWorldPaused = addr);
-            Queue(nameof(Pattern.NoLogo), Pattern.NoLogo, addr => Offsets.Patches.NoLogo = addr);
-            Queue(nameof(Pattern.PlayerSound), Pattern.PlayerSound, addr => Offsets.Patches.PlayerSound = addr);
-            Queue(nameof(Pattern.EnableFreeCam), Pattern.EnableFreeCam, addr => Offsets.Patches.EnableFreeCam = addr);
-            Queue(nameof(Pattern.GetShopEvent), Pattern.GetShopEvent, addr => Offsets.Patches.GetShopEvent = addr);
-            Queue(nameof(Pattern.DebugFont), Pattern.DebugFont, addr => Offsets.Patches.DebugFont = addr);
-            Queue(nameof(Pattern.FpsCap), Pattern.FpsCap, addr => Offsets.Patches.FpsCap = addr);
-            Queue(nameof(Pattern.CanDrawEvents1), Pattern.CanDrawEvents1, addr => Offsets.Patches.CanDrawEvents1 = addr);
-            Queue(nameof(Pattern.CanDrawEvents2), Pattern.CanDrawEvents2, addr => Offsets.Patches.CanDrawEvents2 = addr);
+            Queue(nameof(Pattern.LevelUp), Pattern.LevelUp, addr => Offsets.Functions.LevelUp = addr);
+            Queue(nameof(Pattern.ChangeHero), Pattern.ChangeHero, addr => Offsets.Functions.ChangeHero = addr);
+            Queue(nameof(Pattern.ChangePlayerStats), Pattern.ChangePlayerStats,
+                addr => Offsets.Functions.ChangePlayerStats = addr);
+            Queue(nameof(Pattern.ReflectChangedPlayerstats), Pattern.ReflectChangedPlayerstats,
+                addr => Offsets.Functions.ReflectChangedPlayerstats = addr);
+            Queue(nameof(Pattern.AiRequestAttackCooldown), Pattern.AiRequestAttackCooldown,
+                addr => Offsets.Functions.AiRequestAttackCooldown = addr);
+            Queue(nameof(Pattern.TestFloor), Pattern.TestFloor, addr => Offsets.Functions.TestFloor = addr);
+            Queue(nameof(Pattern.GetWeaponSlotItemId), Pattern.GetWeaponSlotItemId,
+                addr => Offsets.Functions.GetWeaponSlotItemId = addr);
+            Queue(nameof(Pattern.GetInventoryIndexForSlot), Pattern.GetInventoryIndexForSlot,
+                addr => Offsets.Functions.GetInventoryIndexForSlot = addr);
+            Queue(nameof(Pattern.FindEmptyGoodsSlot), Pattern.FindEmptyGoodsSlot,
+                addr => Offsets.Functions.FindEmptyGoodsSlot = addr);
+            Queue(nameof(Pattern.DiscardInventoryItem), Pattern.DiscardInventoryItem,
+                addr => Offsets.Functions.DiscardInventoryItem = addr);
+            Queue(nameof(Pattern.FindGoodsStack), Pattern.FindGoodsStack,
+                addr => Offsets.Functions.FindGoodsStack = addr);
+            Queue(nameof(Pattern.DropItemOnFloor), Pattern.DropItemOnFloor,
+                addr => Offsets.Functions.DropItemOnFloor = addr);
+            Queue(nameof(Pattern.AcquireItem), Pattern.AcquireItem, addr => Offsets.Functions.AcquireItem = addr);
+            Queue(nameof(Pattern.PopulateItemSlot), Pattern.PopulateItemSlot,
+                addr => Offsets.Functions.PopulateItemSlot = addr);
+            Queue(nameof(Pattern.InitItemStruct), Pattern.InitItemStruct,
+                addr => Offsets.Functions.InitItemStruct = addr);
+            Queue(nameof(Pattern.GetCustomWeaponParam), Pattern.GetCustomWeaponParam,
+                addr => Offsets.Functions.GetCustomWeaponParam = addr);
+            Queue(nameof(Pattern.BuildWeapon), Pattern.BuildWeapon, addr => Offsets.Functions.BuildWeapon = addr);
 
             Queue(nameof(Pattern.UpdateCoords), Pattern.UpdateCoords, addr => Offsets.Hooks.UpdateCoords = addr);
             Queue(nameof(Pattern.InAirTimer), Pattern.InAirTimer, addr => Offsets.Hooks.InAirTimer = addr);
             Queue(nameof(Pattern.NoClipKb), Pattern.NoClipKb, addr => Offsets.Hooks.NoClipKb = addr);
             Queue(nameof(Pattern.NoClipTriggers), Pattern.NoClipTriggers, addr => Offsets.Hooks.NoClipTriggers = addr);
             Queue(nameof(Pattern.HasSpEffect), Pattern.HasSpEffect, addr => Offsets.Hooks.HasSpEffect = addr);
-            Queue(nameof(Pattern.BlueTargetViewHook), Pattern.BlueTargetViewHook, addr => Offsets.Hooks.BlueTargetView = addr);
-            Queue(nameof(Pattern.LockedTargetPtr), Pattern.LockedTargetPtr, addr => Offsets.Hooks.LockedTargetPtr = addr);
+            Queue(nameof(Pattern.BlueTargetViewHook), Pattern.BlueTargetViewHook,
+                addr => Offsets.Hooks.BlueTargetView = addr);
+            Queue(nameof(Pattern.LockedTargetPtr), Pattern.LockedTargetPtr,
+                addr => Offsets.Hooks.LockedTargetPtr = addr);
             Queue(nameof(Pattern.InfinitePoise), Pattern.InfinitePoise, addr => Offsets.Hooks.InfinitePoise = addr);
             Queue(nameof(Pattern.ShouldUpdateAi), Pattern.ShouldUpdateAi, addr => Offsets.Hooks.ShouldUpdateAi = addr);
             Queue(nameof(Pattern.GetForceActIdx), Pattern.GetForceActIdx, addr => Offsets.Hooks.GetForceActIdx = addr);
-            Queue(nameof(Pattern.TargetNoStagger), Pattern.TargetNoStagger, addr => Offsets.Hooks.TargetNoStagger = addr);
             Queue(nameof(Pattern.AttackInfo), Pattern.AttackInfo, addr => Offsets.Hooks.AttackInfo = addr);
-            Queue(nameof(Pattern.NoTimePassOnDeath), Pattern.NoTimePassOnDeath, addr => Offsets.Hooks.NoTimePassOnDeath = addr);
-            Queue(nameof(Pattern.WarpCoordWrite), Pattern.WarpCoordWrite, addr => Offsets.Hooks.WarpCoordWrite = addr);
-            Queue(nameof(Pattern.WarpAngleWrite), Pattern.WarpAngleWrite, addr => Offsets.Hooks.WarpAngleWrite = addr);
-            Queue(nameof(Pattern.LionCooldownHook), Pattern.LionCooldownHook, addr => Offsets.Hooks.LionCooldownHook = addr);
             Queue(nameof(Pattern.SetActionRequested), Pattern.SetActionRequested,
                 addr => Offsets.Hooks.SetActionRequested = addr);
-            Queue(nameof(Pattern.NoMapAcquiredPopup), Pattern.NoMapAcquiredPopup,
-                addr => Offsets.Hooks.NoMapAcquiredPopup = addr);
-            Queue(nameof(Pattern.LoadScreenMsgLookup), Pattern.LoadScreenMsgLookup,
-                addr => Offsets.Hooks.LoadScreenMsgLookup = addr);
             Queue(nameof(Pattern.NoGrab), Pattern.NoGrab, addr => Offsets.Hooks.NoGrab = addr);
-            Queue(nameof(Pattern.NoHeal), Pattern.NoHeal, addr => Offsets.Hooks.NoHeal = addr);
+            Queue(nameof(Pattern.TargetNoStagger), Pattern.TargetNoStagger,
+                addr => Offsets.Hooks.TargetNoStagger = addr);
+            Queue(nameof(Pattern.EntityLockHp), Pattern.EntityLockHp, addr => Offsets.Hooks.EntityLockHp = addr);
             Queue(nameof(Pattern.PlayerLockHp), Pattern.PlayerLockHp, addr => Offsets.Hooks.PlayerLockHp = addr);
             Queue(nameof(Pattern.DamageApply), Pattern.DamageApply, addr => Offsets.Hooks.DamageApply = addr);
-            Queue(nameof(Pattern.SpeedyBuff), Pattern.SpeedyBuff, addr => Offsets.Hooks.SpeedyBuff = addr);
+            Queue(nameof(Pattern.PoiseDamageApply), Pattern.PoiseDamageApply,
+                addr => Offsets.Hooks.PoiseDamageApply = addr);
+            Queue(nameof(Pattern.ProcessNearbyRestore), Pattern.ProcessNearbyRestore,
+                addr => Offsets.Hooks.ProcessNearbyRestore = addr);
+            Queue(nameof(Pattern.ItemSpawn), Pattern.ItemSpawn, addr => Offsets.Hooks.ItemSpawn = addr);
+
+            Queue(nameof(Pattern.NoLogo), Pattern.NoLogo, addr => Offsets.Patches.NoLogo = addr);
+            Queue(nameof(Pattern.NoRuneLossOnDeath), Pattern.NoRuneLossOnDeath,
+                addr => Offsets.Patches.NoRuneLossOnDeath = addr);
+            Queue(nameof(Pattern.EnableFreeCam), Pattern.EnableFreeCam, addr => Offsets.Patches.EnableFreeCam = addr);
+            Queue(nameof(Pattern.CanDrawEvents1), Pattern.CanDrawEvents1,
+                addr => Offsets.Patches.CanDrawEvents1 = addr);
+            Queue(nameof(Pattern.CanDrawEvents2), Pattern.CanDrawEvents2,
+                addr => Offsets.Patches.CanDrawEvents2 = addr);
+            Queue(nameof(Pattern.DebugFont), Pattern.DebugFont, addr => Offsets.Patches.DebugFont = addr);
+            Queue(nameof(Pattern.PlayerSound), Pattern.PlayerSound, addr => Offsets.Patches.PlayerSound = addr);
+            Queue(nameof(Pattern.IsWorldPaused), Pattern.IsWorldPaused, addr => Offsets.Patches.IsWorldPaused = addr);
+            Queue(nameof(Pattern.FpsCap), Pattern.FpsCap, addr => Offsets.Patches.FpsCap = addr);
+            Queue(nameof(Pattern.ToggleRain), Pattern.ToggleRain, addr => Offsets.Patches.ToggleRain = addr);
+            Queue(nameof(Pattern.NoQuitMessage), Pattern.NoQuitMessage, addr => Offsets.Patches.NoQuitMessage = addr);
+            Queue(nameof(Pattern.NoSkillCooldown), Pattern.NoSkillCooldown,
+                addr => Offsets.Patches.NoSkillCooldown = addr);
+            Queue(nameof(Pattern.NoUltimateCooldown), Pattern.NoUltimateCooldown,
+                addr => Offsets.Patches.NoUltimateCooldown = addr);
         }
         
-        */
+        
         
         public void Queue(string? name, Pattern pattern, Action<nint> setter) =>
             _requests.Add(new Request(_requests.Count, name, pattern, setter));

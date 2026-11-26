@@ -15,10 +15,10 @@ public class GameTickService : IGameTickService
     
     public GameTickService(IStateService stateService)
     {
-        stateService.Subscribe(State.Loaded, OnGameLoaded);
-        stateService.Subscribe(State.NotLoaded, OnGameNotLoaded);
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(64) };
         _timer.Tick += OnTick;
+        stateService.Subscribe(State.Loaded, () => _timer.Start());
+        stateService.Subscribe(State.NotLoaded, () => _timer.Stop());
     }
 
     
@@ -29,16 +29,6 @@ public class GameTickService : IGameTickService
     }
     public void Unsubscribe(Action callback) => _subscribers.Remove(callback);
     
-
-    private void OnGameLoaded()
-    {
-        _timer.Start();
-    }
-
-    private void OnGameNotLoaded()
-    {
-         _timer.Stop();
-    }
 
     private void OnTick(object sender, EventArgs e)
     {

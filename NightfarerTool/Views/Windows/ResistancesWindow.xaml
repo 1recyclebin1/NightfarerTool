@@ -138,7 +138,7 @@
                             <Run Text="/" />
                             <Run Text="{Binding MaxPoise, StringFormat={}{0:F1}, Mode=OneWay}" />
                             <Run Text="(" />
-                            <Run Text="{Binding PoiseTimer, StringFormat={}{0:F1}s, Mode=OneWay}" />
+                            <Run Text="{Binding PoiseTimer, StringFormat={}{0:0.0;-0.0;0.0}s, Mode=OneWay}" />
                             <Run Text=")" />
                         </TextBlock>
                     </DockPanel>

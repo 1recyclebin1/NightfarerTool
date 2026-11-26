@@ -57,7 +57,6 @@ public enum HotkeyActions
     TargetNoMove,
     TargetNoAttack,
     ForceActSequence,
-    KillAllExceptTarget,
     ResetTargetPosition,
     Quitout,
     Noclip,

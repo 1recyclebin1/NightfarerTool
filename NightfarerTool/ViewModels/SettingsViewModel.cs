@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -20,12 +19,14 @@ public class SettingsViewModel : BaseViewModel
 {
     private readonly ISettingsService _settingsService;
     private readonly HotkeyManager _hotkeyManager;
+    private readonly ActivateOnLaunchViewModel _activateOnLaunchViewModel;
 
     private readonly Dictionary<string, HotkeyBindingViewModel> _hotkeyLookup;
 
     private string _currentSettingHotkeyId;
     private LowLevelKeyboardHook _tempHook;
     private Keys _currentKeys;
+    private ActivateOnLaunchWindow _activateOnLaunchWindow;
 
     public SearchableGroupedCollection<string, HotkeyBindingViewModel> Hotkeys { get; }
 
@@ -36,12 +37,8 @@ public class SettingsViewModel : BaseViewModel
         _hotkeyManager = hotkeyManager;
         _activateOnLaunchViewModel = activateOnLaunchViewModel;
 
-
         stateService.Subscribe(State.AppStart, OnAppStart);
-        stateService.Subscribe(State.Loaded, OnGameLoaded);
-        stateService.Subscribe(State.NotLoaded, OnGameNotLoaded);
         stateService.Subscribe(State.Attached, OnGameAttached);
-
 
         var groupedHotkeys = new Dictionary<string, List<HotkeyBindingViewModel>>
         {
@@ -139,7 +136,6 @@ public class SettingsViewModel : BaseViewModel
                 new("Open Target AI Window", HotkeyActions.AiInfo),
                 new("Draw Stance Crit", HotkeyActions.DrawStance),
                 new("Draw Backstab", HotkeyActions.DrawBackstab),
-                new("Kill All Except Target", HotkeyActions.KillAllExceptTarget),
                 new("Reset Target Position", HotkeyActions.ResetTargetPosition),
                 new("Toggle Target Madness", HotkeyActions.ToggleMadness),
                 new("Toggle Target Death Blight", HotkeyActions.ToggleDeathblight),
@@ -253,20 +249,14 @@ public class SettingsViewModel : BaseViewModel
 
     #region Commands
 
-    public ICommand ClearHotkeysCommand { get; set; }
-    public ICommand OpenActivateOnLaunchCommand { get; set; }
+    public ICommand ClearHotkeysCommand { get; }
+    public ICommand OpenActivateOnLaunchCommand { get; }
 
     #endregion
 
     #region Properties
 
-    private bool _areOptionsEnabled = true;
 
-    public bool AreOptionsEnabled
-    {
-        get => _areOptionsEnabled;
-        set => SetProperty(ref _areOptionsEnabled, value);
-    }
 
     private bool _isEnableHotkeysEnabled;
 
@@ -375,48 +365,6 @@ public class SettingsViewModel : BaseViewModel
         }
     }
 
-    private bool _isStutterFixEnabled;
-
-    public bool IsStutterFixEnabled
-    {
-        get => _isStutterFixEnabled;
-        set
-        {
-            if (!SetProperty(ref _isStutterFixEnabled, value)) return;
-            SettingsManager.Default.StutterFix = value;
-            SettingsManager.Default.Save();
-            if (AreOptionsEnabled) _settingsService.ToggleStutterFix(_isStutterFixEnabled);
-        }
-    }
-
-    private bool _isDisableAchievementsEnabled;
-
-    public bool IsDisableAchievementsEnabled
-    {
-        get => _isDisableAchievementsEnabled;
-        set
-        {
-            if (!SetProperty(ref _isDisableAchievementsEnabled, value)) return;
-            SettingsManager.Default.DisableAchievements = value;
-            SettingsManager.Default.Save();
-            if (AreOptionsEnabled) _settingsService.ToggleDisableAchievements(_isDisableAchievementsEnabled);
-        }
-    }
-
-    private bool _isMuteMusicEnabled;
-
-    public bool IsMuteMusicEnabled
-    {
-        get => _isMuteMusicEnabled;
-        set
-        {
-            if (!SetProperty(ref _isMuteMusicEnabled, value)) return;
-            SettingsManager.Default.MuteMusic = value;
-            SettingsManager.Default.Save();
-            if (AreOptionsEnabled) _settingsService.ToggleMuteMusic(_isMuteMusicEnabled);
-        }
-    }
-
     private bool _isNoQuitMessageEnabled;
 
     public bool IsNoQuitMessageEnabled
@@ -425,11 +373,9 @@ public class SettingsViewModel : BaseViewModel
         set
         {
             if (!SetProperty(ref _isNoQuitMessageEnabled, value)) return;
-            {
-                SettingsManager.Default.NoQuitMessage = value;
-                SettingsManager.Default.Save();
-                _settingsService.ToggleQuitMessage(_isNoQuitMessageEnabled);
-            }
+            SettingsManager.Default.NoQuitMessage = value;
+            SettingsManager.Default.Save();
+            _settingsService.ToggleQuitMessage(_isNoQuitMessageEnabled);
         }
     }
 
@@ -502,34 +448,13 @@ public class SettingsViewModel : BaseViewModel
         IsAlwaysOnTopEnabled = SettingsManager.Default.AlwaysOnTop;
         IsBlockGameHotkeysEnabled = SettingsManager.Default.BlockHotkeysFromGame;
 
-        _isStutterFixEnabled = SettingsManager.Default.StutterFix;
-        OnPropertyChanged(nameof(IsStutterFixEnabled));
-
-        _isDisableAchievementsEnabled = SettingsManager.Default.DisableAchievements;
-        OnPropertyChanged(nameof(IsDisableAchievementsEnabled));
-
         _isNoLogoEnabled = SettingsManager.Default.NoLogo;
         OnPropertyChanged(nameof(IsNoLogoEnabled));
-        _isMuteMusicEnabled = SettingsManager.Default.MuteMusic;
-        OnPropertyChanged(nameof(IsMuteMusicEnabled));
         _isNoQuitMessageEnabled = SettingsManager.Default.NoQuitMessage;
         OnPropertyChanged(nameof(IsNoQuitMessageEnabled));
 
         _isHotkeyReminderEnabled = SettingsManager.Default.HotkeyReminder;
         OnPropertyChanged(nameof(IsHotkeyReminderEnabled));
-    }
-
-    private void OnGameLoaded()
-    {
-        //     AreOptionsEnabled = true;
-        //     if (IsStutterFixEnabled) _settingsService.ToggleStutterFix(true);
-        //     if (IsDisableAchievementsEnabled) _settingsService.ToggleDisableAchievements(true);
-        //     if (IsMuteMusicEnabled) _settingsService.ToggleMuteMusic(true);
-    }
-
-    private void OnGameNotLoaded()
-    {
-        AreOptionsEnabled = false;
     }
 
     private void OnGameAttached()
@@ -642,9 +567,6 @@ public class SettingsViewModel : BaseViewModel
         LoadHotkeyDisplays();
     }
 
-    private readonly ActivateOnLaunchViewModel _activateOnLaunchViewModel;
-    private ActivateOnLaunchWindow _activateOnLaunchWindow;
-
     private void OpenActivateOnLaunch()
     {
         if (_activateOnLaunchWindow != null && _activateOnLaunchWindow.IsVisible)
@@ -655,7 +577,6 @@ public class SettingsViewModel : BaseViewModel
 
         _activateOnLaunchWindow = new ActivateOnLaunchWindow(_activateOnLaunchViewModel)
         {
-            DataContext = _activateOnLaunchViewModel,
             Owner = Application.Current.MainWindow
         };
 

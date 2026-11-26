@@ -25,8 +25,12 @@ public class AttackInfoService(IMemoryService memoryService, HookManager hookMan
             var id = CodeCaveOffsets.Base + CodeCaveOffsets.AttackInfoId;
             var writeIndex = CodeCaveOffsets.Base + CodeCaveOffsets.AttackInfoWriteIndex;
             var attackInfoStart = CodeCaveOffsets.Base + CodeCaveOffsets.AttackInfoStart;
-            var hookLoc = Offsets.Hooks.AttackInfo;
-            var bytes = AsmLoader.GetAsmBytes(AsmScript.SaveAttackInfo);
+            var hookLoc = Hooks.AttackInfo;
+            var bytes = AsmLoader.GetAsmBytes(Offsets.Version switch
+            {
+                GameVersion.Version1_1_5 => AsmScript.SaveAttackInfo1_1_5,
+                _ => AsmScript.SaveAttackInfo
+            });
 
             AsmHelper.WriteRelativeOffsets(bytes, new[]
             {

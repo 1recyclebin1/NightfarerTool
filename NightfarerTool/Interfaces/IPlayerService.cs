@@ -15,7 +15,6 @@ public interface IPlayerService
     bool RestorePos(int index, out bool requiresLoading);
     bool MoveToPositionNearby(Position position, bool snapToGround = false);
     void MoveToPosition(Position targetPosition);
-    bool? TryGetSteamFriend(ulong steamId);
     nint GetPlayerIns();
     uint GetBlockId();
     void SetHp(int hp);
@@ -41,14 +40,14 @@ public interface IPlayerService
     void GiveRunes(nint runes);
     void GiveMurks(nint murks);
     void GiveSovereignSigils(nint sigils);
-    int GetRuneLevel();
+    int GetLevel();
     Stats GetStats();
     void SetStat(int offset, int newValue);
     long GetHandle();
     void ToggleNoGravity(bool isEnabled);
     int GetCurrentAnimation();
     void ToggleNoRoll(bool isEnabled);
-    void SetRuneLevel(int level);
+    void SetLevel(int level);
     float GetCurrentSkillTimer();
     void SetCurrentSkillTimer(float skillTimer);
     float GetMaxSkillTimer();

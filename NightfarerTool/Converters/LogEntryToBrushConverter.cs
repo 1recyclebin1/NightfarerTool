@@ -14,7 +14,7 @@ public class LogEntryToBrushConverter : IValueConverter
     {
         if (value is EventLogEntry entry)
         {
-            return entry.Value ? Brushes.Chartreuse : Brushes.Red; 
+            return entry.Value ? (Brush)new BrushConverter().ConvertFrom("#3DBE5A") : (Brush)new BrushConverter().ConvertFrom("#E8453C"); 
         }
         
         return Brushes.Black;

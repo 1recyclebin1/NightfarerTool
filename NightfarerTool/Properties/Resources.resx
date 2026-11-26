@@ -388,52 +388,6 @@ ff d0                            call rax
 48 83 c4 28                      add rsp,0x28
 c3                               ret</value>
     </data>
-    <data name="KillAll" xml:space="preserve">
-    <value>48 83 ec 28             sub    rsp,0x28
-49 be 00 00 00 00 00    movabs r14,0x0
-00 00 00
-49 bf 00 00 00 00 00    movabs r15,0x0
-00 00 00
-49 8b 8f 08 e5 01 00    mov    rcx,QWORD PTR [r15+0x1e508]
-48 8b 01                mov    rax,QWORD PTR [rcx]
-ff 10                   call   QWORD PTR [rax]
-48 89 c6                mov    rsi,rax
-49 8b bf b8 f1 01 00    mov    rdi,QWORD PTR [r15+0x1f1b8]
-49 8b 9f c0 f1 01 00    mov    rbx,QWORD PTR [r15+0x1f1c0]
-000000000035 &lt;loop_start&gt;:
-48 39 df                cmp    rdi,rbx
-74 4c                   je     86 &lt;exit&gt;
-4c 8b 27                mov    r12,QWORD PTR [rdi]
-4d 85 e4                test   r12,r12
-74 3e                   je     80 &lt;skip&gt;
-4d 39 f4                cmp    r12,r14
-74 39                   je     80 &lt;skip&gt;
-41 81 7c 24 60 00 b4    cmp    DWORD PTR [r12+0x60],0x4c4b400
-c4 04
-74 2e                   je     80 &lt;skip&gt;
-49 8b 04 24             mov    rax,QWORD PTR [r12]
-4c 89 e1                mov    rcx,r12
-ff 10                   call   QWORD PTR [rax]
-00000000005b &lt;runtime_class_loop&gt;:
-48 85 c0                test   rax,rax
-74 0b                   je     6b &lt;process_non_player&gt;
-48 39 f0                cmp    rax,rsi
-74 1b                   je     80 &lt;skip&gt;
-48 8b 40 08             mov    rax,QWORD PTR [rax+0x8]
-eb f0                   jmp    5b &lt;runtime_class_loop&gt;
-00000000006b &lt;process_non_player&gt;:
-49 8b 84 24 90 01 00    mov    rax,QWORD PTR [r12+0x190]
-00
-48 8b 00                mov    rax,QWORD PTR [rax]
-c7 80 38 01 00 00 00    mov    DWORD PTR [rax+0x138],0x0
-00 00 00
-000000000080 &lt;skip&gt;:
-48 83 c7 08             add    rdi,0x8
-eb af                   jmp    35 &lt;loop_start&gt;
-000000000086 &lt;exit&gt;:
-48 83 c4 28             add    rsp,0x28
-c3                      ret</value>
-  </data>
     <data name="DisableAllExceptTarget" xml:space="preserve">
     <value>50                      push   rax
 48 8b 41 10             mov    rax,QWORD PTR [rcx+0x10]
@@ -532,6 +486,68 @@ c7 43 04 01 00 00 00             mov    DWORD PTR [rbx+0x4],0x1
 e9 00 00 00 00                   jmp    0xd0
 </value>
     </data>
+    <data name="SaveAttackInfo1_1_5" xml:space="preserve">
+        <value>f3 0f 59 74 24 20                mulss  xmm6,DWORD PTR [rsp+0x20]
+9c                               pushf
+52                               push   rdx
+48 8b 15 00 00 00 00             mov    rdx,QWORD PTR [rip+0x0]
+48 85 d2                         test   rdx,rdx
+0f 84 b1 00 00 00                je     0xc9
+48 3b 57 08                      cmp rdx,[rdi+0x08]
+90                               nop
+90                               nop
+90                               nop
+0f 85 a4 00 00 00                jne    0xc9
+51                               push   rcx
+53                               push   rbx
+50                               push   rax
+ff 05 00 00 00 00                inc    DWORD PTR [rip+0x0]
+8b 05 00 00 00 00                mov    eax,DWORD PTR [rip+0x0]
+83 e0 0f                         and    eax,0xf
+6b c0 48                         imul   eax,eax,0x48
+48 8d 1d 00 00 00 00             lea    rbx,[rip+0x0]
+48 01 c3                         add    rbx,rax
+c7 43 04 00 00 00 00             mov    DWORD PTR [rbx+0x4],0x0
+8b 0d 00 00 00 00                mov    ecx,DWORD PTR [rip+0x0]
+89 0b                            mov    DWORD PTR [rbx],ecx
+8b 0e                            mov    ecx,DWORD PTR [rsi]
+89 4b 08                         mov    DWORD PTR [rbx+0x8],ecx
+8b 4e 04                         mov    ecx,DWORD PTR [rsi+0x4]
+89 4b 0c                         mov    DWORD PTR [rbx+0xc],ecx
+8b 4e 08                         mov    ecx,DWORD PTR [rsi+0x8]
+89 4b 10                         mov    DWORD PTR [rbx+0x10],ecx
+8b 4e 0c                         mov    ecx,DWORD PTR [rsi+0xc]
+89 4b 14                         mov    DWORD PTR [rbx+0x14],ecx
+8b 4e 10                         mov    ecx,DWORD PTR [rsi+0x10]
+89 4b 18                         mov    DWORD PTR [rbx+0x18],ecx
+f3 0f 11 73 20                   movss  DWORD PTR [rbx+0x20],xmm6
+8a 4e 25                         mov    cl,BYTE PTR [rsi+0x25]
+88 4b 24                         mov    BYTE PTR [rbx+0x24],cl
+8b 8e 58 02 00 00                mov    ecx,DWORD PTR [rsi+0x258]
+89 4b 28                         mov    DWORD PTR [rbx+0x28],ecx
+8b 8e 64 02 00 00                mov    ecx,DWORD PTR [rsi+0x264]
+89 4b 2c                         mov    DWORD PTR [rbx+0x2c],ecx
+8b 8e 68 02 00 00                mov    ecx,DWORD PTR [rsi+0x268]
+89 4b 30                         mov    DWORD PTR [rbx+0x30],ecx
+8b 8e 6c 02 00 00                mov    ecx,DWORD PTR [rsi+0x26c]
+89 4b 34                         mov    DWORD PTR [rbx+0x34],ecx
+8b 8e 70 02 00 00                mov    ecx,DWORD PTR [rsi+0x270]
+89 4b 38                         mov    DWORD PTR [rbx+0x38],ecx
+8b 4a 68                         mov    ecx,DWORD PTR [rdx+0x68]
+89 4b 3c                         mov    DWORD PTR [rbx+0x3c],ecx
+8b 05 00 00 00 00                mov    eax,DWORD PTR [rip+0x0]
+ff c0                            inc    eax
+83 e0 0f                         and    eax,0xf
+89 05 00 00 00 00                mov    DWORD PTR [rip+0x0],eax
+c7 43 04 01 00 00 00             mov    DWORD PTR [rbx+0x4],0x1
+58                               pop    rax
+5b                               pop    rbx
+59                               pop    rcx
+5a                               pop    rdx
+9d                               popf
+e9 00 00 00 00                   jmp    0xd0
+</value>
+    </data>
     <data name="DamageMultiplier" xml:space="preserve">
         <value>41 83 be 80 02 00 00 00       cmp    [r14+0x280], 0
 0f 8e a0 00 00 00             jle    done
@@ -586,23 +602,60 @@ f3 0f 6f 04 24                movdqu xmm0, [rsp]
 41 8b 96 80 02 00 00          mov    edx, [r14+0x280]
 e9 00 00 00 00                jmp    back</value>
     </data>
-    <data name="WarpToBlock" xml:space="preserve">
-    <value>b9 ff ff ff ff          mov    ecx,0xffffffff
-ba ff ff ff ff          mov    edx,0xffffffff
-41 b8 ff ff ff ff       mov    r8d,0xffffffff
-41 b9 ff ff ff ff       mov    r9d,0xffffffff
-48 b8 00 00 00 00 00    movabs rax,0x0
-00 00 00
-48 83 ec 20             sub    rsp,0x20
-ff d0                   call   rax
-48 83 c4 20             add    rsp,0x20
-c3                      ret</value>
-  </data>
-    <data name="WarpCoordWrite" xml:space="preserve">
-    <value>0f 10 05 00 00 00 00    movups xmm0,XMMWORD PTR [rip+0x0]        # 7 &lt;_main+0x7&gt;
-0f 11 80 a0 0a 00 00    movups XMMWORD PTR [rax+0xaa0],xmm0
-e9 00 00 00 00          jmp    13 &lt;_main+0x13&gt;</value>
-  </data>
+    <data name="DamageMultiplier1_1_5" xml:space="preserve">
+        <value>41 83 be 58 02 00 00 00       cmp    [r14+0x258], 0
+0f 8e a0 00 00 00             jle    done
+50                            push   rax
+51                            push   rcx
+9c                            pushfq
+48 83 ec 20                   sub    rsp, 0x20
+f3 0f 7f 04 24                movdqu [rsp], xmm0
+f3 0f 7f 4c 24 10             movdqu [rsp+0x10], xmm1
+49 8b 4f 08 0f 1f 00          mov rcx, [r15+8]
+48 85 c9                      test   rcx, rcx
+74 46                         je     use_out
+48 b8 00 00 00 00 00 00 00 00 movabs rax, WorldChrMan
+48 8b 00                      mov    rax, [rax]
+48 85 c0                      test   rax, rax
+74 0c                         je     team
+48 8b 80 00 00 00 00          mov    rax, [rax+PlayerIns]
+48 39 c1                      cmp    rcx, rax
+74 32                         je     use_in
+0f b6 41 74                   movzx  eax, [rcx+TeamType]
+3c 2f                         cmp    al, 0x2f
+74 2a                         je     use_in
+3c 08                         cmp    al, 0x08
+74 26                         je     use_in
+3c 1a                         cmp    al, 0x1a
+74 22                         je     use_in
+3c 1c                         cmp    al, 0x1c
+74 1e                         je     use_in
+3c 0c                         cmp    al, 0x0c
+74 1a                         je     use_in
+3c 01                         cmp    al, 0x01
+74 16                         je     use_in
+3c 02                         cmp    al, 0x02
+74 12                         je     use_in
+3c 13                         cmp    al, 0x13
+74 0e                         je     use_in
+3c 14                         cmp    al, 0x14
+74 0a                         je     use_in
+f3 0f 10 0d 00 00 00 00       movss  xmm1, [rip+outFactor]
+eb 08                         jmp    got
+f3 0f 10 0d 00 00 00 00       movss  xmm1, [rip+inFactor]
+f3 41 0f 2a 86 58 02 00 00    cvtsi2ss xmm0, [r14+0x258]
+f3 0f 59 c1                   mulss  xmm0, xmm1
+f3 0f 2d c0                   cvtss2si eax, xmm0
+41 89 86 58 02 00 00          mov    [r14+0x258], eax
+f3 0f 6f 4c 24 10             movdqu xmm1, [rsp+0x10]
+f3 0f 6f 04 24                movdqu xmm0, [rsp]
+48 83 c4 20                   add    rsp, 0x20
+9d                            popfq
+59                            pop    rcx
+58                            pop    rax
+41 8b 96 58 02 00 00          mov    edx, [r14+0x258]
+e9 00 00 00 00                jmp    back</value>
+    </data>
     <data name="ExecuteTalkCommand" xml:space="preserve">
         <value>55                                                       push rbp
 53                                                       push rbx
@@ -4142,277 +4195,6 @@ ff ff ff ff d8 7c 0f 00 03 00 00 00 00 00 00 00    // data +0x860
 00 00 00 00 00 00 00 00    // data +0x950
 </value>
     </data>
-    <data name="UpgradeMaterials" xml:space="preserve">
-    <value>0,40002774,Smithing Stone [1],999,999
-0,40002775,Smithing Stone [2],999,999
-0,40002776,Smithing Stone [3],999,999
-0,40002777,Smithing Stone [4],999,999
-0,40002778,Smithing Stone [5],999,999
-0,40002779,Smithing Stone [6],999,999
-0,4000277A,Smithing Stone [7],999,999
-0,4000277B,Smithing Stone [8],999,999
-0,4000279C,Ancient Dragon Smithing Stone,999,999
-0,400027B0,Somber Smithing Stone [1],999,999
-0,400027B1,Somber Smithing Stone [2],999,999
-0,400027B2,Somber Smithing Stone [3],999,999
-0,400027B3,Somber Smithing Stone [4],999,999
-0,400027B4,Somber Smithing Stone [5],999,999
-0,400027B5,Somber Smithing Stone [6],999,999
-0,400027B6,Somber Smithing Stone [7],999,999
-0,400027B7,Somber Smithing Stone [8],999,999
-0,400027D8,Somber Smithing Stone [9],999,999
-0,400027B8,Somber Ancient Dragon Smithing Stone,999,999
-0,40002A94,Grave Glovewort [1],999,999
-0,40002A95,Grave Glovewort [2],999,999
-0,40002A96,Grave Glovewort [3],999,999
-0,40002A97,Grave Glovewort [4],999,999
-0,40002A98,Grave Glovewort [5],999,999
-0,40002A99,Grave Glovewort [6],999,999
-0,40002A9A,Grave Glovewort [7],999,999
-0,40002A9B,Grave Glovewort [8],999,999
-0,40002A9C,Grave Glovewort [9],999,999
-0,40002A9D,Great Grave Glovewort,999,999
-0,40002A9E,Ghost Glovewort [1],999,999
-0,40002A9F,Ghost Glovewort [2],999,999
-0,40002AA0,Ghost Glovewort [3],999,999
-0,40002AA1,Ghost Glovewort [4],999,999
-0,40002AA2,Ghost Glovewort [5],999,999
-0,40002AA3,Ghost Glovewort [6],999,999
-0,40002AA4,Ghost Glovewort [7],999,999
-0,40002AA5,Ghost Glovewort [8],999,999
-0,40002AA6,Ghost Glovewort [9],999,999
-0,40002AA7,Great Ghost Glovewort,999,999</value>
-  </data>
-    <data name="Sorceries" xml:space="preserve">
-    <value>0,4000114F,Adula's Moonblade,1,600
-0,400011F8,Ambush Shard,1,600
-0,40001389,Ancient Death Rancor,1,600
-1,401E96DC,Blades of Stone,1,600
-0,4000132E,Briars of Punishment,1,600
-0,40001324,Briars of Sin,1,600
-0,40000FF0,Cannon of Haima,1,600
-0,4000114E,Carian Greatsword,1,600
-0,400010CD,Carian Phalanx,1,600
-0,40001162,Carian Piercer,1,600
-0,40001220,Carian Retaliation,1,600
-0,40001158,Carian Slicer,1,600
-1,401EA17C,Cherishing Fingers,1,600
-0,40001271,Collapsing Stars,1,600
-0,40000FB5,Comet,1,600
-0,40001068,Comet Azur,1,600
-0,40000FDC,Crystal Barrage,1,600
-0,40000FFA,Crystal Burst,1,600
-0,4000119E,Crystal Release,1,600
-0,400011A8,Crystal Torrent,1,600
-0,4000122A,Eternal Darkness,1,600
-0,40001392,Explosive Ghostflame,1,600
-0,4000139C,Fia's Mist,1,600
-1,401EA172,Fleeting Microcosm,1,600
-0,40001072,Founding Rain of Stars,1,600
-0,40001144,Freezing Mist,1,600
-0,4000118A,Frozen Armament,1,600
-0,40001018,Gavel of Haima,1,600
-0,400012CA,Gelmir's Fury,1,600
-0,400010CC,Glintblade Phalanx,1,600
-1,401E9556,Glintblade Trio,1,600
-0,40000FE6,Glintstone Arc,1,600
-0,40000FB4,Glintstone Cometshard,1,600
-0,40001130,Glintstone Icecrag,1,600
-1,401E9614,Glintstone Nail,1,600
-1,401E961E,Glintstone Nails,1,600
-0,40000FA0,Glintstone Pebble,1,600
-0,40000FC8,Glintstone Stars,1,600
-1,401E96E6,Gravitational Missile,1,600
-0,40001270,Gravity Well,1,600
-0,40000FA1,Great Glintstone Shard,1,600
-0,400013F6,Great Oracular Bubble,1,600
-0,400010CE,Greatblade Phalanx,1,600
-1,401E97AE,Impenetrable Thorns,1,600
-0,4000111C,Loretta's Greatbow,1,600
-0,4000111D,Loretta's Mastery,1,600
-0,40001180,Lucidity,1,600
-0,40001112,Magic Downpour,1,600
-0,40001126,Magic Glintblade,1,600
-0,400012C0,Magma Shot,1,600
-1,401E97A4,Mantle of Thorns,1,600
-1,401E9CC2,Mass of Putrescence,1,600
-0,4000125C,Meteorite,1,600
-0,4000125D,Meteorite of Astel,1,600
-1,401E954C,Miriam's Vanishing,1,600
-0,4000120C,Night Comet,1,600
-0,40001964,Night Maiden's Mist,1,600
-0,40001202,Night Shard,1,600
-0,400013EC,Oracle Bubbles,1,600
-0,40001388,Rancorcall,1,600
-0,40001109,Ranni's Dark Moon,1,600
-1,401E9560,Rellana's Twin Moons,1,600
-0,40001108,Rennala's Full Moon,1,600
-1,401E9808,Rings of Spectral Light,1,600
-0,4000100E,Rock Blaster,1,600
-0,40001266,Rock Sling,1,600
-0,400012D4,Roiling Magma,1,600
-0,400012DE,Rykard's Rancor,1,600
-0,4000116C,Scholar's Armament,1,600
-0,40001176,Scholar's Shield,1,600
-0,40000FBE,Shard Spiral,1,600
-0,40001004,Shatter Earth,1,600
-0,40001194,Shattering Crystal,1,600
-0,40000FD2,Star Shower,1,600
-0,4000102C,Starlight,1,600
-0,4000107C,Stars of Ruin,1,600
-0,40000FAA,Swift Glintstone Shard,1,600
-0,40001022,Terra Magica,1,600
-0,40001216,Thops's Barrier,1,600
-0,400013A6,Tibia's Summons,1,600
-0,40001234,Unseen Blade,1,600
-0,4000123E,Unseen Form,1,600
-1,401E9CB8,Vortex of Putrescence,1,600
-0,4000113A,Zamor Ice Storm,1,600</value>
-  </data>
-    <data name="Incantations" xml:space="preserve">
-    <value>0,40001B59,Agheel's Flame,1,600
-0,40001B1C,Ancient Dragons' Lightning Spear,1,600
-0,40001AFE,Ancient Dragons' Lightning Strike,1,600
-1,401E9E84,Aspects of the Crucible: Bloom,1,600
-0,40001D60,Aspects of the Crucible: Breath,1,600
-0,40001D56,Aspects of the Crucible: Horns,1,600
-0,40001D4C,Aspects of the Crucible: Tail,1,600
-1,401E9E7A,Aspects of the Crucible: Thorns,1,600
-0,4000196E,Assassin's Approach,1,600
-0,400018BA,Barrier of Gold,1,600
-1,401E9FE2,Bayle's Flame Lightning,1,600
-1,401E9FD8,Bayle's Tyranny,1,600
-0,40001AA4,Beast Claw,1,600
-0,40001AC2,Bestial Constitution,1,600
-0,40001A90,Bestial Sling,1,600
-0,40001AB8,Bestial Vitality,1,600
-0,40001D6A,Black Blade,1,600
-0,40001842,Black Flame,1,600
-0,4000186A,Black Flame Blade,1,600
-0,40001860,Black Flame Ritual,1,600
-0,40001874,Black Flame's Protection,1,600
-0,4000191F,Blessing of the Erdtree,1,600
-0,4000191E,Blessing's Boon,1,600
-0,400018A6,Bloodboon,1,600
-0,400018B0,Bloodflame Blade,1,600
-0,4000189C,Bloodflame Talons,1,600
-0,40001B6D,Borealis's Mist,1,600
-0,400017E8,"Burn, O Flame!",1,600
-0,40001770,Catch Flame,1,600
-0,40001928,Cure Poison,1,600
-0,40001982,Darkness,1,600
-0,400013B0,Death Lightning,1,600
-0,40001A2C,Discus of Light,1,600
-1,401EA2B2,Divine Beast Tornado,1,600
-1,401EA2BC,Divine Bird Feathers,1,600
-0,40001950,Divine Fortification,1,600
-0,40001B3B,Dragonbolt Blessing,1,600
-1,401E9F7E,Dragonbolt of Florissax,1,600
-0,40001B94,Dragonclaw,1,600
-0,40001B58,Dragonfire,1,600
-0,40001B6C,Dragonice,1,600
-0,40001BA8,Dragonmaw,1,600
-0,40001B77,Ekzykes's Decay,1,600
-0,40001A40,Elden Stars,1,600
-0,40001B30,Electrify Armament,1,600
-1,401E9F88,Electrocharge,1,600
-0,40001918,Erdtree Heal,1,600
-1,401EA2F8,Fire Serpent,1,600
-0,40001EDC,Fire's Deadly Sin,1,600
-0,40001932,Flame Fortification,1,600
-0,4000177A,Flame Sling,1,600
-0,400017DE,Flame of the Fell God,1,600
-0,40001798,"Flame, Cleanse Me",1,600
-0,40001784,"Flame, Fall Upon Them",1,600
-0,400017A2,"Flame, Grant Me Strength",1,600
-0,400017AC,"Flame, Protect Me",1,600
-0,40001B1D,Fortissax's Lightning Spear,1,600
-0,40001C98,Frenzied Burst,1,600
-0,40001B09,Frozen Lightning Spear,1,600
-1,401E9D1C,Furious Blade of Ansbach,1,600
-1,401E9FEC,Ghostflame Breath,1,600
-1,401EA29E,Giant Golden Arc,1,600
-0,400017D4,Giantsflame Take Thee,1,600
-0,40001B80,Glintstone Breath,1,600
-1,401EA294,Golden Arcs,1,600
-0,40001EDF,Golden Lightning Fortification,1,600
-0,400019C8,Golden Vow,1,600
-0,40001916,Great Heal,1,600
-0,40001BB2,Greyoll's Roar,1,600
-0,40001AAE,Gurranq's Beast Claw,1,600
-0,40001915,Heal,1,600
-1,401E9D80,Heal from Afar,1,600
-0,40001B12,Honed Bolt,1,600
-0,40001CA2,Howl of Shabriri,1,600
-0,40001A54,Immutable Shield,1,600
-0,40001C84,Inescapable Frenzy,1,600
-1,401E9F74,Knight's Lightning Spear,1,600
-1,401E9E98,Land of Shadow,1,600
-0,40001B26,Lansseax's Glaive,1,600
-0,40001A68,Law of Causality,1,600
-0,40001A4A,Law of Regression,1,600
-1,401E9EAC,Light of Miquella,1,600
-0,40001946,Lightning Fortification,1,600
-0,40001AF4,Lightning Spear,1,600
-0,40001B08,Lightning Strike,1,600
-0,40001A5E,Litany of Proper Death,1,600
-0,40001929,Lord's Aid,1,600
-0,4000195A,Lord's Divine Fortification,1,600
-0,40001917,Lord's Heal,1,600
-0,4000193C,Magic Fortification,1,600
-0,40001B62,Magma Breath,1,600
-1,401EA30C,Messmer's Orb,1,600
-1,401EA104,Midra's Flame of Frenzy,1,600
-1,401E9E8E,Minor Erdtree,1,600
-1,401E9EB6,Multilayered Ring of Light,1,600
-0,4000187E,Noble Presence,1,600
-0,40001771,"O, Flame!",1,600
-0,40001A7C,Order Healing,1,600
-0,40001A72,Order's Blade,1,600
-0,40001C20,Pest Threads,1,600
-1,401EA0AA,Pest-Thread Spears,1,600
-0,40001B8A,Placidusax's Ruin,1,600
-0,40001C3E,Poison Armament,1,600
-0,40001C34,Poison Mist,1,600
-0,400018C4,Protection of the Erdtree,1,600
-0,40001A36,Radagon's Rings of Light,1,600
-1,401EA302,Rain of Fire,1,600
-0,40001900,Rejection,1,600
-1,401E9F10,Roar of Rugalea,1,600
-0,40001B76,Rotten Breath,1,600
-1,401EA0A0,Rotten Butterflies,1,600
-0,40001C48,Scarlet Aeonia,1,600
-0,40001856,Scouring Black Flame,1,600
-0,40001978,Shadow Bait,1,600
-0,40001B81,Smarag's Glintstone Breath,1,600
-1,401EA2A8,Spira,1,600
-0,40001A9A,Stone of Gurranq,1,600
-0,4000184C,"Surge, O Flame!",1,600
-0,40001C2A,Swarm of Flies,1,600
-0,40001C8E,The Flame of Frenzy,1,600
-0,40001B63,Theodorix's Magma,1,600
-0,40001A2D,Triple Rings of Light,1,600
-0,40001C8F,Unendurable Frenzy,1,600
-0,40001914,Urgent Heal,1,600
-0,40001B3A,Vyke's Dragonbolt,1,600
-1,401EA230,Watchful Spirit,1,600
-0,4000178E,"Whirl, O Flame!",1,600
-1,401E9EA2,Wrath from Afar,1,600
-0,4000190A,Wrath of Gold,1,600
-</value>
-  </data>
-    <data name="PrattlingPate" xml:space="preserve">
-    <value>0,4000089A,Prattling Pate "Apologies",1,600
-0,40000898,Prattling Pate "Hello",1,600
-1,401E8CE6,Prattling Pate "Lamentation",1,600
-0,4000089E,Prattling Pate "Let's get to it",1,600
-0,4000089D,Prattling Pate "My beloved",1,600
-0,4000089C,Prattling Pate "Please help",1,600
-0,40000899,Prattling Pate "Thank you",1,600
-0,4000089B,Prattling Pate "Wonderful",1,600
-0,4000089F,Prattling Pate "You're beautiful",1,600
-</value>
-  </data>
     <data name="KeyItems" xml:space="preserve">
         <value>isDlc,ID,Name,StackSize,MaxStorage
 0,45000,Slate Whetstone,1,1
@@ -4581,22 +4363,6 @@ ff d0                   call   rax
 48 83 c4 28             add    rsp,0x28
 c3                      ret</value>
   </data>
-    <data name="LionCooldownHook" xml:space="preserve">
-    <value>41 81 7e 60 f8 fb 1a    cmp    DWORD PTR [r14+0x60],0x31afbf8
-03
-75 22                   jne    2c &lt;exit&gt;
-49 81 fa d0 58 31 01    cmp    r10,0x13158d0
-75 09                   jne    1c &lt;check_other&gt;
-c7 41 08 00 00 80 bf    mov    DWORD PTR [rcx+0x8],0xbf800000
-eb 10                   jmp    2c &lt;exit&gt;
-00000000001c &lt;check_other&gt;:
-49 81 fa e5 58 31 01    cmp    r10,0x13158e5
-75 07                   jne    2c &lt;exit&gt;
-c7 41 08 00 00 80 bf    mov    DWORD PTR [rcx+0x8],0xbf800000
-00000000002c &lt;exit&gt;:
-f3 0f 59 71 08          mulss  xmm6,DWORD PTR [rcx+0x8]
-e9 00 00 00 00          jmp    36 &lt;exit+0xa&gt;</value>
-  </data>
     <data name="TargetNoStagger" xml:space="preserve">
         <value>48 8b 41 08             mov    rax,QWORD PTR [rcx+0x8]
 51                      push   rcx
@@ -4650,26 +4416,6 @@ ff d0                   call   rax
 c3                      ret
 </value>
     </data>
-    <data name="NoAcquiredMapPopup" xml:space="preserve">
-    <value>51                      push   rcx
-52                      push   rdx
-41 50                   push   r8
-41 51                   push   r9
-50                      push   rax
-48 8b 0d 00 00 00 00    mov    rcx,QWORD PTR [rip+0x0]        # e &lt;_main+0xe&gt;
-48 8b 54 24 70          mov    rdx,QWORD PTR [rsp+0x70]
-8b 52 18                mov    edx,DWORD PTR [rdx+0x18]
-41 b8 00 00 00 00       mov    r8d,0x0
-48 83 ec 20             sub    rsp,0x20
-e8 00 00 00 00          call   25 &lt;_main+0x25&gt;
-48 83 c4 20             add    rsp,0x20
-58                      pop    rax
-41 59                   pop    r9
-41 58                   pop    r8
-5a                      pop    rdx
-59                      pop    rcx
-e9 00 00 00 00          jmp    35 &lt;_main+0x35&gt;</value>
-  </data>
     <data name="NoGrab" xml:space="preserve">
         <value>50                      push   rax
 48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # 8 &lt;_main+0x8&gt;
@@ -4681,21 +4427,17 @@ e9 00 00 00 00          jmp    35 &lt;_main+0x35&gt;</value>
 c7 45 bf ff ff ff ff    mov    DWORD PTR [rbp-0x41],0xffffffff
 e9 00 00 00 00          jmp    29 &lt;_main+0x29&gt;</value>
     </data>
-    <data name="ForceLoadScreenReminder" xml:space="preserve">
-    <value>49 c7 c1 04 00 00 00    mov    r9,0x4
-31 d2                   xor    edx,edx
-e9 00 00 00 00          jmp    e &lt;_main+0xe&gt;</value>
-  </data>
-    <data name="ForceLoadScreenReminderEarlyPatches" xml:space="preserve">
-    <value>49 c7 c0 04 00 00 00    mov    r8,0x4
-ba cd 00 00 00          mov    edx,0xcd
-e9 00 00 00 00          jmp    11 &lt;_main+0x11&gt;</value>
-  </data>
-    <data name="ForceLoadScreenMidPatches" xml:space="preserve">
-    <value>49 c7 c1 04 00 00 00    mov    r9,0x4
-41 b8 cd 00 00 00       mov    r8d,0xcd
-e9 00 00 00 00          jmp    12 &lt;_main+0x12&gt;</value>
-  </data>
+    <data name="NoGrab1_1_5" xml:space="preserve">
+        <value>50                      push   rax
+48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # 8 &lt;_main+0x8&gt;
+48 8b 80 e8 74 01 00    mov    rax,QWORD PTR [rax+0x174e8]
+49 3b 47 08             cmp    rax,QWORD PTR [r15+0x8]
+58                      pop    rax
+0f 84 00 00 00 00       je     1a &lt;_main+0x1a&gt;
+8b 56 44                mov    edx,DWORD PTR [rsi+0x44]
+c7 45 b0 ff ff ff ff    mov    DWORD PTR [rbp-0x50],0xffffffff
+e9 00 00 00 00          jmp    29 &lt;_main+0x29&gt;</value>
+    </data>
     <data name="EventLogHook" xml:space="preserve">
     <value>48 89 5c 24 08          mov    QWORD PTR [rsp+0x8],rbx
 50                      push   rax
@@ -6440,14 +6182,6 @@ c3                      ret</value>
 58                      pop    rax
 e9 00 00 00 00          jmp    3b &lt;exit+0x6&gt;</value>
     </data>
-    <data name="RefreshFromStorage" xml:space="preserve">
-        <value>48 83 ec 20             sub    rsp,0x20
-48 b8 00 00 00 00 00    movabs rax,0x0
-00 00 00 
-ff d0                   call   rax
-48 83 c4 20             add    rsp,0x20
-c3                      ret</value>
-    </data>
     <data name="ActionRequestIntercept" xml:space="preserve">
         <value>83 f9 13                cmp    ecx,0x13
 75 0b                   jne    10 &lt;check_jump&gt;
@@ -6475,148 +6209,6 @@ c3                      ret
 000000000027 &lt;jumpFlag&gt;:
 00                      .byte 0</value>
     </data>
-    <data name="TimeActIds" xml:space="preserve">
-        <value>411
-412
-413
-424
-426
-431
-432
-433
-434
-435
-442
-449
-455
-459
-460
-481
-482
-486
-490
-495
-504
-509
-512
-513
-514
-544
-550
-650
-651
-663
-665
-675
-676
-730
-731
-732
-733
-734
-735
-736
-737
-740
-741
-744
-750
-752
-766
-774
-782
-786
-797
-808
-810
-813
-815
-821
-823
-831
-834
-852
-853
-872
-884
-886
-911
-954
-958
-960
-967</value>
-    </data>
-    <data name="SpeedBuff" xml:space="preserve">
-        <value>48 89 5c 24 10          mov    QWORD PTR [rsp+0x10],rbx
-48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # c &lt;_main+0xc&gt;
-48 8b 80 00 00 00 00    mov    rax,QWORD PTR [rax+0x0]
-48 3b 41 18             cmp    rax,QWORD PTR [rcx+0x18]
-0f 85 00 00 00 00       jne    1d &lt;_main+0x1d&gt;
-80 3d 00 00 00 00 01    cmp    BYTE PTR [rip+0x0],0x1        # 24 &lt;_main+0x24&gt;
-74 19                   je     3f &lt;continue&gt;
-48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # 2d &lt;_main+0x2d&gt;
-48 8b 80 28 03 00 00    mov    rax,QWORD PTR [rax+0x328]
-80 78 04 00             cmp    BYTE PTR [rax+0x4],0x0
-74 05                   je     3f &lt;continue&gt;
-e9 00 00 00 00          jmp    3f &lt;continue&gt;
-
-00000000003f &lt;continue&gt;:
-52                      push   rdx
-41 50                   push   r8
-8b 41 10                mov    eax,DWORD PTR [rcx+0x10]
-4c 8d 05 00 00 00 00    lea    r8,[rip+0x0]        # 4c &lt;continue+0xd&gt;
-89 c2                   mov    edx,eax
-48 69 d2 83 de 1b 43    imul   rdx,rdx,0x431bde83
-48 c1 ea 32             shr    rdx,0x32
-41 80 3c 10 00          cmp    BYTE PTR [r8+rdx*1],0x0
-75 23                   jne    83 &lt;match&gt;
-80 3d 00 00 00 00 00    cmp    BYTE PTR [rip+0x0],0x0        # 67 &lt;continue+0x28&gt;
-74 32                   je     9b &lt;exit&gt;
-
-000000000069 &lt;disableSpeedUp&gt;:
-48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # 70 &lt;disableSpeedUp+0x7&gt;
-c7 80 00 00 00 00 00    mov    DWORD PTR [rax+0x0],0x3f800000
-00 80 3f 
-c6 05 00 00 00 00 00    mov    BYTE PTR [rip+0x0],0x0        # 81 &lt;disableSpeedUp+0x18&gt;
-eb 18                   jmp    9b &lt;exit&gt;
-
-000000000083 &lt;match&gt;:
-48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # 8a &lt;match+0x7&gt;
-c7 80 00 00 00 00 00    mov    DWORD PTR [rax+0x0],0x40e00000
-00 e0 40 
-c6 05 00 00 00 00 01    mov    BYTE PTR [rip+0x0],0x1        # 9b &lt;exit&gt;
-
-00000000009b &lt;exit&gt;:
-41 58                   pop    r8
-5a                      pop    rdx
-e9 00 00 00 00          jmp    a3 &lt;exit+0x8&gt;</value>
-    </data>
-    <data name="CancelSpeedBuff" xml:space="preserve">
-        <value>80 3d 00 00 00 00 01    cmp    BYTE PTR [rip+0x0],0x1        # 7 &lt;_main+0x7&gt;
-75 40                   jne    49 &lt;skip&gt;
-45 84 c9                test   r9b,r9b
-74 3b                   je     49 &lt;skip&gt;
-3b 15 00 00 00 00       cmp    edx,DWORD PTR [rip+0x0]        # 14 &lt;_main+0x14&gt;
-75 33                   jne    49 &lt;skip&gt;
-41 53                   push   r11
-48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # 1f &lt;_main+0x1f&gt;
-48 8b 80 00 00 00 00    mov    rax,QWORD PTR [rax+0x0]
-4c 8b 19                mov    r11,QWORD PTR [rcx]
-49 3b 43 08             cmp    rax,QWORD PTR [r11+0x8]
-75 18                   jne    47 &lt;exit&gt;
-48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # 36 &lt;_main+0x36&gt;
-c7 80 00 00 00 00 00    mov    DWORD PTR [rax+0x0],0x3f800000
-00 80 3f 
-c6 05 00 00 00 00 02    mov    BYTE PTR [rip+0x0],0x2        # 47 &lt;exit&gt;
-
-000000000047 &lt;exit&gt;:
-41 5b                   pop    r11
-
-000000000049 &lt;skip&gt;:
-53                      push   rbx
-48 83 ec 30             sub    rsp,0x30
-e9 00 00 00 00          jmp    53 &lt;skip+0xa&gt;</value>
-    </data>
     <data name="LevelUp" xml:space="preserve">
         <value>48 83 EC 28                      sub    rsp,0x28
 48 8D 0D 11 00 00 00             lea    rcx,[rip+0x11]
@@ -6627,7 +6219,7 @@ C3                               ret
 00 00 00 00     </value>
     </data>
     <data name="PoiseMultiplier" xml:space="preserve">
-        <value>F3 0F 59 74 24 20               mulss xmm6,[rsp+0x20]
+        <value>F3 41 0F 59 F2                  mulss xmm6,xmm10
 50                              push rax
 51                              push rcx
 48 8B 4E 08                     mov rcx,[rsi+8]
@@ -6664,7 +6256,47 @@ EB 08                           jmp done
 F3 0F 59 35 00 00 00 00         mulss xmm6,[rip+inFactor]
 59                              pop rcx
 58                              pop rax
-E9 00 00 00 00                  jmp hookLoc+6</value>
+E9 00 00 00 00                  jmp hookLoc+5</value>
+    </data>
+    <data name="PoiseMultiplier1_1_5" xml:space="preserve">
+        <value>F3 41 0F 59 F3                  mulss xmm6,xmm11
+50                              push rax
+51                              push rcx
+48 8B 4F 08                     mov rcx,[rdi+8]
+48 85 C9                        test rcx,rcx
+74 46                           je out
+48 B8 00 00 00 00 00 00 00 00   movabs rax,WorldChrMan
+48 8B 00                        mov rax,[rax]
+48 85 C0                        test rax,rax
+74 0C                           je team
+48 8B 80 00 00 00 00            mov rax,[rax+PlayerIns]
+48 39 C1                        cmp rcx,rax
+74 32                           je in
+0F B6 41 74                     movzx eax,byte [rcx+TeamType]
+3C 2F                           cmp    al,0x2f
+74 2A                           je     use_in
+3C 08                           cmp    al,0x08
+74 26                           je     use_in
+3C 1A                           cmp    al,0x1a
+74 22                           je     use_in
+3C 1C                           cmp    al,0x1c
+74 1E                           je     use_in
+3C 0C                           cmp    al,0x0c
+74 1A                           je     use_in
+3C 01                           cmp    al,0x01
+74 16                           je     use_in
+3C 02                           cmp    al,0x02
+74 12                           je     use_in
+3C 13                           cmp    al,0x13
+74 0E                           je     use_in
+3C 14                           cmp    al,0x14
+74 0A                           je     use_in
+F3 0F 59 35 00 00 00 00         mulss xmm6,[rip+outFactor]
+EB 08                           jmp done
+F3 0F 59 35 00 00 00 00         mulss xmm6,[rip+inFactor]
+59                              pop rcx
+58                              pop rax
+E9 00 00 00 00                  jmp hookLoc+5</value>
     </data>
     <data name="MatrixVectorProduct" xml:space="preserve">
         <value>0F 10 12                      XMM2,xmmword ptr [RDX]

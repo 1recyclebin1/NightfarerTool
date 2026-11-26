@@ -110,7 +110,7 @@
                                     <TextBlock Text="{Binding Name}" />
                                     <TextBlock Text="]" />
                                     <TextBlock Text="{Binding Life, StringFormat=' life:{0:F2}'}" />
-                                    <TextBlock Text="{Binding TurnTime, StringFormat=' TurnTime:{0:F1}'}"
+                                    <TextBlock Text="{Binding TurnTime, StringFormat=' TurnTime:{0:0.0;-0.0;0.0}'}"
                                                Visibility="{Binding HasTurnTime, Converter={StaticResource BoolToVis}}" />
                                 </StackPanel>
                                 <TextBlock Text="{Binding FormattedParams}"
@@ -137,8 +137,8 @@
                             <TextBlock>
                                 <Run Text="ID: " /><Run Text="{Binding AnimationId}" />
                                 <Run Text=" Last used: " />
-                                <Run Text="{Binding TimeSinceLastAttack, StringFormat=F1}" />
-                                <Run Text=" Cooldown: " /><Run Text="{Binding Cooldown, StringFormat=F1}" />
+                                <Run Text="{Binding TimeSinceLastAttack, StringFormat={}{0:0.0;-0.0;0.0}}" />
+                                <Run Text=" Cooldown: " /><Run Text="{Binding Cooldown, StringFormat={}{0:0.0;-0.0;0.0}}" />
                             </TextBlock>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

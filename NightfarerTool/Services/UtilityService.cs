@@ -18,11 +18,11 @@ namespace NightfarerTool.Services
         public const float DefaultNoClipSpeedScale = 0.2f;
 
         public void Quitout() =>
-            memoryService.Write(memoryService.Read<nint>(Offsets.GameMan.Base) + Offsets.GameMan.ShouldQuitout,
+            memoryService.Write(memoryService.Read<nint>(GameMan.Base) + GameMan.ShouldQuitout,
                 (byte)1);
 
         public void EndExpedition() =>
-            memoryService.Write(memoryService.Read<nint>(Offsets.GameMan.Base) + Offsets.GameMan.EndExpedition,
+            memoryService.Write(memoryService.Read<nint>(GameMan.Base) + GameMan.EndExpedition,
                 (byte)1);
 
 
@@ -44,17 +44,17 @@ namespace NightfarerTool.Services
                 var matrixCode = CodeCaveOffsets.Base + (int)CodeCaveOffsets.NoClip.MatrixVectorProduct;
                 WriteMatrixVectorProduct(matrixCode);
 
-                hookManager.InstallHook(inAirTimerCode, Offsets.Hooks.InAirTimer, new byte[]
+                hookManager.InstallHook(inAirTimerCode, Hooks.InAirTimer, new byte[]
                     { 0xF3, 0x0F, 0x11, 0x47, 0x18 });
                 if (!isKeyboardHookDisabled)
                 {
-                    hookManager.InstallHook(kbCode, Offsets.Hooks.NoClipKb, new byte[]
+                    hookManager.InstallHook(kbCode, Hooks.NoClipKb, new byte[]
                         { 0xF6, 0x84, 0x0A, 0xE8, 0x07, 0x00, 0x00, 0x80 });
                 }
 
-                hookManager.InstallHook(triggersCode, Offsets.Hooks.NoClipTriggers, new byte[]
+                hookManager.InstallHook(triggersCode, Hooks.NoClipTriggers, new byte[]
                     { 0x0F, 0xB6, 0x44, 0x24, 0x26 });
-                hookManager.InstallHook(updateCoordsCode, Offsets.Hooks.UpdateCoords, new byte[]
+                hookManager.InstallHook(updateCoordsCode, Hooks.UpdateCoords, new byte[]
                     { 0xF3, 0x0F, 0x11, 0x73, 0x70, 0xF3, 0x0F, 0x11, 0x7B, 0x74 });
             }
             else
@@ -72,14 +72,14 @@ namespace NightfarerTool.Services
         private void WriteInAirTimer(nint inAirTimerCode)
         {
             var codeBytes = AsmLoader.GetAsmBytes(AsmScript.NoClip_InAirTimer);
-            var bytes = BitConverter.GetBytes(Offsets.WorldChrMan.Base);
+            var bytes = BitConverter.GetBytes(WorldChrMan.Base);
             Array.Copy(bytes, 0, codeBytes, 0x1 + 2, 8);
 
-            AsmHelper.WriteImmediateDwords(codeBytes, new[] { (Offsets.WorldChrMan.PlayerIns, 0xB + 3) });
+            AsmHelper.WriteImmediateDwords(codeBytes, new[] { (WorldChrMan.PlayerIns, 0xB + 3) });
 
             AsmHelper.WriteJumpOffsets(codeBytes, new[]
             {
-                (Offsets.Hooks.InAirTimer, 5, inAirTimerCode + 0x28, 0x28 + 1),
+                (Hooks.InAirTimer, 5, inAirTimerCode + 0x28, 0x28 + 1),
             });
             memoryService.WriteBytes(inAirTimerCode, codeBytes);
         }
@@ -93,8 +93,8 @@ namespace NightfarerTool.Services
             {
                 (kbCode + 0x10, zDirection, 7, 0x10 + 2),
                 (kbCode + 0x29, zDirection, 7, 0x29 + 2),
-                (kbCode + 0x34, Offsets.Hooks.NoClipKb + 0x8, 5, 0x34 + 1),
-                (kbCode + 0x41, Offsets.Hooks.NoClipKb + 0x8, 5, 0x41 + 1),
+                (kbCode + 0x34, Hooks.NoClipKb + 0x8, 5, 0x34 + 1),
+                (kbCode + 0x41, Hooks.NoClipKb + 0x8, 5, 0x41 + 1),
             });
 
             memoryService.WriteBytes(kbCode, codeBytes);
@@ -108,7 +108,7 @@ namespace NightfarerTool.Services
             {
                 (triggersCode + 0x7, zDirection, 7, 0x7 + 2),
                 (triggersCode + 0x1C, zDirection, 7, 0x1C + 2),
-                (triggersCode + 0x2D, Offsets.Hooks.NoClipTriggers + 0x5, 5, 0x2D + 1),
+                (triggersCode + 0x2D, Hooks.NoClipTriggers + 0x5, 5, 0x2D + 1),
             });
             memoryService.WriteBytes(triggersCode, codeBytes);
         }
@@ -151,7 +151,7 @@ namespace NightfarerTool.Services
             if (!isEnabled)
             {
                 WriteKbCode(kbCode);
-                hookManager.InstallHook(kbCode, Offsets.Hooks.NoClipKb, new byte[]
+                hookManager.InstallHook(kbCode, Hooks.NoClipKb, new byte[]
                     { 0xF6, 0x84, 0x0A, 0xE8, 0x07, 0x00, 0x00, 0x80 });
             }
             else
@@ -162,14 +162,14 @@ namespace NightfarerTool.Services
 
         public void ToggleDrawPoiseBars(bool isEnabled)
         {
-            var worldChrManDbg = memoryService.Read<nint>(Offsets.WorldChrManDbg.Base);
-            memoryService.Write(worldChrManDbg + Offsets.WorldChrManDbg.PoiseBarsFlag, isEnabled);
+            var worldChrManDbg = memoryService.Read<nint>(WorldChrManDbg.Base);
+            memoryService.Write(worldChrManDbg + WorldChrManDbg.PoiseBarsFlag, isEnabled);
         }
 
-        public void SetFps(int fps) => memoryService.Write(Offsets.Patches.FpsCap + 0x3, 1f / fps);
+        public void SetFps(int fps) => memoryService.Write(Patches.FpsCap + 0x3, 1f / fps);
 
         public int GetFps() =>
-            (int)Math.Round(1f / memoryService.Read<float>(Offsets.Patches.FpsCap + 0x3));
+            (int)Math.Round(1f / memoryService.Read<float>(Patches.FpsCap + 0x3));
 
         
 
@@ -180,18 +180,18 @@ namespace NightfarerTool.Services
         }
 
         public float GetSpeed() =>
-            memoryService.Read<float>(memoryService.Read<nint>(Offsets.CSFlipperImp.Base) +
-                                      Offsets.CSFlipperImp.GameSpeed);
+            memoryService.Read<float>(memoryService.Read<nint>(CSFlipperImp.Base) +
+                                      CSFlipperImp.GameSpeed);
 
         public void SetSpeed(float speed) =>
-            memoryService.Write(memoryService.Read<nint>(Offsets.CSFlipperImp.Base) + Offsets.CSFlipperImp.GameSpeed,
+            memoryService.Write(memoryService.Read<nint>(CSFlipperImp.Base) + CSFlipperImp.GameSpeed,
                 speed);
 
         public void ToggleFreeCam(bool isEnabled)
         {
-            var patchLoc = Offsets.Patches.EnableFreeCam;
-            var camMode = memoryService.FollowPointers(Offsets.FieldArea.Base,
-                [Offsets.FieldArea.GameRend, Offsets.FieldArea.CamMode], false);
+            var patchLoc = Patches.EnableFreeCam;
+            var camMode = memoryService.FollowPointers(FieldArea.Base,
+                [FieldArea.GameRend, FieldArea.CamMode], false);
             if (isEnabled)
             {
                 memoryService.WriteBytes(patchLoc, [0xB0, 0x01, 0xC3]);
@@ -206,8 +206,8 @@ namespace NightfarerTool.Services
 
         public void TogglePlayerMovementForFreeCam(bool isEnabled)
         {
-            var camMode = memoryService.FollowPointers(Offsets.FieldArea.Base,
-                [Offsets.FieldArea.GameRend, Offsets.FieldArea.CamMode], false);
+            var camMode = memoryService.FollowPointers(FieldArea.Base,
+                [FieldArea.GameRend, FieldArea.CamMode], false);
             memoryService.Write(camMode, isEnabled ? (byte)3 : (byte)1);
         }
 
@@ -222,73 +222,57 @@ namespace NightfarerTool.Services
         public void MovePlayerToCam()
         {
             var cameraLoc = memoryService.Read<Vector3>(GetDbgCamCoordsPtr());
-            {
-                playerService.SetPlayerPos(cameraLoc);
-            }
+            playerService.SetPlayerPos(cameraLoc);
         }
 
         public void ToggleFreezeWorld(bool isEnabled) =>
-            memoryService.WriteBytes(Offsets.Patches.IsWorldPaused, isEnabled ? [0x0F, 0x85] : [0x0F, 0x84]);
+            memoryService.WriteBytes(Patches.IsWorldPaused, isEnabled ? [0x0F, 0x85] : [0x0F, 0x84]);
 
         public void ToggleDrawHitbox(bool isDrawHitboxEnabled) =>
-            memoryService.Write(memoryService.Read<nint>(Offsets.DamageManager.Base) + Offsets.DamageManager.HitboxView,
+            memoryService.Write(memoryService.Read<nint>(DamageManager.Base) + DamageManager.HitboxView,
                 isDrawHitboxEnabled);
 
         public void ToggleDrawRagdolls(bool isEnabled) =>
-            memoryService.Write(Offsets.WorldHitMan.Base + Offsets.WorldHitMan.Ragdoll, isEnabled);
+            memoryService.Write(WorldHitMan.Base + WorldHitMan.Ragdoll, isEnabled);
 
-        public void ToggleDrawLowHit(bool isEnabled)
-        {
-            memoryService.Write(Offsets.WorldHitMan.Base + Offsets.WorldHitMan.LowHit, isEnabled);
-            memoryService.Write(Offsets.GroupMask.Base + (int)Offsets.GroupMask.GroupMasks.ShouldShowGeom,
-                isEnabled ? (byte)0 : (byte)1);
-            memoryService.Write(Offsets.GroupMask.Base + (int)Offsets.GroupMask.GroupMasks.ShouldShowMap,
-                isEnabled ? (byte)0 : (byte)1);
-        }
+        public void ToggleDrawLowHit(bool isEnabled) =>
+            memoryService.Write(WorldHitMan.Base + WorldHitMan.LowHit, isEnabled);
 
-        public void ToggleDrawHighHit(bool isEnabled)
+        public void ToggleDrawHighHit(bool isEnabled) =>
+            memoryService.Write(WorldHitMan.Base + WorldHitMan.HighHit, isEnabled);
+        
+        public void SetMapGeometryVisible(bool isVisible)
         {
-            memoryService.Write(Offsets.WorldHitMan.Base + Offsets.WorldHitMan.HighHit, isEnabled);
-            memoryService.Write(Offsets.GroupMask.Base + (int)Offsets.GroupMask.GroupMasks.ShouldShowGeom,
-                isEnabled ? (byte)0 : (byte)1);
-            memoryService.Write(Offsets.GroupMask.Base + (int)Offsets.GroupMask.GroupMasks.ShouldShowMap,
-                isEnabled ? (byte)0 : (byte)1);
+            memoryService.Write(GroupMask.Base + (int)GroupMask.GroupMasks.ShouldShowGeom,
+                isVisible ? (byte)1 : (byte)0);
+            memoryService.Write(GroupMask.Base + (int)GroupMask.GroupMasks.ShouldShowMap,
+                isVisible ? (byte)1 : (byte)0);
         }
 
         public void SetColDrawMode(int val) =>
-            memoryService.Write(Offsets.WorldHitMan.Base + Offsets.WorldHitMan.Mode, (byte)val);
+            memoryService.Write(WorldHitMan.Base + WorldHitMan.Mode, (byte)val);
 
-        public void PatchDebugFont() => memoryService.Write(Offsets.Patches.DebugFont, (byte)0xC3);
+        public void PatchDebugFont() => memoryService.Write(Patches.DebugFont, (byte)0xC3);
 
         public void TogglePlayerSound(bool isEnabled) =>
-            memoryService.Write(Offsets.Patches.PlayerSound, isEnabled ? (byte)0x85 : (byte)0x84);
+            memoryService.Write(Patches.PlayerSound, isEnabled ? (byte)0x85 : (byte)0x84);
 
 
         public void ToggleHideChr(bool isEnabled) =>
-            memoryService.Write(Offsets.GroupMask.Base + (int)Offsets.GroupMask.GroupMasks.ShouldShowChrs,
+            memoryService.Write(GroupMask.Base + (int)GroupMask.GroupMasks.ShouldShowChrs,
                 isEnabled ? (byte)0 : (byte)1);
 
-        public void ToggleHideMap(bool isEnabled)
-        {
-            memoryService.Write(Offsets.GroupMask.Base + (int)Offsets.GroupMask.GroupMasks.ShouldShowGeom,
+        public void ToggleHideMap(bool isEnabled) =>
+            memoryService.Write(GroupMask.Base + (int)GroupMask.GroupMasks.ShouldShowMap2,
                 isEnabled ? (byte)0 : (byte)1);
-            memoryService.Write(Offsets.GroupMask.Base + (int)Offsets.GroupMask.GroupMasks.ShouldShowMap,
-                isEnabled ? (byte)0 : (byte)1);
-            memoryService.Write(Offsets.GroupMask.Base + (int)Offsets.GroupMask.GroupMasks.ShouldShowMap2,
-                isEnabled ? (byte)0 : (byte)1);
-        }
 
-        public void ToggleRain(bool isEnabled)
-        {
-            memoryService.Write(Patches.ToggleRain,
-                isEnabled ? (byte)1 : (byte)0);
-        }
+        public void ToggleRain(bool isEnabled) => memoryService.Write(Patches.ToggleRain, isEnabled);
 
         public bool IsToggleRainEnabled() => memoryService.Read<byte>(Patches.ToggleRain) == 1;
 
 
         private nint GetDbgCamCoordsPtr() =>
-            memoryService.FollowPointers(Offsets.FieldArea.Base,
-                [Offsets.FieldArea.GameRend, Offsets.FieldArea.CSDebugCam, Offsets.FieldArea.CamCoords], false);
+            memoryService.FollowPointers(FieldArea.Base,
+                [FieldArea.GameRend, FieldArea.CSDebugCam, FieldArea.CamCoords], false);
     }
 }

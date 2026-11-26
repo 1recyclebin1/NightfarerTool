@@ -32,45 +32,40 @@ public class AiService : IAiService
     #region Public Methods
 
     public nint GetTopGoal(nint aiThink) =>
-        _memoryService.Read<nint>(aiThink + Offsets.ChrIns.AiThinkOffsets.TopGoal);
+        _memoryService.Read<nint>(aiThink + ChrIns.AiThinkOffsets.TopGoal);
 
     public GoalIns GetGoalInfo(nint goalPtr)
     {
-        var goalId = _memoryService.Read<int>(goalPtr + Offsets.ChrIns.AiThinkOffsets.Goal.GoalId);
-        var life = _memoryService.Read<float>(goalPtr + Offsets.ChrIns.AiThinkOffsets.Goal.GoalLife);
-        var turnTime = _memoryService.Read<float>(goalPtr + Offsets.ChrIns.AiThinkOffsets.Goal.TurnTime);
-        var goalParams = ReadGoalParams(goalPtr);
-
         return new GoalIns
         {
-            GoalId = goalId,
-            Life = life,
-            TurnTime = turnTime,
-            Params = goalParams
+            GoalId = _memoryService.Read<int>(goalPtr + ChrIns.AiThinkOffsets.Goal.GoalId),
+            Life = _memoryService.Read<float>(goalPtr + ChrIns.AiThinkOffsets.Goal.GoalLife),
+            TurnTime = _memoryService.Read<float>(goalPtr + ChrIns.AiThinkOffsets.Goal.TurnTime),
+            Params = ReadGoalParams(goalPtr)
         };
     }
 
     public bool HasSubGoals(nint topGoal) =>
-        _memoryService.Read<int>(topGoal + Offsets.ChrIns.AiThinkOffsets.Goal.SubGoalCount) > 0;
+        _memoryService.Read<int>(topGoal + ChrIns.AiThinkOffsets.Goal.SubGoalCount) > 0;
 
     public List<nint> GetSubGoals(nint goalPtr)
     {
         List<nint> childGoals = new List<nint>();
 
-        var subGoalContainer = goalPtr + Offsets.ChrIns.AiThinkOffsets.Goal.SubGoalContainer;
+        var subGoalContainer = goalPtr + ChrIns.AiThinkOffsets.Goal.SubGoalContainer;
         var startIdx =
             _memoryService.Read<ulong>(
-                subGoalContainer + Offsets.ChrIns.AiThinkOffsets.SubGoalContainerOffsets.StartIdx);
+                subGoalContainer + ChrIns.AiThinkOffsets.SubGoalContainerOffsets.StartIdx);
         var count =
-            _memoryService.Read<ulong>(subGoalContainer + Offsets.ChrIns.AiThinkOffsets.SubGoalContainerOffsets.Count);
+            _memoryService.Read<ulong>(subGoalContainer + ChrIns.AiThinkOffsets.SubGoalContainerOffsets.Count);
 
         var dequeHandle = _memoryService.FollowPointers(
-            subGoalContainer + Offsets.ChrIns.AiThinkOffsets.SubGoalContainerOffsets.DequeHandle,
+            subGoalContainer + ChrIns.AiThinkOffsets.SubGoalContainerOffsets.DequeHandle,
             [0, 0, 0], true);
         var blockMap =
-            _memoryService.Read<nint>(dequeHandle + Offsets.ChrIns.AiThinkOffsets.DequeInternalOffsets.BlockMap);
+            _memoryService.Read<nint>(dequeHandle + ChrIns.AiThinkOffsets.DequeInternalOffsets.BlockMap);
         var mapCapacity =
-            _memoryService.Read<ulong>(dequeHandle + Offsets.ChrIns.AiThinkOffsets.DequeInternalOffsets.MapCapacity);
+            _memoryService.Read<ulong>(dequeHandle + ChrIns.AiThinkOffsets.DequeInternalOffsets.MapCapacity);
 
         if (blockMap == 0 || mapCapacity == 0) return childGoals;
 
@@ -117,24 +112,24 @@ public class AiService : IAiService
     }
 
     public float[] GetLuaTimers(nint aiThink) =>
-        _memoryService.ReadArray<float>(aiThink + Offsets.ChrIns.AiThinkOffsets.LuaTimersArray, NumOfLuaTimers);
+        _memoryService.ReadArray<float>(aiThink + ChrIns.AiThinkOffsets.LuaTimersArray, NumOfLuaTimers);
 
     public float[] GetLuaNumbers(nint aiThink) =>
-        _memoryService.ReadArray<float>(aiThink + Offsets.ChrIns.AiThinkOffsets.LuaNumbersArray, NumOfLuaNumbers);
+        _memoryService.ReadArray<float>(aiThink + ChrIns.AiThinkOffsets.LuaNumbersArray, NumOfLuaNumbers);
 
     public List<SpEffectObserve> GetSpEffectObserveList(nint aiThink)
     {
         List<SpEffectObserve> spEffectObserveList = [];
-        var spEffectObserveComponent = aiThink + Offsets.ChrIns.AiThinkOffsets.SpEffectObserveComp;
+        var spEffectObserveComponent = aiThink + ChrIns.AiThinkOffsets.SpEffectObserveComp;
         var head = _memoryService.Read<nint>(spEffectObserveComponent +
-                                             Offsets.ChrIns.AiThinkOffsets.SpEffectObserve.Head);
-        var next = _memoryService.Read<nint>(head + Offsets.ChrIns.AiThinkOffsets.SpEffectObserveEntry.Next);
+                                             ChrIns.AiThinkOffsets.SpEffectObserve.Head);
+        var next = _memoryService.Read<nint>(head + ChrIns.AiThinkOffsets.SpEffectObserveEntry.Next);
 
         while (next != head && next != 0)
         {
-            var target = _memoryService.Read<int>(next + Offsets.ChrIns.AiThinkOffsets.SpEffectObserveEntry.Target);
+            var target = _memoryService.Read<int>(next + ChrIns.AiThinkOffsets.SpEffectObserveEntry.Target);
             var spEffectId =
-                _memoryService.Read<int>(next + Offsets.ChrIns.AiThinkOffsets.SpEffectObserveEntry.SpEffectId);
+                _memoryService.Read<int>(next + ChrIns.AiThinkOffsets.SpEffectObserveEntry.SpEffectId);
 
             spEffectObserveList.Add(new SpEffectObserve(target, spEffectId));
 
@@ -145,7 +140,7 @@ public class AiService : IAiService
     }
 
     public nint GetAiThinkPtr(nint chrIns) =>
-        _memoryService.FollowPointers(chrIns, [..Offsets.ChrIns.AiThink], true, false);
+        _memoryService.FollowPointers(chrIns, [..ChrIns.AiThink], true, false);
 
     public void RegisterInterruptListener(Action callBack)
     {
@@ -161,17 +156,17 @@ public class AiService : IAiService
     }
 
     public ulong GetInterrupts(nint aiThink) =>
-        _memoryService.Read<ulong>(aiThink + Offsets.ChrIns.AiThinkOffsets.Interrupts);
+        _memoryService.Read<ulong>(aiThink + ChrIns.AiThinkOffsets.Interrupts);
 
     public List<CoolTimeEntry> GetCoolTimeItemList(nint aiThink)
     {
-        var attackComp = aiThink + Offsets.ChrIns.AiThinkOffsets.AiAttackComp;
+        var attackComp = aiThink + ChrIns.AiThinkOffsets.AiAttackComp;
 
         var coolTimeCount =
-            _memoryService.Read<int>(attackComp + Offsets.ChrIns.AiThinkOffsets.AttackComp.CoolTimeCount);
+            _memoryService.Read<int>(attackComp + ChrIns.AiThinkOffsets.AttackComp.CoolTimeCount);
         if (coolTimeCount == 0) return new List<CoolTimeEntry>();
 
-        var listStart = attackComp + Offsets.ChrIns.AiThinkOffsets.AttackComp.CoolTimeList;
+        var listStart = attackComp + ChrIns.AiThinkOffsets.AttackComp.CoolTimeList;
         var block = new MemoryBlock(_memoryService.ReadBytes(listStart, coolTimeCount * CoolTimeListStride));
 
         var coolTimeList = new List<CoolTimeEntry>(coolTimeCount);
@@ -180,8 +175,8 @@ public class AiService : IAiService
             var offset = i * CoolTimeListStride;
             coolTimeList.Add(new CoolTimeEntry(
                 block.Get<int>(offset),
-                block.Get<float>(offset + Offsets.ChrIns.AiThinkOffsets.CoolTimeItem.TimeSinceLastAttack),
-                block.Get<float>(offset + Offsets.ChrIns.AiThinkOffsets.CoolTimeItem.Cooldown)
+                block.Get<float>(offset + ChrIns.AiThinkOffsets.CoolTimeItem.TimeSinceLastAttack),
+                block.Get<float>(offset + ChrIns.AiThinkOffsets.CoolTimeItem.Cooldown)
             ));
         }
 
@@ -191,8 +186,8 @@ public class AiService : IAiService
     public int GetMainScriptGoalId(nint aiThink)
     {
         var topGoalChildGoalIdPtr = _memoryService.FollowPointers(
-            aiThink + Offsets.ChrIns.AiThinkOffsets.TopGoal,
-            [Offsets.ChrIns.AiThinkOffsets.Goal.ChildGoal, Offsets.ChrIns.AiThinkOffsets.Goal.GoalId], false);
+            aiThink + ChrIns.AiThinkOffsets.TopGoal,
+            [ChrIns.AiThinkOffsets.Goal.ChildGoal, ChrIns.AiThinkOffsets.Goal.GoalId], false);
         return _memoryService.Read<int>(topGoalChildGoalIdPtr);
     }
 
@@ -200,14 +195,14 @@ public class AiService : IAiService
     public void InjectAiScript(byte[] script)
     {
         var bytes = AsmLoader.GetAsmBytes(AsmScript.LuaDoString);
-        var luaState = _memoryService.FollowPointers(Offsets.WorldAiManagerImp.Base, Offsets.WorldAiManagerImp.LuaState, true);
+        var luaState = _memoryService.FollowPointers(WorldAiManagerImp.Base, WorldAiManagerImp.LuaState, true);
 
         var scriptPtr = _memoryService.AllocateMem((uint)script.Length);
         _memoryService.WriteBytes(scriptPtr, script);
         AsmHelper.WriteAbsoluteAddresses(bytes, [
             (luaState, 0x0 + 2),
             (scriptPtr, 0xA + 2),
-            (Offsets.Functions.LuaDoString, 0x14 + 2)
+            (Functions.LuaDoString, 0x14 + 2)
         ]);
         _memoryService.AllocateAndExecute(bytes);
         _memoryService.FreeMem(scriptPtr);
@@ -237,9 +232,9 @@ public class AiService : IAiService
 
     private float[] ReadGoalParams(nint goalPtr)
     {
-        var baseParams = _memoryService.ReadArray<float>(goalPtr + Offsets.ChrIns.AiThinkOffsets.Goal.InlineParams, 8);
-        var extraBegin = _memoryService.Read<nint>(goalPtr + Offsets.ChrIns.AiThinkOffsets.Goal.ExtraParamsBegin);
-        var extraEnd = _memoryService.Read<nint>(goalPtr + Offsets.ChrIns.AiThinkOffsets.Goal.ExtraParamsEnd);
+        var baseParams = _memoryService.ReadArray<float>(goalPtr + ChrIns.AiThinkOffsets.Goal.InlineParams, 8);
+        var extraBegin = _memoryService.Read<nint>(goalPtr + ChrIns.AiThinkOffsets.Goal.ExtraParamsBegin);
+        var extraEnd = _memoryService.Read<nint>(goalPtr + ChrIns.AiThinkOffsets.Goal.ExtraParamsEnd);
 
         if (extraBegin == 0) return baseParams;
 

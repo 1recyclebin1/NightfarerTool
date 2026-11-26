@@ -85,7 +85,7 @@
                             <TextBlock Text="Quantity:" VerticalAlignment="Center" />
                             <xctk:IntegerUpDown Grid.Column="1" Value="{Binding ItemSelection.SelectedQuantity}"
                                                 Minimum="1" Maximum="{Binding ItemSelection.MaxQuantity}"
-                                                IsEnabled="{Binding ItemSelection.QuantityEnabled}" Increment="1" />
+                                                Increment="1" />
                         </Grid>
                         <Grid Margin="0,0,0,7"
                               Visibility="{Binding ItemSelection.ShowVariantOptions, Converter={StaticResource BooleanToVisibilityConverter}}">
@@ -152,7 +152,7 @@
                             </ComboBox>
                         </Grid>
                         <Grid Margin="0,0,0,7"
-                              Visibility="{Binding ItemSelection.ShowUpgradeOptions, Converter={StaticResource BooleanToVisibilityConverter}}">
+                              Visibility="{Binding ItemSelection.CanUpgrade, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="58" />
                                 <ColumnDefinition Width="*" />
@@ -160,7 +160,7 @@
                             <TextBlock Text="Upgrade:" VerticalAlignment="Center" />
                             <xctk:IntegerUpDown Grid.Column="1" Value="{Binding ItemSelection.SelectedUpgrade}"
                                                 Minimum="0" Maximum="{Binding ItemSelection.MaxUpgradeLevel}"
-                                                IsEnabled="{Binding ItemSelection.CanUpgrade}" Increment="1" />
+                                                Increment="1" />
                         </Grid>
                         <Grid Margin="0,0,0,7"
                               Visibility="{Binding ItemSelection.ShowSwordArtOptions, Converter={StaticResource BooleanToVisibilityConverter}}">

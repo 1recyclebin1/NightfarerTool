@@ -21,7 +21,7 @@ public class SpEffectService(IMemoryService memoryService) : ISpEffectService
         AsmHelper.WriteAbsoluteAddresses(bytes, new[]
         {
             (chrIns, 0x0 + 2),
-            (Offsets.Functions.SetSpEffect, 0x1B + 2)
+            (Functions.SetSpEffect, 0x1B + 2)
         });
         AsmHelper.WriteImmediateQword(bytes, spEffectId, 0x0C);
         memoryService.AllocateAndExecute(bytes);
@@ -33,7 +33,7 @@ public class SpEffectService(IMemoryService memoryService) : ISpEffectService
         AsmHelper.WriteAbsoluteAddresses(bytes, new[]
         {
             (chrIns, 0x0 + 2),
-            (Offsets.Functions.FindAndRemoveSpEffect, 0x14 + 2)
+            (Functions.FindAndRemoveSpEffect, 0x14 + 2)
         });
         AsmHelper.WriteImmediateQword(bytes, spEffectId, 0x0C);
         memoryService.AllocateAndExecute(bytes);
@@ -42,13 +42,13 @@ public class SpEffectService(IMemoryService memoryService) : ISpEffectService
 
     public bool HasSpEffect(nint chrIns, uint spEffectId)
     {
-        var specialEffect = memoryService.Read<nint>(chrIns + Offsets.ChrIns.SpecialEffect);
-        var current = memoryService.Read<nint>(specialEffect + (int) Offsets.ChrIns.SpecialEffectOffsets.Head);
+        var specialEffect = memoryService.Read<nint>(chrIns + ChrIns.SpecialEffect);
+        var current = memoryService.Read<nint>(specialEffect + (int) ChrIns.SpecialEffectOffsets.Head);
         
         while (current != 0)
         {
-            if (memoryService.Read<uint>(current + (int)Offsets.ChrIns.SpEffectEntry.Id) == spEffectId) return true;
-            current = memoryService.Read<nint>(current + (int)Offsets.ChrIns.SpEffectEntry.Next);
+            if (memoryService.Read<uint>(current + (int)ChrIns.SpEffectEntry.Id) == spEffectId) return true;
+            current = memoryService.Read<nint>(current + (int)ChrIns.SpEffectEntry.Next);
         }
         return false;
     }
@@ -56,20 +56,20 @@ public class SpEffectService(IMemoryService memoryService) : ISpEffectService
     public List<SpEffectEntry> GetActiveSpEffectList(nint chrIns)
     {
         var spEffectList = new List<SpEffectEntry>();
-        var specialEffect = memoryService.Read<nint>(chrIns + Offsets.ChrIns.SpecialEffect);
-        var current = memoryService.Read<nint>((IntPtr)specialEffect + (int) Offsets.ChrIns.SpecialEffectOffsets.Head);
+        var specialEffect = memoryService.Read<nint>(chrIns + ChrIns.SpecialEffect);
+        var current = memoryService.Read<nint>(specialEffect + (int) ChrIns.SpecialEffectOffsets.Head);
         
         while (current != 0)
         {
             var entry = new MemoryBlock(memoryService.ReadBytes(current, SpEffectEntrySize));
     
-            int id = entry.Get<int>((int)Offsets.ChrIns.SpEffectEntry.Id);
-            float timeLeft = entry.Get<float>((int)Offsets.ChrIns.SpEffectEntry.TimeLeft);
-            float duration = entry.Get<float>((int)Offsets.ChrIns.SpEffectEntry.Duration);
+            int id = entry.Get<int>((int)ChrIns.SpEffectEntry.Id);
+            float timeLeft = entry.Get<float>((int)ChrIns.SpEffectEntry.TimeLeft);
+            float duration = entry.Get<float>((int)ChrIns.SpEffectEntry.Duration);
             nint paramData = entry.Get<nint>(0);
-            nint next = entry.Get<nint>((int)Offsets.ChrIns.SpEffectEntry.Next);
+            nint next = entry.Get<nint>((int)ChrIns.SpEffectEntry.Next);
     
-            ushort stateInfo = memoryService.Read<ushort>(paramData + (int)Offsets.ChrIns.SpEffectParamData.StateInfo);
+            ushort stateInfo = memoryService.Read<ushort>(paramData + (int)ChrIns.SpEffectParamData.StateInfo);
     
             spEffectList.Add(new SpEffectEntry(id, timeLeft, duration, stateInfo));
             current = next;

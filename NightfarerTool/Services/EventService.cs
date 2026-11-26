@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using NightfarerTool.Enums;
@@ -16,10 +16,10 @@ namespace NightfarerTool.Services
         {
             var bytes = AsmLoader.GetAsmBytes(AsmScript.SetEvent);
             AsmHelper.WriteAbsoluteAddresses(bytes, [
-                (memoryService.Read<nint>(Offsets.VirtualMemFlag.Base), 0x4 + 2 ),
+                (memoryService.Read<nint>(VirtualMemFlag.Base), 0x4 + 2 ),
                 ((nint) eventId, 0xE + 2),
                 (flagValue ? 1 : 0, 0x18 + 2),
-                (Offsets.Functions.SetEvent, 0x22 + 2)
+                (Functions.SetEvent, 0x22 + 2)
             ]);
             memoryService.AllocateAndExecute(bytes);
         }
@@ -35,9 +35,9 @@ namespace NightfarerTool.Services
             var result = CodeCaveOffsets.Base + CodeCaveOffsets.GetEventResult;
             var bytes = AsmLoader.GetAsmBytes(AsmScript.GetEvent);
             AsmHelper.WriteAbsoluteAddresses(bytes, [
-                (memoryService.Read<nint>(Offsets.VirtualMemFlag.Base), 0x0 + 2),
+                (memoryService.Read<nint>(VirtualMemFlag.Base), 0x0 + 2),
                 ((nint) flagId, 0xA + 2),
-                (Offsets.Functions.GetEvent, 0x18 + 2),
+                (Functions.GetEvent, 0x18 + 2),
                 (result, 0x28 + 2)
             ]);
 
@@ -47,19 +47,19 @@ namespace NightfarerTool.Services
 
         public void PatchEventEnable()
         {
-            memoryService.WriteBytes(Offsets.Patches.CanDrawEvents1, [0xB0, 0x01]);
-            memoryService.WriteBytes(Offsets.Patches.CanDrawEvents2, [0xB0, 0x01]);
+            memoryService.WriteBytes(Patches.CanDrawEvents1, [0xB0, 0x01]);
+            memoryService.WriteBytes(Patches.CanDrawEvents2, [0xB0, 0x01]);
         }
 
         public void ToggleDrawEvents(bool isEnabled)
         {
-            var ptr = memoryService.Read<nint>(Offsets.CSDbgEvent.Base) + Offsets.CSDbgEvent.DrawEvent;
+            var ptr = memoryService.Read<nint>(CSDbgEvent.Base) + CSDbgEvent.DrawEvent;
             memoryService.Write(ptr, isEnabled);
         }
 
         public void ToggleDisableEvents(bool isEnabled)
         {
-            var ptr = memoryService.Read<nint>(Offsets.CSDbgEvent.Base) + Offsets.CSDbgEvent.DisableEvent;
+            var ptr = memoryService.Read<nint>(CSDbgEvent.Base) + CSDbgEvent.DisableEvent;
             memoryService.Write(ptr, isEnabled);
         }
 
@@ -70,7 +70,7 @@ namespace NightfarerTool.Services
         public void ToggleEvents(IEnumerable<long> eventIds)
         {
             foreach (var eventId in eventIds)
-                SetEvent(eventId, !GetEvent(eventId));
+                ToggleEvent(eventId);
         }
         
         public void ToggleEventLogger(bool isEnabled)
@@ -81,7 +81,7 @@ namespace NightfarerTool.Services
                 var bytes = AsmLoader.GetAsmBytes(AsmScript.EventLogHook);
                 var writeIndex = CodeCaveOffsets.Base + CodeCaveOffsets.EventLogWriteIndex;
                 var buffer = CodeCaveOffsets.Base + CodeCaveOffsets.EventLogBuffer;
-                var hookLoc = Offsets.Functions.SetEvent;
+                var hookLoc = Functions.SetEvent;
                 
                 AsmHelper.WriteRelativeOffsets(bytes, [
                 (code + 0x8, writeIndex, 6, 0x8 + 2),
