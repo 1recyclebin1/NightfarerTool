@@ -12,7 +12,7 @@ using System.Windows;
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("Recycle")]
 [assembly: AssemblyProduct("Nightfarer Tool")]
-    [assembly: AssemblyCopyright("Copyright ©  2026")]
+[assembly: AssemblyCopyright("Recycle©  2026")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 
