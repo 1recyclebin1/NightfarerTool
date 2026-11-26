@@ -786,6 +786,7 @@ namespace NightfarerTool.Memory
             public static nint NoClipTriggers;
             public static nint HasSpEffect;
             public static nint BlueTargetView;
+            public static nint TargetViewRevenantFilter;
             public static nint LockedTargetPtr;
             public static nint InfinitePoise;
             public static nint ShouldUpdateAi;
@@ -1378,6 +1379,12 @@ namespace NightfarerTool.Memory
                 _ => 0
             };
 
+            Hooks.TargetViewRevenantFilter = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x2f4c86,
+                _ => 0
+            };
+
             Hooks.LockedTargetPtr = moduleBase + Version switch
             {
                 Version1_1_5 => 0x725D32,
@@ -1685,6 +1692,7 @@ namespace NightfarerTool.Memory
             PrintOffset("NoClipTriggers", Hooks.NoClipTriggers);
             PrintOffset("HasSpEffect", Hooks.HasSpEffect);
             PrintOffset("BlueTargetView", Hooks.BlueTargetView);
+            PrintOffset("TargetViewRevenantFilter", Hooks.TargetViewRevenantFilter);
             PrintOffset("LockedTargetPtr", Hooks.LockedTargetPtr);
             PrintOffset("InfinitePoise", Hooks.InfinitePoise);
             PrintOffset("ShouldUpdateAi", Hooks.ShouldUpdateAi);

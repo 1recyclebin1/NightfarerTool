@@ -1963,7 +1963,8 @@ namespace NightfarerTool.Properties {
         ///    &quot;BitWidth&quot;: null,
         ///    &quot;DisplayName&quot;: &quot;Pattern Count&quot;,
         ///    &quot;Minimum&quot;: null,
-        ///    &quot;Maximum&quot;: null        /// [rest of string was truncated]&quot;;.
+        ///    &quot;Maximum&quot;: null
+        /// [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string Param_MapPatternSet {
             get {
@@ -2187,7 +2188,8 @@ namespace NightfarerTool.Properties {
         ///    &quot;Minimum&quot;: -1,
         ///    &quot;Maximum&quot;: 999999999
         ///  },
-        ///  {        /// [rest of string was truncated]&quot;;.
+        ///  {
+        /// [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string Param_SpEffectVfxParam {
             get {
@@ -2553,7 +2555,8 @@ namespace NightfarerTool.Properties {
         ///51050,
         ///51060,
         ///51070,
-        ///51080,        /// [rest of string was truncated]&quot;;.
+        ///51080,
+        /// [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ParamEntries_AttackElementCorrectParam {
             get {
@@ -2913,7 +2916,8 @@ namespace NightfarerTool.Properties {
         ///7721,Medium Threat
         ///7722,Medium Threat
         ///7723,Medium Threat
-        ///7724,Medium Threat        /// [rest of string was truncated]&quot;;.
+        ///7724,Medium Threat
+        /// [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ParamEntries_ChaosMatchingCorrectParam {
             get {
@@ -3330,7 +3334,8 @@ namespace NightfarerTool.Properties {
         ///183000,
         ///183100,
         ///184000,
-        ///184100,        /// [rest of string was truncated]&quot;;.
+        ///184100,
+        /// [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ParamEntries_EquipParamWeapon {
             get {
@@ -4217,6 +4222,26 @@ namespace NightfarerTool.Properties {
         internal static string TargetNoStagger {
             get {
                 return ResourceManager.GetString("TargetNoStagger", resourceCulture);
+            }
+        }
+        
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 48 8b 4f 10             mov    rcx,QWORD PTR [rdi+0x10]
+        ///48 85 c9                test   rcx,rcx
+        ///74 2d                   je     36 &lt;orig&gt;
+        ///48 8b 49 10             mov    rcx,QWORD PTR [rcx+0x10]
+        ///48 85 c9                test   rcx,rcx
+        ///74 24                   je     36 &lt;orig&gt;
+        ///8b 51 68                mov    edx,DWORD PTR [rcx+0x68]
+        ///81 fa 70 e9 2a 08       cmp    edx,0x82ae970
+        ///74 10                   je     2d &lt;check_active&gt;
+        ///81 fa 40 1c 8c 08       cmp    edx,0x88c1c40
+        ///74 08                   je     2d &lt; [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string TargetViewRevenantFilter {
+            get {
+                return ResourceManager.GetString("TargetViewRevenantFilter", resourceCulture);
             }
         }
         
