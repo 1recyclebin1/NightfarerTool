@@ -52,11 +52,6 @@ This tool offers plenty of features such as:
 
 <img width="600" height="720" alt="image" src="https://github.com/user-attachments/assets/71afe2f2-35b1-46bb-a792-aa48df389b64" />
 
-
-## Where Source code?
-Currently the repo with the source code has a lot of dead code as Tarnished Tool was the basis, I am planning on cleaning it up before deleting this repo and making the main one public. Sorry but I hope you understand T_T
-If you still want to read through the mess, you can always hit me up on discord but I don't think it'll be long before I publicly release it so I hope you can wait a lil longer for that 🙇
-
 ## Credits / Special Thanks to!
 - [Shilkey](https://github.com/borgcode) – For allowing me to use Tarnished Tool as a base for this application and essentially making my life so much easier, I would also like to thank him again for being a massive help whenever I got stuck on something as well as being the reason I got into this rabbit-hole in the first place LOL
 - [DSLuaDecompiler](https://github.com/ElaDiDu/DSLuaDecompiler) – For looking at AI scripts  
