@@ -49,8 +49,8 @@ This tool offers plenty of features such as:
 * In-Game Overlays for AI Viewer and Boss stats with opacity changing features.
 
 ## Tool Preview
+<img width="600" height="720" alt="image" src="https://github.com/user-attachments/assets/f5a3ccea-5782-4bcf-b544-995ba2b777ac" />
 
-<img width="1920" height="1080" alt="Preview" src="https://github.com/user-attachments/assets/75aff9c6-ea9c-4f2b-a6e1-b491129083dc" />
 
 
 ## Credits / Special Thanks to!
