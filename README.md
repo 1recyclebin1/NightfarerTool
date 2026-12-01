@@ -15,7 +15,7 @@
 *Whenever someone tries to enable a cheat toggle in online custom servers the tool will not activate them and instead will send a very heartwarming message :)* 
 <details>
   <summary>Example</summary>
-<img width="1920" height="1080" alt="xd" src="https://github.com/user-attachments/assets/d8ad7965-fe7b-432d-9045-b11da5d33a70" />
+<img width="1920" height="1080" alt="Example" src="https://github.com/user-attachments/assets/2b25c01d-9d9e-4e3f-94e9-ef11b3d9874c" />
 </details>
 
 ## Features
@@ -50,7 +50,8 @@ This tool offers plenty of features such as:
 
 ## Tool Preview
 
-<img width="600" height="720" alt="image" src="https://github.com/user-attachments/assets/71afe2f2-35b1-46bb-a792-aa48df389b64" />
+<img width="1920" height="1080" alt="Preview" src="https://github.com/user-attachments/assets/75aff9c6-ea9c-4f2b-a6e1-b491129083dc" />
+
 
 ## Credits / Special Thanks to!
 - [Shilkey](https://github.com/borgcode) – For allowing me to use Tarnished Tool as a base for this application and essentially making my life so much easier, I would also like to thank him again for being a massive help whenever I got stuck on something as well as being the reason I got into this rabbit-hole in the first place LOL
