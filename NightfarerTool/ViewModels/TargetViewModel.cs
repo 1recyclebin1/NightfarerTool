@@ -141,6 +141,7 @@ namespace NightfarerTool.ViewModels
                     IsDrawCritViewEnabled = false;
                     IsDrawBackstabViewEnabled = false;
                     IsDrawNavigationPathEnabled = false;
+                    IsDrawSkeletonEnabled = false;
                     _targetService.ToggleTargetHook(false);
                 }
 
@@ -895,6 +896,20 @@ namespace NightfarerTool.ViewModels
                 _targetService.SetDrawNavigationPath(_isDrawNavigationPathEnabled);
             }
         }
+        
+        private bool _isDrawSkeletonEnabled;
+
+        public bool IsDrawSkeletonEnabled
+        {
+            get => _isDrawSkeletonEnabled;
+            set
+            {
+                if (value && (!AreOptionsEnabled || !IsTargetOptionsEnabled))
+                    return;
+                if (!SetProperty(ref _isDrawSkeletonEnabled, value)) return;
+                _targetService.SetDrawSkeleton(_isDrawSkeletonEnabled);
+            }
+        }
 
         private float _dist;
 
@@ -1086,6 +1101,10 @@ namespace NightfarerTool.ViewModels
                 () => SafeExecute(() => IsDrawCritViewEnabled = !IsDrawCritViewEnabled));
             _hotkeyManager.RegisterAction(HotkeyActions.DrawBackstab,
                 () => SafeExecute(() => IsDrawBackstabViewEnabled = !IsDrawBackstabViewEnabled));
+            _hotkeyManager.RegisterAction(HotkeyActions.DrawTargetNav,
+                () => SafeExecute(() => IsDrawNavigationPathEnabled = !IsDrawNavigationPathEnabled));
+            _hotkeyManager.RegisterAction(HotkeyActions.DrawSkeleton,
+                () => SafeExecute(() => IsDrawSkeletonEnabled = !IsDrawSkeletonEnabled));
             _hotkeyManager.RegisterAction(HotkeyActions.PlayAnimation,
                 () => SafeExecute(() => ExecuteTargetAction(PlayAnimation)));
         }
@@ -1225,6 +1244,7 @@ namespace NightfarerTool.ViewModels
                 IsDrawCritViewEnabled = _targetService.IsDrawCritViewEnabled();
                 IsDrawBackstabViewEnabled = _targetService.IsDrawBackstabViewEnabled();
                 IsDrawNavigationPathEnabled = _targetService.IsDrawNavigationPathEnabled();
+                IsDrawSkeletonEnabled = _targetService.IsDrawSkeletonEnabled();
 
                 _currentTargetChrIns = chrIns;
                 MaxPoise = _targetService.GetMaxPoise();

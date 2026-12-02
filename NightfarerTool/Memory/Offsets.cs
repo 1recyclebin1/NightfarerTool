@@ -260,6 +260,7 @@ namespace NightfarerTool.Memory
             public enum ChrBehaviorOffsets
             {
                 AnimSpeed = 0x1818,
+                Skeleton = 0x1954,
             }
 
             public enum ChrSuperArmorOffsets

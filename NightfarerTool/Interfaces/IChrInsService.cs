@@ -54,9 +54,11 @@ public interface IChrInsService
     void SetDrawCritView(nint chrIns, bool enabled);
     void SetDrawBackstabView(nint chrIns, bool enabled);
     void SetDrawNavigationPath(nint chrIns, bool enabled);
+    void SetDrawSkeleton(nint chrIns, bool enabled);
     bool IsDrawCritViewEnabled(nint chrIns);
     bool IsDrawBackstabViewEnabled(nint chrIns);
     bool IsDrawNavigationPathEnabled(nint chrIns);
+    bool IsDrawSkeletonEnabled(nint chrIns);
     int GetChrType(nint chrIns);
     void SetChrType(nint chrIns, int value);
     int GetCharacterType(nint chrIns);

@@ -287,6 +287,10 @@ public class ChrInsService(IMemoryService memoryService) : IChrInsService
         memoryService.Write(GetChrThrowNodePtr(chrIns) + ChrIns.ChrThrowOffsets.Backstab,
             enabled ? (byte)1 : (byte)0);
 
+    public void SetDrawSkeleton(nint chrIns, bool enabled) =>
+        memoryService.Write(GetChrBehaviorPtr(chrIns) + (int)ChrIns.ChrBehaviorOffsets.Skeleton,
+            enabled ? (byte)1 : (byte)0);
+
     public bool IsDrawCritViewEnabled(nint chrIns) =>
         memoryService.Read<byte>(GetChrThrowNodePtr(chrIns) + ChrIns.ChrThrowOffsets.Crit) == 1;
 
@@ -295,6 +299,9 @@ public class ChrInsService(IMemoryService memoryService) : IChrInsService
 
     public bool IsDrawNavigationPathEnabled(nint chrIns) =>
         memoryService.Read<byte>(GetNavigationStatePtr(chrIns) + ChrIns.NavigationOffsets.DrawPath) == 1;
+
+    public bool IsDrawSkeletonEnabled(nint chrIns) =>
+        memoryService.Read<byte>(GetChrBehaviorPtr(chrIns) + (int)ChrIns.ChrBehaviorOffsets.Skeleton) == 1;
 
     public int GetChrType(nint chrIns)
     {
@@ -372,8 +379,9 @@ public class ChrInsService(IMemoryService memoryService) : IChrInsService
     }
 
     private nint GetNavigationStatePtr(nint chrIns) =>
-        memoryService.FollowPointers(chrIns, [..ChrIns.AiThink, ChrIns.AiThinkOffsets.Navigation, ChrIns.NavigationOffsets.State], true, false);
-    
+        memoryService.FollowPointers(chrIns,
+            [..ChrIns.AiThink, ChrIns.AiThinkOffsets.Navigation, ChrIns.NavigationOffsets.State], true, false);
+
 
     private PosWithHurtbox GetPosWithHurtbox(nint chrIns)
     {

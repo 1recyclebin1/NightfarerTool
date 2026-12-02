@@ -161,5 +161,7 @@ public enum HotkeyActions
     GreatHollow,
     RottedWoods,
     Mountaintop,
-    
+
+    DrawTargetNav,
+    DrawSkeleton
 }

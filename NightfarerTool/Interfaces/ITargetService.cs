@@ -50,8 +50,10 @@ public interface ITargetService
     void SetDrawCritView(bool enabled);
     void SetDrawBackstabView(bool enabled);
     void SetDrawNavigationPath(bool enabled);
+    void SetDrawSkeleton(bool enabled);
     bool IsDrawCritViewEnabled();
     bool IsDrawBackstabViewEnabled();
     bool IsDrawNavigationPathEnabled();
+    bool IsDrawSkeletonEnabled();
 
 }

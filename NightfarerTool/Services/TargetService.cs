@@ -184,10 +184,11 @@ namespace NightfarerTool.Services
         public void SetDrawBackstabView(bool enabled) => chrInsService.SetDrawBackstabView(GetTargetChrIns(), enabled);
         
         public void SetDrawNavigationPath(bool enabled) => chrInsService.SetDrawNavigationPath(GetTargetChrIns(), enabled);
+        public void SetDrawSkeleton(bool enabled) => chrInsService.SetDrawSkeleton(GetTargetChrIns(), enabled);
 
         public bool IsDrawCritViewEnabled() => chrInsService.IsDrawCritViewEnabled(GetTargetChrIns());
         public bool IsDrawBackstabViewEnabled() => chrInsService.IsDrawBackstabViewEnabled(GetTargetChrIns());
-        
         public bool IsDrawNavigationPathEnabled() => chrInsService.IsDrawNavigationPathEnabled(GetTargetChrIns());
+        public bool IsDrawSkeletonEnabled() => chrInsService.IsDrawSkeletonEnabled(GetTargetChrIns());
     }
 }
