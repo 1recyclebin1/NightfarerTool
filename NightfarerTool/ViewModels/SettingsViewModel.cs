@@ -136,9 +136,12 @@ public class SettingsViewModel : BaseViewModel
                 new("Open Target AI Window", HotkeyActions.AiInfo),
                 new("Draw Stance Crit", HotkeyActions.DrawStance),
                 new("Draw Backstab", HotkeyActions.DrawBackstab),
+                new("Draw Target Navigation", HotkeyActions.DrawTargetNav),
+                new("Draw Target Skeleton", HotkeyActions.DrawSkeleton),
                 new("Reset Target Position", HotkeyActions.ResetTargetPosition),
                 new("Toggle Target Madness", HotkeyActions.ToggleMadness),
                 new("Toggle Target Death Blight", HotkeyActions.ToggleDeathblight),
+                
             ],
             ["Utility"] =
             [
