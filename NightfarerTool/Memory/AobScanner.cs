@@ -103,6 +103,7 @@ namespace NightfarerTool.Memory
                 addr => Offsets.WorldAiManagerImp.Base = addr);
             Queue(nameof(Pattern.CSSound), Pattern.CSSound, addr => Offsets.CSSound.Base = addr);
             Queue(nameof(Pattern.CSHavokMan), Pattern.CSHavokMan, addr => Offsets.CSHavokMan.Base = addr);
+            Queue(nameof(Pattern.GxRenderer), Pattern.GxRenderer, addr => Offsets.GxRenderer.Base = addr);
 
             Queue(nameof(Pattern.SetEvent), Pattern.SetEvent, addr => Offsets.Functions.SetEvent = addr);
             Queue(nameof(Pattern.SetSpEffect), Pattern.SetSpEffect, addr => Offsets.Functions.SetSpEffect = addr);
@@ -210,6 +211,8 @@ namespace NightfarerTool.Memory
                 addr => Offsets.Patches.NoSkillCooldown = addr);
             Queue(nameof(Pattern.NoUltimateCooldown), Pattern.NoUltimateCooldown,
                 addr => Offsets.Patches.NoUltimateCooldown = addr);
+            Queue(nameof(Pattern.UnlockEverdarks), Pattern.UnlockEverdarks,
+                addr => Offsets.Patches.UnlockEverdarks = addr);
         }
         
         

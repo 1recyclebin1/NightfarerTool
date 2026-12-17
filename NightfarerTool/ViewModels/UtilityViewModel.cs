@@ -53,6 +53,7 @@ namespace NightfarerTool.ViewModels
             stateService.Subscribe(State.AppStart, OnAppStart);
             stateService.Subscribe(State.Loaded, OnGameLoaded);
             stateService.Subscribe(State.NotLoaded, OnGameNotLoaded);
+            stateService.Subscribe(State.AppClosing, OnAppClosing);
             stateService.Subscribe(State.FirstLoaded, OnGameFirstLoaded);
             stateService.Subscribe(State.FadedIn, OnFadedIn);
             stateService.Subscribe(State.CheatsAllowed, OnCheatsAllowed);
@@ -80,6 +81,7 @@ namespace NightfarerTool.ViewModels
 
             MoveCamToPlayerCommand = new DelegateCommand(() => SafeExecute(_utilityService.MoveCamToPlayer));
             MovePlayerToCamCommand = new DelegateCommand(() => SafeExecute(_utilityService.MovePlayerToCam));
+            ConfigureFreeCamKeysCommand = new DelegateCommand(OpenFreeCamKeybinds);
             QuitoutCommand = new DelegateCommand(() => SafeExecute(() => _utilityService.Quitout()));
             EndExpeditionCommand = new DelegateCommand(() => SafeExecute(() => _utilityService.EndExpedition()));
 
@@ -99,6 +101,7 @@ namespace NightfarerTool.ViewModels
         public ICommand IncreaseFlasksCommand { get; }
         public ICommand MoveCamToPlayerCommand { get; }
         public ICommand MovePlayerToCamCommand { get; }
+        public ICommand ConfigureFreeCamKeysCommand { get; }
         public ICommand QuitoutCommand { get; set; }
         public ICommand EndExpeditionCommand { get; set; }
         public ICommand OpenCatalogShopCommand { get; }
@@ -596,6 +599,7 @@ namespace NightfarerTool.ViewModels
         private void OnGameNotLoaded()
         {
             IsFreeCamEnabled = false;
+            IsFreezeWorldEnabled = false;
             _isGameLoaded = false;
             _isFadedIn = false;
             _waitingForFriendCheck = false;
@@ -619,6 +623,21 @@ namespace NightfarerTool.ViewModels
             _utilityService.SetMapGeometryVisible(!isAnyHitDrawn && !IsHideMapEnabled);
         }
 
+
+        private void OnAppClosing()
+        {
+            if (IsFreeCamEnabled) IsFreeCamEnabled = false;
+            if (IsFreezeWorldEnabled) IsFreezeWorldEnabled = false;
+        }
+
+        private static void OpenFreeCamKeybinds()
+        {
+            var win = new Views.Windows.FreeCamKeybindsWindow
+            {
+                Owner = System.Windows.Application.Current.MainWindow
+            };
+            win.ShowDialog();
+        }
 
         private void OnGameFirstLoaded()
         {

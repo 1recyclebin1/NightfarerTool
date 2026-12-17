@@ -137,6 +137,30 @@
                             Width="152"
                             HorizontalAlignment="Left"
                             Margin="10, 0, 0,2" />
+
+                    <CheckBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                              Content="Instant Boss Fight (Auto-Warp to Arena)"
+                              IsChecked="{Binding IsInstantBossFightEnabled}"
+                              IsEnabled="{Binding AreOptionsEnabled}"
+                              Margin="0, 6, 0, 0" />
+
+                    <CheckBox Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                              Content="Boss Respawn Menu (Restart / Roundtable)"
+                              IsChecked="{Binding IsBossRespawnMenuEnabled}"
+                              IsEnabled="{Binding AreOptionsEnabled}"
+                              Margin="0, 4, 0, 0" />
+
+                    <CheckBox Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
+                              Content="Ignore Self-Revives (No Auto-Revive)"
+                              IsChecked="{Binding IsIgnoreSelfRevivesEnabled}"
+                              IsEnabled="{Binding AreOptionsEnabled}"
+                              Margin="0, 4, 0, 0" />
+
+                    <CheckBox Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2"
+                              Content="Disable Run Rewards (No Murk / Sigils / Runes)"
+                              IsChecked="{Binding IsDisableRunRewardsEnabled}"
+                              IsEnabled="{Binding AreOptionsEnabled}"
+                              Margin="0, 4, 0, 0" />
                 </Grid>
             </StackPanel>
         </Border>
@@ -208,6 +232,13 @@
                             Width="162"
                             HorizontalAlignment="Left"
                             Margin="10, 3, 0,2" />
+
+                    <CheckBox Grid.Row="1" Grid.Column="2"
+                              Content="Unlock Everdarks"
+                              IsChecked="{Binding IsUnlockEverdarksEnabled}"
+                              IsEnabled="{Binding AreOptionsEnabled}"
+                              VerticalAlignment="Center"
+                              Margin="10, 3, 0, 2" />
                 </Grid>
             </StackPanel>
         </Border>

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
@@ -27,6 +28,24 @@ namespace NightfarerTool.ViewModels
         private readonly HotkeyManager _hotkeyManager;
         private readonly IUtilityService _utilityService;
         private readonly IEventLogReader _eventLogReader;
+        private readonly IPlayerService _playerService;
+        private readonly IGameTickService _gameTickService;
+        private readonly ISpEffectService _spEffectService;
+
+        private enum BossWarpStage { Idle, Armed, WaitingForExpedition, WarpedToBossArena }
+        private BossWarpStage _bossWarpStage = BossWarpStage.Idle;
+        private CancellationTokenSource? _expeditionWarpCts;
+        private static readonly Position SpiritShelterDoorPos = new(0x0C000000, new Vector3(-10.681f, -7.800f, -99.500f), 0.0004f);
+
+        private static readonly uint[] SelfReviveSpEffects = [6999500, 540155, 6999100]; // Solo Revive, Wending Grace, Favor of Noklateo
+
+        private bool _isBossRespawnMenuEnabled;
+        private bool _isIgnoreSelfRevivesEnabled;
+        private bool _isDisableRunRewardsEnabled;
+        private bool _respawnManagedNoDeath;
+        private bool _hadHpAboveOne;
+        private bool _respawnMenuOpen;
+        private Position? _arenaEntryPos;
 
         private readonly List<int> _gestureIds;
 
@@ -50,7 +69,8 @@ namespace NightfarerTool.ViewModels
         public EventViewModel(IEventService eventService, IStateService stateService, IItemService itemService,
             IDlcService dlcService, IEzStateService ezStateService, IMultiplayerGuardService multiplayerGuardService,
             IEmevdService emevdService,
-            HotkeyManager hotkeyManager, IUtilityService utilityService, IEventLogReader eventLogReader)
+            HotkeyManager hotkeyManager, IUtilityService utilityService, IEventLogReader eventLogReader,
+            IPlayerService playerService, IGameTickService gameTickService, ISpEffectService spEffectService)
         {
             _eventService = eventService;
             _itemService = itemService;
@@ -61,6 +81,10 @@ namespace NightfarerTool.ViewModels
             _hotkeyManager = hotkeyManager;
             _utilityService = utilityService;
             _eventLogReader = eventLogReader;
+            _playerService = playerService;
+            _gameTickService = gameTickService;
+            _spEffectService = spEffectService;
+            _gameTickService.Subscribe(OnGameTick);
 
             stateService.Subscribe(State.Loaded, OnGameLoaded);
             stateService.Subscribe(State.NotLoaded, OnGameNotLoaded);
@@ -201,7 +225,25 @@ namespace NightfarerTool.ViewModels
         private void UnlockAllExpeditions()
         {
             _eventService.SetEvents(_baseExpeditions, true);
+            _eventService.SetEvent(130, true); // Deep of Night
             if (IsDlcAvailable) _eventService.SetEvents(_dlcExpeditions, true);
+        }
+
+        private bool _isUnlockEverdarksEnabled;
+
+        public bool IsUnlockEverdarksEnabled
+        {
+            get => _isUnlockEverdarksEnabled;
+            set
+            {
+                if (!TrySetGuardedProperty(ref _isUnlockEverdarksEnabled, value, _multiplayerGuardService))
+                    return;
+                if (!AreToggleWritesReady)
+                    return;
+                _eventService.ToggleUnlockEverdarks(_isUnlockEverdarksEnabled);
+                if (_isUnlockEverdarksEnabled)
+                    UnlockAllExpeditions();
+            }
         }
 
         private void UnlockAllShiftingEarths()
@@ -336,6 +378,11 @@ namespace NightfarerTool.ViewModels
 
         private void OnGameNotLoaded()
         {
+            if (_isInstantBossFightEnabled && _bossWarpStage == BossWarpStage.Armed)
+            {
+                _bossWarpStage = BossWarpStage.WaitingForExpedition;
+                StartExpeditionWarpLoop();
+            }
             _unlockSkinsCancellation?.Cancel();
             _isGameLoaded = false;
             _isFadedIn = false;
@@ -373,6 +420,13 @@ namespace NightfarerTool.ViewModels
                 _eventService.ToggleDrawEvents(true);
             if (IsDisableEventsEnabled)
                 _eventService.ToggleDisableEvents(true);
+            if (IsUnlockEverdarksEnabled)
+            {
+                _eventService.ToggleUnlockEverdarks(true);
+                UnlockAllExpeditions();
+            }
+            if (IsDisableRunRewardsEnabled)
+                _eventService.ToggleDisableRunRewards(true);
         }
 
         private void OnCheatsBlocked()
@@ -383,6 +437,8 @@ namespace NightfarerTool.ViewModels
             {
                 IsDrawEventsEnabled = false;
                 IsDisableEventsEnabled = false;
+                IsUnlockEverdarksEnabled = false;
+                IsDisableRunRewardsEnabled = false;
             }
 
             _gestureSelectionWindow?.Close();
@@ -516,6 +572,331 @@ namespace NightfarerTool.ViewModels
 
         private void OnLogEntriesReceived(List<EventLogEntry> events) =>
             _eventLogViewModel.RefreshEventLogs(events);
+
+        private bool _isInstantBossFightEnabled;
+
+        public bool IsInstantBossFightEnabled
+        {
+            get => _isInstantBossFightEnabled;
+            set
+            {
+                if (!TrySetGuardedProperty(ref _isInstantBossFightEnabled, value, _multiplayerGuardService))
+                    return;
+                if (!_isInstantBossFightEnabled)
+                {
+                    _bossWarpStage = BossWarpStage.Idle;
+                    _expeditionWarpCts?.Cancel();
+                }
+            }
+        }
+
+        public bool IsDisableRunRewardsEnabled
+        {
+            get => _isDisableRunRewardsEnabled;
+            set
+            {
+                if (!TrySetGuardedProperty(ref _isDisableRunRewardsEnabled, value, _multiplayerGuardService))
+                    return;
+                if (!AreToggleWritesReady)
+                    return;
+                _eventService.ToggleDisableRunRewards(_isDisableRunRewardsEnabled);
+            }
+        }
+
+        public bool IsIgnoreSelfRevivesEnabled
+        {
+            get => _isIgnoreSelfRevivesEnabled;
+            set => TrySetGuardedProperty(ref _isIgnoreSelfRevivesEnabled, value, _multiplayerGuardService);
+        }
+
+        public bool IsBossRespawnMenuEnabled
+        {
+            get => _isBossRespawnMenuEnabled;
+            set
+            {
+                if (!TrySetGuardedProperty(ref _isBossRespawnMenuEnabled, value, _multiplayerGuardService))
+                    return;
+                if (!_isBossRespawnMenuEnabled && _respawnManagedNoDeath && AreToggleWritesReady)
+                {
+                    _playerService.ToggleNoDeath(false);
+                    _respawnManagedNoDeath = false;
+                    _hadHpAboveOne = false;
+                }
+            }
+        }
+
+        private (byte Area, byte Block, uint EntityId)? ResolveTargetBossArena()
+        {
+            // Vanilla common.emevd sets flags 9090..9099 based on TargetingBoss(...)
+            // 9090..9096: Gladius, Adel, Gnoster, Maris, Libra, Fulghor, Caligo (+ Everdark variants) -> m19_00_00_00
+            for (long flag = 9090; flag <= 9096; flag++)
+            {
+                if (_eventService.GetEvent(flag))
+                    return (19, 0, 19002300);
+            }
+            if (_eventService.GetEvent(9097)) // Heolstor -> m18_00_00_00
+                return (18, 0, 18002300);
+            if (_eventService.GetEvent(9098)) // Harmonia / Balancers (+ Everdark) -> m16_00_00_00
+                return (16, 0, 16002300);
+            if (_eventService.GetEvent(9099)) // Straghess / Dreglord -> m16_10_00_00
+                return (16, 10, 16102300);
+            return null;
+        }
+
+        private void WarpDirectToBossArena(byte areaId, byte blockId, uint entityId)
+        {
+            _eventService.SetEvent(7500, true); // Day 1 flag
+            _eventService.SetEvent(7505, true); // Day 2 flag
+            _eventService.SetEvent(7510, true); // Day 3 flag
+            _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.WarpPlayerWithPlayerNo(areaId, blockId, 0, 0, entityId));
+        }
+
+        private void StartExpeditionWarpLoop()
+        {
+            _expeditionWarpCts?.Cancel();
+            _expeditionWarpCts = new CancellationTokenSource();
+            var ct = _expeditionWarpCts.Token;
+            _ = RunExpeditionWarpLoopAsync(ct);
+        }
+
+        private async Task RunExpeditionWarpLoopAsync(CancellationToken ct)
+        {
+            long startedAt = Environment.TickCount64;
+            long limveldFirstSeenAt = 0;
+            long lastWarpAt = 0;
+
+            try
+            {
+                while (!ct.IsCancellationRequested && _isInstantBossFightEnabled)
+                {
+                    long now = Environment.TickCount64;
+                    if (now - startedAt > 35000)
+                    {
+                        _bossWarpStage = BossWarpStage.Idle;
+                        return;
+                    }
+
+                    if (_multiplayerGuardService.CanEnableCheats)
+                    {
+                        var playerIns = _playerService.GetPlayerIns();
+                        if (playerIns != 0)
+                        {
+                            uint area = _playerService.GetBlockId() >> 24;
+                            if (area == 16 || area == 18 || area == 19)
+                            {
+                                _bossWarpStage = BossWarpStage.Idle;
+                                return;
+                            }
+                            if (area == 10 && now - startedAt > 2000)
+                            {
+                                _bossWarpStage = BossWarpStage.Armed;
+                                return;
+                            }
+                            if (area >= 20 && area != 0xFF)
+                            {
+                                if (limveldFirstSeenAt == 0)
+                                    limveldFirstSeenAt = now;
+
+                                if (lastWarpAt == 0 || now - lastWarpAt >= 900)
+                                {
+                                    var targetArena = ResolveTargetBossArena();
+                                    if (targetArena != null)
+                                    {
+                                        lastWarpAt = now;
+                                        _bossWarpStage = BossWarpStage.WarpedToBossArena;
+                                        WarpDirectToBossArena(targetArena.Value.Area, targetArena.Value.Block, targetArena.Value.EntityId);
+                                    }
+                                    else if (now - limveldFirstSeenAt > 4000)
+                                    {
+                                        _bossWarpStage = BossWarpStage.Idle;
+                                        _playerService.MoveToPosition(SpiritShelterDoorPos);
+                                        return;
+                                    }
+                                }
+                            }
+                        }
+                        else if (lastWarpAt != 0)
+                        {
+                            // Direct warp has triggered loading screen into the boss arena
+                            _bossWarpStage = BossWarpStage.Idle;
+                            return;
+                        }
+                    }
+
+                    await Task.Delay(40, ct);
+                }
+            }
+            catch (OperationCanceledException) { }
+        }
+
+        private void OnGameTick()
+        {
+            if (!_multiplayerGuardService.CanEnableCheats || !_isGameLoaded)
+                return;
+
+            uint area = _playerService.GetBlockId() >> 24;
+
+            if (AreOptionsEnabled)
+                HandleBossRespawnMenu(area);
+
+            if (!_isInstantBossFightEnabled)
+                return;
+
+            if (area == 10) // Roundtable Hold
+            {
+                _arenaEntryPos = null;
+                _bossWarpStage = BossWarpStage.Armed;
+                return;
+            }
+
+            if (_bossWarpStage == BossWarpStage.WarpedToBossArena && (area == 16 || area == 18 || area == 19))
+            {
+                _bossWarpStage = BossWarpStage.Idle;
+                return;
+            }
+
+            if (_bossWarpStage == BossWarpStage.Armed && area >= 20 && area != 0xFF)
+            {
+                _bossWarpStage = BossWarpStage.WaitingForExpedition;
+                StartExpeditionWarpLoop();
+            }
+        }
+
+
+        private bool PlayerHasSelfRevive()
+        {
+            var playerIns = _playerService.GetPlayerIns();
+            if (playerIns == 0) return false;
+            foreach (var id in SelfReviveSpEffects)
+            {
+                if (_spEffectService.HasSpEffect(playerIns, id))
+                    return true;
+            }
+            return false;
+        }
+
+        private void HandleBossRespawnMenu(uint area)
+        {
+            if (area == 10)
+                _arenaEntryPos = null;
+
+            if (_isIgnoreSelfRevivesEnabled && _isFadedIn)
+            {
+                var playerIns = _playerService.GetPlayerIns();
+                if (playerIns != 0)
+                {
+                    foreach (var id in SelfReviveSpEffects)
+                    {
+                        if (_spEffectService.HasSpEffect(playerIns, id))
+                            _spEffectService.RemoveSpEffect(playerIns, id);
+                    }
+                }
+            }
+
+            bool inBossArena = (area == 16 || area == 18 || area == 19) && _isFadedIn;
+            if (inBossArena && _arenaEntryPos == null)
+                _arenaEntryPos = _playerService.GetPlayerPosition();
+
+            if (!_isBossRespawnMenuEnabled || _respawnMenuOpen)
+                return;
+
+            if (!inBossArena)
+            {
+                if (_respawnManagedNoDeath)
+                {
+                    _playerService.ToggleNoDeath(false);
+                    _respawnManagedNoDeath = false;
+                }
+                _hadHpAboveOne = false;
+                return;
+            }
+
+            // Respect native self-revive mechanics unless Ignore Self-Revives is checked
+            if (!_isIgnoreSelfRevivesEnabled && PlayerHasSelfRevive())
+            {
+                if (_respawnManagedNoDeath)
+                {
+                    _playerService.ToggleNoDeath(false);
+                    _respawnManagedNoDeath = false;
+                }
+                _hadHpAboveOne = false;
+                return;
+            }
+
+            if (!_respawnManagedNoDeath)
+            {
+                _playerService.ToggleNoDeath(true);
+                _respawnManagedNoDeath = true;
+            }
+
+            int hp = _playerService.GetCurrentHp();
+            if (hp > 1)
+            {
+                _hadHpAboveOne = true;
+                return;
+            }
+
+            if (hp <= 1 && _hadHpAboveOne)
+            {
+                _hadHpAboveOne = false;
+                _respawnMenuOpen = true;
+                ShowRespawnMenu();
+            }
+        }
+
+        private void ShowRespawnMenu()
+        {
+            _playerService.ToggleNoDamage(true);
+            _utilityService.ToggleFreezeWorld(true);
+
+            var choice = System.Windows.Application.Current.Dispatcher.Invoke(() =>
+            {
+                var win = new RespawnMenuWindow();
+                win.ShowDialog();
+                return win.Choice;
+            });
+
+            if (choice == RespawnChoice.RestartBossfight)
+            {
+                _playerService.SetFullHp();
+                _playerService.SetFullFp();
+                _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.Rest);
+
+                uint currentBlockId = _arenaEntryPos?.BlockId ?? _playerService.GetBlockId();
+                uint areaId = currentBlockId >> 24;
+                uint block = (currentBlockId >> 16) & 0xFF;
+                uint mapFlagBase = (areaId * 100 + block) * 10000;
+                _eventService.SetEvent(7511, false); // Nightlord boss awake / fight started flag
+                _eventService.SetEvent(7512, false); // Nightlord boss defeated flag
+                _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.BatchSetEventFlags(mapFlagBase, mapFlagBase + 9999, 0));
+
+                _utilityService.ToggleFreezeWorld(false);
+                _playerService.ToggleNoDamage(false);
+
+                if (_arenaEntryPos != null)
+                    _playerService.MoveToPosition(_arenaEntryPos);
+                else
+                    _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.ReloadArea);
+            }
+            else if (choice == RespawnChoice.RoundtableHold)
+            {
+                _utilityService.ToggleFreezeWorld(false);
+                _playerService.ToggleNoDamage(false);
+                if (_respawnManagedNoDeath)
+                {
+                    _playerService.ToggleNoDeath(false);
+                    _respawnManagedNoDeath = false;
+                }
+                _utilityService.EndExpedition();
+            }
+            else
+            {
+                _utilityService.ToggleFreezeWorld(false);
+                _playerService.ToggleNoDamage(false);
+            }
+
+            _respawnMenuOpen = false;
+        }
 
         private void WarpToRoundtable() =>
             _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.WarpPlayerWithPlayerNo(10, 0, 0, 0, 10004000));

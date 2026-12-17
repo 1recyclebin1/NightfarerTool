@@ -16,6 +16,8 @@ namespace NightfarerTool.Services
         : IUtilityService
     {
         public const float DefaultNoClipSpeedScale = 0.2f;
+        private readonly FreeCamInputController _freeCamInput = new(memoryService);
+        private byte? _savedMotionBlur;
 
         public void Quitout() =>
             memoryService.Write(memoryService.Read<nint>(GameMan.Base) + GameMan.ShouldQuitout,
@@ -196,11 +198,17 @@ namespace NightfarerTool.Services
             {
                 memoryService.WriteBytes(patchLoc, [0xB0, 0x01, 0xC3]);
                 memoryService.Write(camMode, (byte)1);
+                SetFreeCamInputBlock(true);
+                _freeCamInput.Start();
             }
             else
             {
-                memoryService.WriteBytes(patchLoc, [0xEB, 0x88, 0xCC]);
-                memoryService.Write(camMode, (byte)0);
+                _freeCamInput.Stop();
+                SetFreeCamInputBlock(false);
+                if (patchLoc > memoryService.BaseAddress)
+                    memoryService.WriteBytes(patchLoc, [0xEB, 0x88, 0xCC]);
+                if (camMode != 0)
+                    memoryService.Write(camMode, (byte)0);
             }
         }
 
@@ -209,6 +217,25 @@ namespace NightfarerTool.Services
             var camMode = memoryService.FollowPointers(FieldArea.Base,
                 [FieldArea.GameRend, FieldArea.CamMode], false);
             memoryService.Write(camMode, isEnabled ? (byte)3 : (byte)1);
+            SetFreeCamInputBlock(!isEnabled);
+        }
+
+        private void SetFreeCamInputBlock(bool block)
+        {
+            if (Hooks.SetActionRequested > memoryService.BaseAddress &&
+                !hookManager.IsHookInstalled(CodeCaveOffsets.Base + CodeCaveOffsets.ActionRequestIntercept))
+            {
+                memoryService.WriteBytes(Hooks.SetActionRequested,
+                    block ? [0x90, 0x90, 0x90, 0x90] : [0x49, 0x89, 0x51, 0x10]);
+            }
+
+            if (WorldChrMan.Base > memoryService.BaseAddress)
+            {
+                var flagsPtr = memoryService.FollowPointers(WorldChrMan.Base,
+                    [WorldChrMan.PlayerIns, ChrIns.Flags], false);
+                if (flagsPtr != 0)
+                    memoryService.SetBitValue(flagsPtr, (int)ChrIns.ChrInsFlags.NoMove, block);
+            }
         }
 
         public void MoveCamToPlayer()
@@ -225,8 +252,27 @@ namespace NightfarerTool.Services
             playerService.SetPlayerPos(cameraLoc);
         }
 
-        public void ToggleFreezeWorld(bool isEnabled) =>
+        public void ToggleFreezeWorld(bool isEnabled)
+        {
+            if (Patches.IsWorldPaused <= memoryService.BaseAddress) return;
             memoryService.WriteBytes(Patches.IsWorldPaused, isEnabled ? [0x0F, 0x85] : [0x0F, 0x84]);
+
+            if (GxRenderer.Base <= memoryService.BaseAddress) return;
+            var aaConfig = memoryService.FollowPointers(GxRenderer.Base, [GxRenderer.AaConfig], true);
+            if (aaConfig == 0) return;
+
+            memoryService.Write(aaConfig + GxRenderer.DisableTaa, isEnabled);
+            if (isEnabled)
+            {
+                _savedMotionBlur ??= memoryService.Read<byte>(aaConfig + GxRenderer.EnableMotionBlur);
+                memoryService.Write(aaConfig + GxRenderer.EnableMotionBlur, (byte)0);
+            }
+            else if (_savedMotionBlur.HasValue)
+            {
+                memoryService.Write(aaConfig + GxRenderer.EnableMotionBlur, _savedMotionBlur.Value);
+                _savedMotionBlur = null;
+            }
+        }
 
         public void ToggleDrawHitbox(bool isDrawHitboxEnabled) =>
             memoryService.Write(memoryService.Read<nint>(DamageManager.Base) + DamageManager.HitboxView,

@@ -63,6 +63,78 @@ namespace NightfarerTool.Services
             memoryService.Write(ptr, isEnabled);
         }
 
+        public void ToggleUnlockEverdarks(bool isEnabled)
+        {
+            if (Patches.UnlockEverdarks <= memoryService.BaseAddress) return;
+            memoryService.WriteBytes(Patches.UnlockEverdarks, isEnabled ? [0x90, 0x90] : [0x74, 0x07]);
+        }
+
+        private readonly Dictionary<nint, byte[]> _savedRewardParamRows = new();
+
+        public void ToggleDisableRunRewards(bool isEnabled)
+        {
+            if (Functions.GiveMurks > memoryService.BaseAddress)
+                memoryService.WriteBytes(Functions.GiveMurks, isEnabled ? [0xC3] : [0x44]);
+            if (Functions.GiveSovereignSigils > memoryService.BaseAddress)
+                memoryService.WriteBytes(Functions.GiveSovereignSigils, isEnabled ? [0xC3] : [0x44]);
+
+            ToggleSessionRewardParams(isEnabled);
+        }
+
+        private void ToggleSessionRewardParams(bool disable)
+        {
+            if (!disable)
+            {
+                foreach (var kvp in _savedRewardParamRows)
+                    memoryService.WriteBytes(kvp.Key, kvp.Value);
+                _savedRewardParamRows.Clear();
+                return;
+            }
+
+            if (SoloParamRepositoryImp.Base <= memoryService.BaseAddress) return;
+            var repo = memoryService.Read<nint>(SoloParamRepositoryImp.Base);
+            if (repo == 0) return;
+
+            // Zero out SessionRewardCommonParam (246) & SessionRewardByModeRankParam (247)
+            // so end-of-run Murk, multipliers, and Relic ItemLots are all suppressed
+            int[] rewardTables = [(int)Param.SessionRewardCommonParam, (int)Param.SessionRewardByModeRankParam];
+            foreach (var tableIndex in rewardTables)
+            {
+                var tableBase = repo + tableIndex * 0x48;
+                var resCap = memoryService.Read<nint>(tableBase + 0x88);
+                if (resCap == 0) continue;
+                var hdr = memoryService.Read<nint>(resCap + 0x80);
+                if (hdr == 0) continue;
+                var pdata = memoryService.Read<nint>(hdr + 0x80);
+                if (pdata == 0) continue;
+
+                ushort rowCount = memoryService.Read<ushort>(pdata + 0x0A);
+                if (rowCount == 0 || rowCount > 64) continue;
+                var descBase = pdata + 0x40;
+
+                // Infer row stride from adjacent rows (fallback: 32 for table 246, 64 for table 247)
+                int defaultRowSize = tableIndex == (int)Param.SessionRewardCommonParam ? 32 : 64;
+                int rowSize = defaultRowSize;
+                if (rowCount >= 2)
+                {
+                    long off0 = memoryService.Read<long>(descBase + 0x08);
+                    long off1 = memoryService.Read<long>(descBase + 0x18 + 0x08);
+                    if (off1 > off0 && off1 - off0 <= 256)
+                        rowSize = (int)(off1 - off0);
+                }
+
+                var zeros = new byte[rowSize];
+                for (int i = 0; i < rowCount; i++)
+                {
+                    long dataOff = memoryService.Read<long>(descBase + i * 0x18 + 0x08);
+                    nint rowAddr = pdata + (nint)dataOff;
+                    if (!_savedRewardParamRows.ContainsKey(rowAddr))
+                        _savedRewardParamRows[rowAddr] = memoryService.ReadBytes(rowAddr, rowSize);
+                    memoryService.WriteBytes(rowAddr, zeros);
+                }
+            }
+        }
+
         public bool AreAllEventsTrue(long[] eventToCheck) => eventToCheck.All(GetEvent);
         
         public void ToggleEvent(long eventId) => SetEvent(eventId, !GetEvent(eventId));

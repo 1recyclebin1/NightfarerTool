@@ -395,6 +395,19 @@
             7
         );
 
+        // 1.3.3: 0x4698550
+        public static readonly Pattern GxRenderer = new(
+            [
+                0x48, 0x8B, 0x15, 0x00, 0x00, 0x00, 0x00, 0x48, 0x85, 0xD2, 0x74, 0x18, 0x48, 0x8B, 0x82, 0x20, 0x41,
+                0x01, 0x00, 0x48, 0x85, 0xC0, 0x74, 0x0C
+            ],
+            "xxx????xxxxxxxxxxxxxxxxx",
+            0,
+            AddressingMode.Relative,
+            3,
+            7
+        );
+
         //Functions
 
         // 1.3.3: 0x60d330
@@ -1211,6 +1224,17 @@
             ],
             "xxxxxxxxxxxxxxxxxx",
             0,
+            AddressingMode.Absolute
+        );
+
+        // 1.3.3: 0x9E7FCA (jz -> nop nop to call BuildAllBossesMenu with all 19 NightBossMenuParam rows)
+        public static readonly Pattern UnlockEverdarks = new(
+            [
+                0x49, 0x8B, 0xCE, 0x45, 0x84, 0xFF, 0x74, 0x07, 0xE8, 0x00, 0x00, 0x00, 0x00, 0xEB, 0x05, 0xE8,
+                0x00, 0x00, 0x00, 0x00
+            ],
+            "xxxxxxxxx????xxx????",
+            6,
             AddressingMode.Absolute
         );
     }

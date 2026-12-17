@@ -16,4 +16,6 @@ public interface IEventService
     void ToggleEventLogger(bool isEnabled);
     void ToggleEvents(IEnumerable<long> eventIds);
     void SetEvents(IEnumerable<long> eventIds, bool flagValue);
+    void ToggleUnlockEverdarks(bool isEnabled);
+    void ToggleDisableRunRewards(bool isEnabled);
 }

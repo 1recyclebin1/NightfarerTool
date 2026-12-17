@@ -606,7 +606,7 @@ namespace NightfarerTool.Services
         private nint GetChrMixCraftMagicPtr() => memoryService.FollowPointers(WorldChrMan.Base,
             [WorldChrMan.PlayerIns, ..ChrIns.ChrMixcraftMagicModule], true);
 
-        private Position GetPlayerPosition()
+        public Position GetPlayerPosition()
         {
             var playerIns = GetPlayerIns();
             var physicsPtr = GetChrPhysicsPtr();

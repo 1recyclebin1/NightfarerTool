@@ -20,6 +20,7 @@ public class SettingsViewModel : BaseViewModel
     private readonly ISettingsService _settingsService;
     private readonly HotkeyManager _hotkeyManager;
     private readonly ActivateOnLaunchViewModel _activateOnLaunchViewModel;
+    private readonly OptionPersistenceManager _optionPersistenceManager;
 
     private readonly Dictionary<string, HotkeyBindingViewModel> _hotkeyLookup;
 
@@ -31,11 +32,12 @@ public class SettingsViewModel : BaseViewModel
     public SearchableGroupedCollection<string, HotkeyBindingViewModel> Hotkeys { get; }
 
     public SettingsViewModel(ISettingsService settingsService, HotkeyManager hotkeyManager, IStateService stateService,
-        ActivateOnLaunchViewModel activateOnLaunchViewModel)
+        ActivateOnLaunchViewModel activateOnLaunchViewModel, OptionPersistenceManager optionPersistenceManager)
     {
         _settingsService = settingsService;
         _hotkeyManager = hotkeyManager;
         _activateOnLaunchViewModel = activateOnLaunchViewModel;
+        _optionPersistenceManager = optionPersistenceManager;
 
         stateService.Subscribe(State.AppStart, OnAppStart);
         stateService.Subscribe(State.Attached, OnGameAttached);
@@ -337,6 +339,24 @@ public class SettingsViewModel : BaseViewModel
         }
     }
 
+    private bool _isRememberSelectedOptionsEnabled;
+
+    public bool IsRememberSelectedOptionsEnabled
+    {
+        get => _isRememberSelectedOptionsEnabled;
+        set
+        {
+            if (SetProperty(ref _isRememberSelectedOptionsEnabled, value))
+            {
+                SettingsManager.Default.RememberSelectedOptions = value;
+                if (value)
+                    _optionPersistenceManager.SaveCurrentOptions();
+                else
+                    SettingsManager.Default.Save();
+            }
+        }
+    }
+
     private bool _isNoLogoEnabled;
 
     public bool IsNoLogoEnabled
@@ -458,6 +478,9 @@ public class SettingsViewModel : BaseViewModel
 
         _isHotkeyReminderEnabled = SettingsManager.Default.HotkeyReminder;
         OnPropertyChanged(nameof(IsHotkeyReminderEnabled));
+
+        _isRememberSelectedOptionsEnabled = SettingsManager.Default.RememberSelectedOptions;
+        OnPropertyChanged(nameof(IsRememberSelectedOptionsEnabled));
     }
 
     private void OnGameAttached()

@@ -49,6 +49,17 @@ public static class Emevd
         public static readonly EmevdCommand Rest = new(2004, 47);
         public static readonly EmevdCommand ReloadArea = new(2003, 70, (byte)1);
 
+        public static EmevdCommand BatchSetEventFlags(uint startFlag, uint endFlag, byte state) => new(
+            2003,
+            22,
+            startFlag,
+            endFlag,
+            state,
+            (byte)0,
+            (byte)0,
+            (byte)0
+        );
+
         public static EmevdCommand SetWeather(sbyte type) => new(
             2003,
             68,

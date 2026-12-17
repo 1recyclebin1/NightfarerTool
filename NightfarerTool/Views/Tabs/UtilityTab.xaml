@@ -229,7 +229,7 @@
                                         Height="12"
                                         Margin="3,3,10,0"
                                         VerticalAlignment="Center"
-                                        ToolTip="Works for both Keyboard and Controller&#x0a;Keyboard Controls:&#x0a;Look Left: Numpad 4&#x0a;Look Right: Numpad 6&#x0a;Look Up: Numpad 8&#x0a;Look Down: Numpad 5&#x0a;Move Camera Up: Page Up&#x0a;Move Camera Down: Page Down&#x0a;Toggle Camera Speed (3 Modes): Numpad 2&#x0a;Movement: Arrow Keys"
+                                        ToolTip="Works with Controller and Keyboard + Mouse&#x0a;Mouse: Look around&#x0a;WASD: Move, Space/Ctrl: Up/Down, Shift: Fast&#x0a;Q/E: Tilt Left/Right, R: Reset Tilt&#x0a;(Click Keys to customize)"
                                         ToolTipService.InitialShowDelay="100">
                                         <TextBlock Text="i"
                                                    Foreground="White"
@@ -238,6 +238,12 @@
                                                    FontWeight="Bold"
                                                    FontSize="10" />
                                     </Border>
+                                    <Button Content="Keys"
+                                            Command="{Binding ConfigureFreeCamKeysCommand}"
+                                            Padding="6,0"
+                                            Height="18"
+                                            FontSize="10"
+                                            VerticalAlignment="Center" />
                                 </StackPanel>
 
                                 <CheckBox Content="Player Movement"

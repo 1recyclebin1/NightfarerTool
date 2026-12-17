@@ -141,6 +141,8 @@
                                       Data="M1,5 L4,9 L9,1"
                                       Stroke="{StaticResource AccentBrush}"
                                       StrokeThickness="2"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"
                                       Visibility="Collapsed" />
                             </Border>
                             <ContentPresenter Grid.Column="1"

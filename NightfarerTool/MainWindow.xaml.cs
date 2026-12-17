@@ -112,7 +112,7 @@ namespace NightfarerTool
             EventViewModel eventViewModel = new EventViewModel(
                 eventService, _stateService, itemService, _dlcService,
                 ezStateService, multiplayerGuardService, emevdService, hotkeyManager,
-                utilityService, eventLogReader
+                utilityService, eventLogReader, playerService, gameTickService, spEffectService
             );
 
             UtilityViewModel utilityViewModel = new UtilityViewModel(
@@ -138,8 +138,12 @@ namespace NightfarerTool
                 playerViewModel, enemyViewModel, utilityViewModel, activateOnLaunchManager, _stateService, multiplayerGuardService
             );
 
+            var optionPersistenceManager = new OptionPersistenceManager(
+                playerViewModel, enemyViewModel, utilityViewModel, eventViewModel, itemViewModel, _stateService
+            );
+
             SettingsViewModel settingsViewModel = new SettingsViewModel(
-                settingsService, hotkeyManager, _stateService, activateOnLaunchViewModel
+                settingsService, hotkeyManager, _stateService, activateOnLaunchViewModel, optionPersistenceManager
             );
 
             var playerTab = new PlayerTab(playerViewModel);

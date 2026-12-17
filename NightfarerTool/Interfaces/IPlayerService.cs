@@ -10,6 +10,7 @@ public interface IPlayerService
 {
     MapLocation GetMapLocation();
     Vector3 GetPlayerPos();
+    Position GetPlayerPosition();
     void SetPlayerPos(Vector3 pos);
     void SavePos(int index);
     bool RestorePos(int index, out bool requiresLoading);

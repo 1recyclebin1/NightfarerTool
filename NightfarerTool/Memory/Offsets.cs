@@ -770,6 +770,15 @@ namespace NightfarerTool.Memory
             public static nint Base;
         }
 
+        public static class GxRenderer
+        {
+            public static nint Base;
+
+            public const int AaConfig = 0x14120;
+            public const int DisableTaa = 0x9;
+            public const int EnableMotionBlur = 0x20;
+        }
+
         public static class Matchmaking
         {
             public static nint NetworkManager;
@@ -867,6 +876,7 @@ namespace NightfarerTool.Memory
             public static nint NoQuitMessage;
             public static nint NoSkillCooldown;
             public static nint NoUltimateCooldown;
+            public static nint UnlockEverdarks;
         }
 
         private static void InitializeBaseAddresses(nint moduleBase)
@@ -1068,6 +1078,12 @@ namespace NightfarerTool.Memory
             {
                 Version1_1_5 => 0x3B130A8,
                 Version1_3_3 => 0x3C1E028,
+                _ => 0
+            };
+
+            GxRenderer.Base = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x4698550,
                 _ => 0
             };
 
@@ -1604,6 +1620,12 @@ namespace NightfarerTool.Memory
                 _ => 0
             };
 
+            Patches.UnlockEverdarks = moduleBase + Version switch
+            {
+                Version1_3_3 => 0x9E7FCA,
+                _ => 0
+            };
+
             // Matchmaking
 
             Matchmaking.NetworkManager = moduleBase + Version switch
@@ -1655,6 +1677,7 @@ namespace NightfarerTool.Memory
             PrintOffset("GameMan.Base", GameMan.Base);
             PrintOffset("WorldHitMan.Base", WorldHitMan.Base);
             PrintOffset("WorldChrManDbg.Base", WorldChrManDbg.Base);
+            PrintOffset("GxRenderer.Base", GxRenderer.Base);
             PrintOffset("GameDataMan.Base", GameDataMan.Base);
             PrintOffset("CsDlcImp.Base", CsDlcImp.Base);
             PrintOffset("MapItemManImpl.Base", MapItemManImpl.Base);
