@@ -20,10 +20,13 @@
     </ItemGroup>
     
 <Target Name="SignPublishedExecutable" AfterTargets="Publish"
-        Condition="'$(Configuration)' == 'Release' and '$(RuntimeIdentifier)' == 'win-x64'">
+        Condition="'$(Configuration)' == 'Release'
+        and '$(RuntimeIdentifier)' == 'win-x64'
+        and '$(GITHUB_ACTIONS)' != 'true'">
 
     <Exec Command="&quot;C:\Program Files (x86)\Windows Kits\10\bin\10.0.28000.0\x64\signtool.exe&quot; sign /sha1 A830EC0A12BBF628BE0D340B77B65CC8F774E88F /s My /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 &quot;$(PublishDir)NightfarerTool.exe&quot;" />
 
 </Target>
+
 
 </Project>
