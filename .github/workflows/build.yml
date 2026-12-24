@@ -33,6 +33,7 @@ jobs:
         run: dotnet publish NightfarerTool/NightfarerTool.csproj -c Release -o deploy
 
       
+      
       - name: Sign executable
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         shell: pwsh
@@ -42,10 +43,6 @@ jobs:
         run: |
           $pfxPath = "$env:RUNNER_TEMP\NightfarerSigning.pfx"
           $exePath = "deploy\NightfarerTool.exe"
-
-          if (-not $env:SIGNING_CERT_BASE64 -or -not $env:SIGNING_CERT_PASSWORD) {
-              throw "Signing secrets are missing."
-          }
 
           [IO.File]::WriteAllBytes(
               $pfxPath,
@@ -63,16 +60,33 @@ jobs:
               throw "SignTool.exe was not found."
           }
 
-          if (-not (Test-Path $exePath)) {
-              throw "NightfarerTool.exe was not found."
-          }
-
           & $signtool.FullName sign /f $pfxPath /p $env:SIGNING_CERT_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $exePath
 
           if ($LASTEXITCODE -ne 0) {
               throw "Executable signing failed."
           }
 
+          # Load certificate
+          $cert = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new(
+              $pfxPath,
+              $env:SIGNING_CERT_PASSWORD
+          )
+
+          # Export public certificate
+          $cer = "$env:RUNNER_TEMP\signing.cer"
+
+          [IO.File]::WriteAllBytes(
+              $cer,
+              $cert.Export(
+                  [System.Security.Cryptography.X509Certificates.X509ContentType]::Cert
+              )
+          )
+
+          # Trust the certificate
+          Import-Certificate -FilePath $cer -CertStoreLocation Cert:\CurrentUser\Root | Out-Null
+          Import-Certificate -FilePath $cer -CertStoreLocation Cert:\CurrentUser\TrustedPublisher | Out-Null
+
+          # Verify signature
           & $signtool.FullName verify /pa /v $exePath
 
           if ($LASTEXITCODE -ne 0) {
