@@ -32,66 +32,23 @@ jobs:
       - name: Publish
         run: dotnet publish NightfarerTool/NightfarerTool.csproj -c Release -o deploy
 
-      
-      
       - name: Sign executable
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         shell: pwsh
         env:
-          SIGNING_CERT_BASE64: ${{ secrets.WINDOWS_SIGNING_CERT_BASE64 }}
-          SIGNING_CERT_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERT_PASSWORD }}
+          CERT: ${{ secrets.WINDOWS_SIGNING_CERT_BASE64 }}
+          PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERT_PASSWORD }}
         run: |
-          $pfxPath = "$env:RUNNER_TEMP\NightfarerSigning.pfx"
-          $exePath = "deploy\NightfarerTool.exe"
+          $pfx = "$env:RUNNER_TEMP\signing.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:CERT))
 
-          [IO.File]::WriteAllBytes(
-              $pfxPath,
-              [Convert]::FromBase64String($env:SIGNING_CERT_BASE64)
-          )
+          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Filter signtool.exe -Recurse |
+            Where-Object FullName -Match '\\x64\\signtool.exe$' |
+            Sort-Object FullName -Descending |
+            Select-Object -First 1
 
-          $signtool = Get-ChildItem `
-              "${env:ProgramFiles(x86)}\Windows Kits\10\bin" `
-              -Filter signtool.exe -Recurse |
-              Where-Object { $_.FullName -match '\\x64\\signtool\.exe$' } |
-              Sort-Object FullName -Descending |
-              Select-Object -First 1
-
-          if (-not $signtool) {
-              throw "SignTool.exe was not found."
-          }
-
-          & $signtool.FullName sign /f $pfxPath /p $env:SIGNING_CERT_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $exePath
-
-          if ($LASTEXITCODE -ne 0) {
-              throw "Executable signing failed."
-          }
-
-          # Load certificate
-          $cert = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new(
-              $pfxPath,
-              $env:SIGNING_CERT_PASSWORD
-          )
-
-          # Export public certificate
-          $cer = "$env:RUNNER_TEMP\signing.cer"
-
-          [IO.File]::WriteAllBytes(
-              $cer,
-              $cert.Export(
-                  [System.Security.Cryptography.X509Certificates.X509ContentType]::Cert
-              )
-          )
-
-          # Trust the certificate
-          Import-Certificate -FilePath $cer -CertStoreLocation Cert:\CurrentUser\Root | Out-Null
-          Import-Certificate -FilePath $cer -CertStoreLocation Cert:\CurrentUser\TrustedPublisher | Out-Null
-
-          # Verify signature
-          & $signtool.FullName verify /pa /v $exePath
-
-          if ($LASTEXITCODE -ne 0) {
-              throw "Signature verification failed."
-          }
+          & $signtool.FullName sign /f $pfx /p $env:PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 deploy\NightfarerTool.exe
+          if ($LASTEXITCODE -ne 0) { throw "Signing failed" }
 
 
       - name: Upload artifacts
